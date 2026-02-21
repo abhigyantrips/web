@@ -8,7 +8,7 @@ export async function GET(context: AstroSharedContext) {
 
 	return rss({
 		title: "abhigyan trips's blog.",
-		description: "stories, ideas and random musings from a kid who likes chai.",
+		description: "tiny tiny documentation from a kid who likes chai.",
 		site: context.site || SITE.URL,
 		items: blog.map((post) => ({
 			title: post.data.title,
