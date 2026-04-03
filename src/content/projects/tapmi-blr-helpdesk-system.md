@@ -3,8 +3,7 @@ title: TAPMI-BLR HelpDesk System
 description: An administrative ticket management system built for three-way communication between faculty, administration, and students.
 startDate: 2024-10-01
 endDate: 2025-02-01
-category:
-  - university
+categories:
   - open-source
 links:
   - label: Website GitHub Repository
