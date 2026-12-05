@@ -9,7 +9,7 @@ The home screen is `choose.` with a single snippets icon. The snippets editor lo
 - Writes `content/snippets/<folder>/<epoch-seconds>.md`.
 - Collections have type `text` or `photos`; legacy metadata without `type` defaults to `text`. The server resolves existing types from fresh repository metadata.
 - Text needs a Markdown body. Photos need one JPEG or PNG and a nonblank image description; the Markdown caption is optional. Uploads keep their aspect ratio and must be at most 10 MiB and 4 megapixels. The bounded JSON request limit is 14,631,016 bytes, including base64 and Markdown escaping overhead.
-- Photo images go to `<folder>/images/<epoch-seconds>.jpg` (or `.png`). The server generates quoted `image` and `imageAlt` frontmatter, and commits image bytes, Markdown, and optional collection metadata atomically. Names are stored without `@`; photo previews display `@name`.
+- Photo images go to `<folder>/images/<epoch-seconds>.jpg` (or `.png`). The server generates quoted `image` and `imageAlt` frontmatter, and commits image bytes, Markdown, and optional collection metadata atomically. Names are stored without `@`; photo previews display a folder icon and the collection name.
 - Creates `<folder>/_collection.json` in the same commit when adding a collection. New folder names match their permalinks; existing folders keep their names (for example, `mine` has the public permalink `thoughts`).
 - Uses the exact commit headline `content(snippet): #<epoch-seconds>`.
 - Uses GitHub's `createCommitOnBranch` API for GitHub-signed commits. The app reports the actual signature status returned by GitHub; your personal GPG key is never needed.
