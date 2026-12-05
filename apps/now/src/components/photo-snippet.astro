@@ -1,6 +1,6 @@
 ---
 import { formatSnippetDate } from "@abhi/reader/snippets";
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -13,71 +13,172 @@ interface Props {
 
 const { id, data, collection, feedPath, hasCaption } = Astro.props;
 const { publishedDate, publishedTime } = formatSnippetDate(data.date);
+const isLandscape = data.image.width > data.image.height;
+const imageSizes = hasCaption
+	? isLandscape
+		? "(min-width: 768px) 16.5rem, calc(100vw - 5.5rem)"
+		: "(min-width: 768px) 13.5rem, calc(100vw - 5.5rem)"
+	: "(min-width: 768px) 42.5rem, calc(100vw - 5.5rem)";
+const lightboxImage = await getImage({
+	src: data.image,
+	width: Math.min(data.image.width, 1920),
+});
 ---
 
 <article
 	id={id}
-	class="photo-post h-entry w-full min-w-0 scroll-mt-6 overflow-hidden rounded-lg bg-(--color-text)/10 shadow-[0_1px_2px_rgb(0_0_0_/_0.08),0_3px_10px_rgb(0_0_0_/_0.045)] md:w-3/5 dark:shadow-[0_1px_3px_rgb(0_0_0_/_0.24),0_3px_10px_rgb(0_0_0_/_0.15)] md:[&:nth-child(even_of_.photo-post)]:self-end md:[&:nth-child(odd_of_.photo-post)]:self-start"
+	data-has-caption={hasCaption ? "true" : undefined}
+	data-orientation={isLandscape ? "landscape" : "portrait"}
+	class="photo-post h-entry min-w-0 scroll-mt-6 rounded-lg bg-(--color-text)/10 p-6"
 >
-	<header class="px-6 py-4 text-left wrap-anywhere">
-		<a
-			href={`/snippets/${collection.data.permalink}`}
-			class="inline-flex items-center gap-1.5 decoration-2 underline-offset-3 hover:underline"
-		>
-			<span
-				class="header-icon size-4 shrink-0"
-				style="--icon-url: url(/icons/folder-empty.svg)"
-				aria-hidden="true"></span>
-			{collection.data.name}
-		</a>
-	</header>
 	<span class="p-name sr-only">{collection.data.name} · #{id}</span>
-	<div class="e-content">
-		<div class="relative">
-			<Image
-				src={data.image}
-				alt={data.imageAlt}
-				widths={[320, 480, 640, 960]}
-				sizes="(min-width: 768px) 27rem, calc(100vw - 2.5rem)"
-				loading="lazy"
-				decoding="async"
-				class="u-photo block h-auto w-full"
-			/>
-			<span
-				aria-hidden="true"
-				class="pointer-events-none absolute inset-0 shadow-[inset_0_3px_6px_rgb(0_0_0_/_0.16),inset_0_-2px_4px_rgb(0_0_0_/_0.10)] dark:shadow-[inset_0_3px_6px_rgb(0_0_0_/_0.26),inset_0_-2px_4px_rgb(0_0_0_/_0.18)]"
-			></span>
-		</div>
+	<div class="e-content contents">
 		{
 			hasCaption && (
-				<div class="prose max-w-none px-6 pt-6 text-left wrap-anywhere text-(--color-text) dark:prose-invert prose-headings:text-(--color-text) prose-a:text-(--color-text) prose-a:decoration-(--color-text-muted) prose-a:underline-offset-3 prose-a:hover:bg-(--color-text) prose-a:hover:text-(--color-bg) prose-strong:font-semibold prose-strong:text-(--color-text) prose-em:text-(--color-text) [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+				<div
+					class:list={[
+						"photo-caption prose max-w-none text-left wrap-anywhere text-(--color-text) dark:prose-invert",
+						"prose-strong:font-semibold prose-strong:text-(--color-text)",
+						"prose-a:text-(--color-text) prose-a:decoration-(--color-text-muted) prose-a:decoration-1 prose-a:underline-offset-3 prose-a:hover:bg-(--color-text) prose-a:hover:text-(--color-bg) prose-a:hover:decoration-transparent prose-a:*:hover:text-(--color-bg)",
+						"prose-blockquote:border-l-4 prose-blockquote:border-(--color-text) prose-blockquote:text-(--color-text)/75 prose-blockquote:[&>p]:first-of-type:before:content-none prose-blockquote:[&>p]:last-of-type:after:content-none",
+						"prose-headings:text-(--color-text) prose-em:text-(--color-text) prose-img:rounded-lg",
+						"[&>:first-child]:mt-0 [&>:last-child]:mb-0",
+					]}
+				>
 					<slot />
 				</div>
 			)
 		}
+		<div class="photo-media overflow-hidden rounded-md bg-black/15 dark:bg-black/25">
+			<a
+				href={lightboxImage.src}
+				data-astro-reload
+				data-lightbox-trigger
+				data-lightbox-src={lightboxImage.src}
+				data-lightbox-alt={data.imageAlt}
+				aria-label={`View full-size photo: ${data.imageAlt}`}
+				class="group block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--color-text)"
+			>
+				<Image
+					src={data.image}
+					alt={data.imageAlt}
+					widths={[320, 480, 640, 960]}
+					sizes={imageSizes}
+					loading="lazy"
+					decoding="async"
+					class="u-photo block h-auto w-full transition-transform duration-200 group-hover:scale-[1.01]"
+				/>
+			</a>
+		</div>
 	</div>
 	<footer
 		class:list={[
-			"px-6 text-left text-sm text-(--color-text-muted)",
-			hasCaption ? "pt-4 pb-6" : "py-4",
+			"photo-footer flex flex-col flex-wrap items-start justify-between gap-x-4 gap-y-2 text-sm text-(--color-text-muted)",
+			!hasCaption && "md:flex-row md:items-center",
 		]}
 	>
-		<a
-			class="u-url decoration-2 underline-offset-3 hover:underline"
-			href={`${feedPath}#${id}`}
-			aria-label={`link to post #${id}`}
+		<time class="dt-published text-left whitespace-nowrap" datetime={data.date.toISOString()}>
+			{publishedDate}, {publishedTime}
+		</time>
+		<div
+			class:list={[
+				"flex flex-wrap items-center justify-start gap-x-2 gap-y-1",
+				!hasCaption && "md:ml-auto md:justify-end",
+			]}
 		>
-			<time class="dt-published" datetime={data.date.toISOString()}>
-				{publishedDate}, {publishedTime}
-			</time>
-		</a>
+			<a
+				class="inline-flex items-center gap-1.5 decoration-2 underline-offset-3 hover:underline"
+				href={`/snippets/${collection.data.permalink}`}
+			>
+				<span
+					class="footer-icon size-4 shrink-0"
+					style="--icon-url: url(/icons/folder-empty.svg)"
+					aria-hidden="true"></span>
+				{collection.data.name}
+			</a>
+			<span aria-hidden="true">·</span>
+			<a
+				class="u-url inline-flex items-center gap-1.5 decoration-2 underline-offset-3 hover:underline"
+				href={`${feedPath}#${id}`}
+				aria-label={`link to post #${id}`}
+			>
+				<span
+					class="footer-icon size-4 shrink-0"
+					style="--icon-url: url(/icons/link.svg)"
+					aria-hidden="true"></span>
+				link to post
+			</a>
+		</div>
 	</footer>
 </article>
 
 <style>
-	.header-icon {
+	.photo-post {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		--photo-col: 13.5rem;
+	}
+
+	.photo-post[data-orientation="landscape"] {
+		--photo-col: 16.5rem;
+	}
+
+	.photo-caption,
+	.photo-media,
+	.photo-footer {
+		min-width: 0;
+	}
+
+	.footer-icon {
 		background-color: currentColor;
 		mask: var(--icon-url) no-repeat center / contain;
 		-webkit-mask: var(--icon-url) no-repeat center / contain;
+	}
+
+	@media (min-width: 768px) {
+		.photo-post[data-has-caption] {
+			grid-template-columns: var(--photo-col) minmax(0, 1fr);
+			grid-template-rows: 1fr auto;
+			grid-template-areas:
+				"media caption"
+				"media footer";
+			column-gap: 1.25rem;
+			row-gap: 1rem;
+		}
+
+		.photo-post[data-has-caption]:nth-child(even of .photo-post[data-has-caption]) {
+			grid-template-columns: minmax(0, 1fr) var(--photo-col);
+			grid-template-areas:
+				"caption media"
+				"footer media";
+		}
+
+		.photo-post[data-has-caption] .photo-caption {
+			grid-area: caption;
+			align-self: start;
+		}
+
+		.photo-post[data-has-caption] .photo-media {
+			grid-area: media;
+			align-self: start;
+		}
+
+		.photo-post[data-has-caption] .photo-footer {
+			grid-area: footer;
+			align-self: end;
+		}
+
+		.photo-post:not([data-has-caption]) .photo-media {
+			justify-self: center;
+			width: fit-content;
+			max-width: 100%;
+		}
+
+		.photo-post:not([data-has-caption]) .photo-media img {
+			max-height: 28rem;
+			width: auto;
+			max-width: 100%;
+		}
 	}
 </style>
