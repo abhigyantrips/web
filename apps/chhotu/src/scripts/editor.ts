@@ -20,6 +20,7 @@ const photoInput = $<HTMLInputElement>("photo");
 const imageAlt = $<HTMLTextAreaElement>("image-alt");
 let selectedImage: File | null = null;
 let imageUrl = "";
+let imageOrientation: "portrait" | "landscape" = "portrait";
 function isPhoto() {
 	return (
 		(collection.value === "__new__"
@@ -30,6 +31,7 @@ function isPhoto() {
 function showImage() {
 	if (imageUrl) URL.revokeObjectURL(imageUrl);
 	imageUrl = selectedImage ? URL.createObjectURL(selectedImage) : "";
+	imageOrientation = "portrait";
 	const image = $<HTMLImageElement>("photo-preview");
 	image.hidden = !selectedImage;
 	if (imageUrl) image.src = imageUrl;
@@ -214,47 +216,72 @@ function renderPreview() {
 		],
 		FORBID_ATTR: ["style", "id", "name"],
 	});
-	if (!isPhoto() && !body.value.trim()) {
+	const photo = isPhoto();
+	const hasCaption = Boolean(body.value.trim());
+	if (!photo && !hasCaption) {
 		const p = document.createElement("p");
 		p.className = "text-(--color-text-muted)";
 		p.textContent = "your words will appear here.";
 		preview.append(p);
 	}
-	preview.classList.toggle("photo-post", isPhoto());
-	if (isPhoto()) {
-		const caption = document.createElement("div");
-		caption.className = "photo-caption";
-		caption.append(...Array.from(preview.childNodes));
-		const header = document.createElement("p");
-		header.className = "photo-name";
-		const icon = document.createElement("span");
-		icon.className = "icon photo-folder-icon";
-		icon.style.setProperty("--icon-url", "url(/icons/folder-empty.svg)");
-		icon.setAttribute("aria-hidden", "true");
-		const collectionName =
-			collection.value === "__new__"
-				? name.value.replace(/^@+/, "")
-				: (collections.find((c) => c.folder === collection.value)?.name ?? "");
-		header.append(icon, document.createTextNode(collectionName));
-		preview.append(header);
+	preview.classList.toggle("photo-post", photo);
+	preview.toggleAttribute("data-split", photo && hasCaption && Boolean(imageUrl));
+	if (photo) preview.dataset.orientation = imageOrientation;
+	else delete preview.dataset.orientation;
+	if (photo) {
+		const captionNodes = Array.from(preview.childNodes);
+		preview.replaceChildren();
+		if (hasCaption) {
+			const caption = document.createElement("div");
+			caption.className = "photo-caption";
+			caption.append(...captionNodes);
+			preview.append(caption);
+		}
 		if (imageUrl) {
+			const media = document.createElement("div");
+			media.className = "photo-media";
 			const image = document.createElement("img");
 			image.src = imageUrl;
 			image.alt = imageAlt.value;
 			image.className = "photo-image";
-			preview.append(image);
+			const syncOrientation = () => {
+				if (!image.naturalWidth || !image.naturalHeight) return;
+				imageOrientation = image.naturalWidth > image.naturalHeight ? "landscape" : "portrait";
+				if (preview.classList.contains("photo-post"))
+					preview.dataset.orientation = imageOrientation;
+			};
+			image.addEventListener("load", syncOrientation, { once: true });
+			media.append(image);
+			preview.append(media);
+			if (image.complete) syncOrientation();
 		}
-		if (body.value.trim()) preview.append(caption);
 		const footer = document.createElement("footer");
-		footer.className = "photo-date";
+		footer.className = "photo-footer";
+		const time = document.createElement("time");
+		time.className = "photo-date";
 		const epoch = epochFromLocal(datetime.value);
-		footer.textContent =
+		time.textContent =
 			epoch === null
 				? ""
 				: new Date(epoch * 1000).toLocaleString(undefined, {
 						dateStyle: "medium",
 						timeStyle: "short",
 					});
+		footer.append(time);
+		const collectionName =
+			collection.value === "__new__"
+				? name.value.replace(/^@+/, "")
+				: (collections.find((c) => c.folder === collection.value)?.name ?? "");
+		if (collectionName) {
+			const meta = document.createElement("span");
+			meta.className = "photo-collection";
+			const icon = document.createElement("span");
+			icon.className = "icon photo-folder-icon";
+			icon.style.setProperty("--icon-url", "url(/icons/folder-empty.svg)");
+			icon.setAttribute("aria-hidden", "true");
+			meta.append(icon, document.createTextNode(collectionName));
+			footer.append(meta);
+		}
 		preview.append(footer);
 	}
 }

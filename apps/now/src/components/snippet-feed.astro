@@ -1,6 +1,7 @@
 ---
-import PhotoSnippet from "@now/components/photo-snippet.astro";
 import { formatSnippetDate, getSnippetFeed } from "@abhi/reader/snippets";
+import PhotoLightbox from "@now/components/photo-lightbox.astro";
+import PhotoSnippet from "@now/components/photo-snippet.astro";
 import { render } from "astro:content";
 
 interface Props {
@@ -22,6 +23,7 @@ const entries = await Promise.all(
 		return { post, collection, Content, date, publishedDate, publishedTime };
 	})
 );
+const hasPhotos = entries.some(({ post }) => post.data.type === "photos");
 ---
 
 <div class="h-feed flex flex-col gap-4">
@@ -93,6 +95,8 @@ const entries = await Promise.all(
 		)
 	}
 </div>
+
+{hasPhotos && <PhotoLightbox />}
 
 <style>
 	.footer-icon {

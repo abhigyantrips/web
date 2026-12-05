@@ -13,9 +13,9 @@ Inside of your Astro project, you'll see the following folders and files:
 ```text
 /
 ├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
+└── src/
+    └── pages/
+        └── index.astro
 └── package.json
 ```
 
@@ -99,9 +99,12 @@ I just remember my legs hurting from the exertion.
 It was an amazingly extroverted day.
 ```
 
-Photos preserve their aspect ratios. They use 60% of the feed width from the `md`
-breakpoint, alternating left and right among photo posts only, and the full feed
-width on mobile. The same presentation applies to the mixed feed and folder
-pages. The collection name links to its folder; the datetime links to the post.
-RSS includes the frontmatter image before the caption, and photo folders have
-photo previews in their social sharing images.
+Photos preserve their aspect ratios and share the full feed card width with text
+snippets. On mobile they stack inset inside the card (`caption → photo → footer`);
+from the `md` breakpoint, captioned photos switch to a two-column split card
+(alternating the photo left and right among captioned photo posts) while
+captionless photos sit centered above the footer. The same presentation applies
+to the mixed feed and folder pages. The footer shows the timestamp, a folder link
+to the collection, and a permalink to the post. RSS includes the frontmatter
+image before the caption, and photo folders have photo previews in their social
+sharing images.
