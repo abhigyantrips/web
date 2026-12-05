@@ -75,11 +75,11 @@ import imageFinal from './images/twenty-two-final.jpg';
 
 <style>{`
 	/* Captions are aligned left/right at every breakpoint. */
-	.prose-content figure:nth-of-type(odd) figcaption {
+	.prose-content figure:not(:last-of-type):nth-of-type(odd) figcaption {
 		text-align: left;
 		max-width: 100%;
 	}
-	.prose-content figure:nth-of-type(even) figcaption {
+	.prose-content figure:not(:last-of-type):nth-of-type(even) figcaption {
 		text-align: right;
 		max-width: 100%;
 	}
@@ -92,16 +92,16 @@ import imageFinal from './images/twenty-two-final.jpg';
 
 	/* From sm: up, images and captions hug the matching edge. */
 	@media (min-width: 40rem) {
-		.prose-content figure:nth-of-type(odd) img,
-		.prose-content figure:nth-of-type(odd) .video-wrap,
-		.prose-content figure:nth-of-type(odd) figcaption {
+		.prose-content figure:not(:last-of-type):nth-of-type(odd) img,
+		.prose-content figure:not(:last-of-type):nth-of-type(odd) .video-wrap,
+		.prose-content figure:not(:last-of-type):nth-of-type(odd) figcaption {
 			margin-left: 0;
 			margin-right: auto;
 			max-width: 70%;
 		}
-		.prose-content figure:nth-of-type(even) img,
-		.prose-content figure:nth-of-type(even) .video-wrap,
-		.prose-content figure:nth-of-type(even) figcaption {
+		.prose-content figure:not(:last-of-type):nth-of-type(even) img,
+		.prose-content figure:not(:last-of-type):nth-of-type(even) .video-wrap,
+		.prose-content figure:not(:last-of-type):nth-of-type(even) figcaption {
 			margin-right: 0;
 			margin-left: auto;
 			max-width: 70%;
@@ -334,12 +334,12 @@ Maybe the dogs in my area are just going through puberty, the way they're showin
 
 <figure>
 	<img src={image32.src} />
-  <figcaption class="mt-1.5!">My first (and hopefully last) car meet. The cars looked amazing but were way too loud. Also, who the hell holds a car meet in an echo-y parking lot?</figcaption>
+  <figcaption class="mt-1.5!">My first (and hopefully last) car meet. The cars looked amazing but were way too loud. Also, who the hell holds a car meet in an echo-y parking lot? (<a href="/weeknotes/2026/15">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
 	<img src={image33.src} />
-  <figcaption class="mt-1.5!">First in my bloodline to see... whatever this monstrosity is.</figcaption>
+  <figcaption class="mt-1.5!">First in my bloodline to see... whatever this monstrosity is. (<a href="/weeknotes/2026/16">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -356,7 +356,7 @@ Maybe the dogs in my area are just going through puberty, the way they're showin
 
 <figure>
 	<img src={image36.src} />
-  <figcaption class="mt-1.5!">...and a glimpse of <a href="https://www.youtube.com/watch?v=JlCDc3zV1cc">my talk</a> from it. :)</figcaption>
+  <figcaption class="mt-1.5!">...and a glimpse of <a href="https://www.youtube.com/watch?v=JlCDc3zV1cc">my talk</a> from it. :) (<a href="/weeknotes/2026/22">Weeknote</a>)</figcaption>
 </figure>
 
 It's kinda crazy to think that, only a year ago, I was yet to meet all of the wonderful people at [IndieWebClub](https://blr.indiewebclub.org). I mentioned at the start how I felt lonely in the Final Year, and how everything seemed far away and disconnected. I believe it is the people I met at IWCB -- the conversations I had, the connection and excitement of similar interests, and the promise of hangouts yet to occur -- that snapped me out of it. I am, and will be, forever so thankful for that.
@@ -374,12 +374,12 @@ A shoutout to [Ankur](https://ankursethi.com/), [Tanvi](https://tanvibhakta.in/)
 
 <figure>
 	<img src={image38.src} />
-  <figcaption class="mt-1.5!">Watching [Kingdom of Crime](https://www.youtube.com/watch?v=vHGWuFG9AQg), an indie film that [Mihika](/people#mihika-kulkarni) stars in. Can't believe I can say "my friend has been in several movies".</figcaption>
+  <figcaption class="mt-1.5!">Watching [Kingdom of Crime](https://www.youtube.com/watch?v=vHGWuFG9AQg), an indie film that [Mihika](/people#mihika-kulkarni) stars in. Can't believe I can say "my friend has been in several movies" (<a href="/weeknotes/2026/25">Weeknote</a>).</figcaption>
 </figure>
 
 <figure>
 	<img src={image39.src} />
-  <figcaption class="mt-1.5!">My sister aura-farming in front of a beach in Daman & Diu. This is surprisingly the only good photo I have of the beach, so here it is.</figcaption>
+  <figcaption class="mt-1.5!">My sister aura-farming in front of a beach in Daman & Diu. This is surprisingly the only good photo I have of the beach, so here it is. (<a href="/weeknotes/2026/24">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -394,7 +394,7 @@ A shoutout to [Ankur](https://ankursethi.com/), [Tanvi](https://tanvibhakta.in/)
 
 <figure>
 	<img src={image42.src} />
-  <figcaption class="mt-1.5!">Jackfruit in the back of an auto-rickshaw I took. That's another original sentence gone right there.</figcaption>
+  <figcaption class="mt-1.5!">Jackfruit in the back of an auto-rickshaw I took. That's another original sentence gone right there. (<a href="/weeknotes/2026/26">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -409,7 +409,7 @@ A shoutout to [Ankur](https://ankursethi.com/), [Tanvi](https://tanvibhakta.in/)
 
 <figure>
 	<img src={image45.src} />
-  <figcaption class="mt-1.5!">College campus, on the day of the final presentation.</figcaption>
+  <figcaption class="mt-1.5!">College campus, on the day of the final presentation. (<a href="/weeknotes/2026/30">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -487,7 +487,7 @@ Now let's see... I'm at 50 images already. What else is left?
 
 <figure>
 	<img src={image57.src} />
-  <figcaption class="mt-1.5!">A wall of Amar Chitra Katha covers from "A Moving Line" at MAP. Birbal is my absolute favourite.</figcaption>
+  <figcaption class="mt-1.5!">A wall of Amar Chitra Katha covers from "A Moving Line" at MAP. Birbal is my absolute favourite. (<a href="/weeknotes/2026/38">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -507,7 +507,7 @@ Now let's see... I'm at 50 images already. What else is left?
 
 <figure>
 	<img src={image61.src} />
-  <figcaption class="mt-1.5!">The first stand-up show I attended outside of college. Coming out of the auditorium afterward, into a cold night, made me feel very independent for some reason.</figcaption>
+  <figcaption class="mt-1.5!">The first stand-up show I attended outside of college. Coming out of the auditorium afterward, into a cold night, made me feel very independent for some reason. (<a href="/weeknotes/2026/31">Weeknote</a>)</figcaption>
 </figure>
 
 <figure>
@@ -527,7 +527,7 @@ Now let's see... I'm at 50 images already. What else is left?
 
 <figure>
 	<img src={image65.src} />
-  <figcaption class="mt-1.5!">My badge for IndiaFOSS.</figcaption>
+  <figcaption class="mt-1.5!">My badge for IndiaFOSS. (<a href="/weeknotes/2026/40">Weeknote</a>)</figcaption>
 </figure>
 
 This was my first year attending so many events and conferences too, by the way. It might just be that I'm out of college and have less of a curfew now, but I'm opening all these event curators and Bengaluru _always_ has something happening.
@@ -559,3 +559,8 @@ Nah, I wouldn't change a thing. But I _would_ like to make some promises to myse
 4. **Spend more time outside.** I was talking to a friend from college recently, where I mentioned how I would spent most of my free time rotting in the dorm and they mentioned they did the same rotting but just outside sitting around on benches. I would like to absorb that. Being outside in general sounds more fun to me, with or without events to attend. 
 
 With that, thank you for visiting. Come around next year!
+
+<figure>
+	<img src={imageFinal.src} />
+	<figcaption class="mt-1.5!">A picture my sister took for my 22nd birthday, with my cousin flashing 67 in the background.</figcaption>
+</figure>
