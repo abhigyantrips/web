@@ -227,7 +227,15 @@ function renderPreview() {
 		caption.append(...Array.from(preview.childNodes));
 		const header = document.createElement("p");
 		header.className = "photo-name";
-		header.textContent = `@${collection.value === "__new__" ? name.value.replace(/^@+/, "") : (collections.find((c) => c.folder === collection.value)?.name ?? "")}`;
+		const icon = document.createElement("span");
+		icon.className = "icon photo-folder-icon";
+		icon.style.setProperty("--icon-url", "url(/icons/folder-empty.svg)");
+		icon.setAttribute("aria-hidden", "true");
+		const collectionName =
+			collection.value === "__new__"
+				? name.value.replace(/^@+/, "")
+				: (collections.find((c) => c.folder === collection.value)?.name ?? "");
+		header.append(icon, document.createTextNode(collectionName));
 		preview.append(header);
 		if (imageUrl) {
 			const image = document.createElement("img");
