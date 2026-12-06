@@ -12,7 +12,7 @@ You're probably wondering _why_ I am doing this to myself. I am too. The short a
 
 ![Annual Day 2011 @ Army Public School, Missamari.](./images/why-i-write-01.jpg)
 
-I have been doing communicate-y things for a _long_ time. From narrating a school play in 5th Grade to hosting large events in college. I like to put my scrambled thoughts out into the world and see how people react to it. Not all reactions bring me joy, but more often than not I'm glad that the thoughts are out there and not left with me.
+I have been doing communicate-y things for a _long_ time. From narrating a school play in 2nd Grade to hosting large events in college. I like to put my scrambled thoughts out into the world and see how people react to it. Not all reactions bring me joy, but more often than not I'm glad that the thoughts are out there and not left with me.
 
 I'm sure it was a not-so-gentle push by my parents for me to attend all these oration and debating competitions -- side effects of [being an army brat](/whoami/an-army-brat/) -- but over time I developed a taste for it. Preparing my words, memorizing them while walking in circles, and then finally presenting them on a stage. I can't remember if I had an urge to win; in most cases the attention I received was enough. But that is the root of my journey.
 

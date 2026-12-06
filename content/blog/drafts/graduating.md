@@ -1,9 +1,11 @@
 ---
-title: Thinking About Graduation
+title: Graduating
 description: something
 date: 2026-09-05
 published: false
 ---
+
+# Old
 
 By all means, I have already graduated. I have given my final presentation and done the exit form shenanigans, and received some form of paper from the college that says, "You have done the academic work. We will let you know the rest later."
 
