@@ -14,8 +14,8 @@ const mailHref = subject
 const instagram = SOCIALS.find((social) => social.NAME === "Instagram");
 const linkedin = SOCIALS.find((social) => social.NAME === "LinkedIn");
 
-const instagramHref = "https://ig.me/m/abhidotnow";
-const linkedinHref = linkedin?.HREF ?? "https://linkedin.com/in/abhigyantrips";
+const instagramHref = "https://www.instagram.com/m/abhidotnow";
+const linkedinHref = linkedin?.HREF ?? "https://www.linkedin.com/in/abhigyantrips";
 
 const instagramHoverStyle = `--hover-bg-light: ${instagram?.COLOR.LIGHT ?? "#C12361"}; --hover-bg-dark: ${instagram?.COLOR.DARK ?? "#F05288"};`;
 const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F91"}; --hover-bg-dark: ${linkedin?.COLOR.DARK ?? "#0077B5"}; --hover-fg-dark: #fffaed;`;
@@ -58,8 +58,6 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		</a>
 		<a
 			href={instagramHref}
-			target="_blank"
-			rel="noopener noreferrer"
 			class="contact-btn contact-btn-action contact-btn-themed inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline"
 			style={instagramHoverStyle}
 		>
@@ -72,8 +70,6 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		</a>
 		<a
 			href={linkedinHref}
-			target="_blank"
-			rel="noopener noreferrer"
 			class="contact-btn contact-btn-action contact-btn-themed inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline"
 			style={linkedinHoverStyle}
 		>
