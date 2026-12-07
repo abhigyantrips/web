@@ -1,5 +1,6 @@
 ---
 import BaseHead from "@now/components/base-head.astro";
+import ContactCard from "@now/components/contact-card.astro";
 import Container from "@now/components/container.astro";
 import Footer from "@now/components/footer.astro";
 import Header from "@now/components/header.astro";
@@ -105,6 +106,7 @@ const monthColor = getMonthColor(fromDate);
 						</a>
 					</div>
 					<slot />
+					<ContactCard subject={title} />
 				</div>
 			</Container>
 		</main>
