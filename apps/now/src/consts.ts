@@ -102,9 +102,9 @@ export const SOCIALS: Social[] = [
 		HREF: "https://linkedin.com/in/abhigyantrips",
 	},
 	{
-		NAME: "Discord",
-		TEXT: "discord",
-		COLOR: { LIGHT: "#4430A8", DARK: "#6B5AE8" },
-		HREF: "https://discord.gg/zdVnRaQVzn",
+		NAME: "Instagram",
+		TEXT: "instagram",
+		COLOR: { LIGHT: "#C12361", DARK: "#F05288" },
+		HREF: "https://instagram.com/abhidotnow",
 	},
 ];

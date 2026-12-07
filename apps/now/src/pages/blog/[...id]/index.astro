@@ -5,6 +5,7 @@ import { formatBlogDate, formatReadingTime } from "@abhi/reader/utils";
 import { extractOpeningHtml } from "@now/lib/blog-preview";
 import { renderEntryHtml } from "@now/lib/content-html";
 import { renderCard } from "astro-cards/runtime";
+import ContactCard from "@now/components/contact-card.astro";
 import ReadingNotice from "@now/components/reading-notice.astro";
 import ReadingLayout from "@now/layouts/reading-layout.astro";
 
@@ -78,4 +79,5 @@ const image = await renderCard("blog", {
 			}
 		</div>
 	</article>
+	<ContactCard subject={post.data.title} />
 </ReadingLayout>
