@@ -99,7 +99,7 @@ export const SOCIALS: Social[] = [
 		NAME: "LinkedIn",
 		TEXT: "linkedin",
 		COLOR: { LIGHT: "#005F91", DARK: "#0077B5" },
-		HREF: "https://linkedin.com/in/abhigyantrips",
+		HREF: "https://www.linkedin.com/in/abhigyantrips",
 	},
 	{
 		NAME: "Instagram",
