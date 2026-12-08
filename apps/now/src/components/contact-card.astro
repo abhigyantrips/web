@@ -23,7 +23,7 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 
 <aside
 	aria-label="Get in touch"
-	class="contact-card not-prose mt-8 flex flex-col gap-3.5 rounded-xl bg-(--color-text)/10 p-4 font-gummy text-(--color-text) sm:px-5 sm:py-5"
+	class="not-prose mt-8 flex flex-col gap-3.5 rounded-xl bg-(--color-text)/10 p-4 font-gummy text-(--color-text) sm:px-5 sm:py-5 print:hidden"
 >
 	<div class="flex items-start justify-between gap-4">
 		<div class="min-w-0 flex-1">
@@ -38,19 +38,19 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 			</p>
 		</div>
 		<span
-			class="contact-icon contact-heart mt-1.5 mr-1.5 size-9 shrink-0"
+			class="contact-icon contact-heart mt-1.5 mr-1.5 size-9 shrink-0 text-[#c93535] motion-reduce:animate-none motion-reduce:rotate-5 dark:text-[#fa5c52]"
 			style="--icon-url: url(/icons/heart.svg)"
 			aria-hidden="true"
 		></span>
 	</div>
 
-	<div class="flex flex-wrap items-center gap-2">
+	<div class="group/actions flex flex-wrap items-center gap-2">
 		<a
 			href={mailHref}
-			class="contact-btn contact-btn-action inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline"
+			class="inline-flex items-center gap-2 rounded-lg bg-(--color-text) px-3 py-1.5 font-gummy text-sm font-medium text-(--color-bg) no-underline transition-colors duration-150 group-has-[.contact-btn-themed:focus-visible]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:focus-visible]/actions:text-(--color-text-muted) group-has-[.contact-btn-themed:hover]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:hover]/actions:text-(--color-text-muted) hover:bg-(--color-text-muted) hover:text-(--color-bg) focus-visible:bg-(--color-text-muted) focus-visible:text-(--color-bg)"
 		>
 			<span
-				class="contact-icon contact-btn-icon size-4 shrink-0"
+				class="contact-icon size-4 shrink-0 -translate-y-[0.5px]"
 				style="--icon-url: url(/icons/at-the-rate.svg)"
 				aria-hidden="true"
 			></span>
@@ -58,11 +58,11 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		</a>
 		<a
 			href={instagramHref}
-			class="contact-btn contact-btn-action contact-btn-themed inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline"
+			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
 			style={instagramHoverStyle}
 		>
 			<span
-				class="contact-icon contact-btn-icon size-4 shrink-0"
+				class="contact-icon size-4 shrink-0 -translate-y-[0.5px]"
 				style="--icon-url: url(/icons/navigation.svg)"
 				aria-hidden="true"
 			></span>
@@ -70,11 +70,11 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		</a>
 		<a
 			href={linkedinHref}
-			class="contact-btn contact-btn-action contact-btn-themed inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline"
+			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
 			style={linkedinHoverStyle}
 		>
 			<span
-				class="contact-icon contact-icon-plus size-3 shrink-0"
+				class="contact-icon size-3 shrink-0 -translate-y-[0.5px] rotate-45"
 				style="--icon-url: url(/icons/cross.svg)"
 				aria-hidden="true"
 			></span>
@@ -82,47 +82,14 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		</a>
 		<a
 			href="/whoami"
-			class="contact-btn inline-flex items-center rounded-lg px-3 py-1.5 font-gummy text-sm font-medium no-underline sm:ml-auto"
+			class="inline-flex items-center rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--color-text)/18 hover:text-(--color-text) focus-visible:bg-(--color-text)/18 focus-visible:text-(--color-text) sm:ml-auto sm:bg-transparent sm:hover:bg-(--color-text)/10 sm:focus-visible:bg-(--color-text)/10"
 		>
-			Wait, who are you?
+			"Wait, who are you?"
 		</a>
 	</div>
 </aside>
 
 <style>
-	.contact-btn {
-		background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-		color: var(--color-text-muted);
-		text-decoration: none;
-		transition:
-			background-color 0.15s ease,
-			color 0.15s ease;
-	}
-
-	.contact-btn:hover,
-	.contact-btn:focus-visible {
-		background-color: color-mix(in srgb, var(--color-text) 18%, transparent);
-		color: var(--color-text);
-	}
-
-	.contact-btn-action:hover,
-	.contact-btn-action:focus-visible {
-		background-color: var(--color-text);
-		color: var(--color-bg);
-	}
-
-	.contact-btn-themed:hover,
-	.contact-btn-themed:focus-visible {
-		background-color: var(--hover-bg-light);
-		color: var(--hover-fg-light, var(--color-bg));
-	}
-
-	:global(.dark) .contact-btn-themed:hover,
-	:global(.dark) .contact-btn-themed:focus-visible {
-		background-color: var(--hover-bg-dark);
-		color: var(--hover-fg-dark, var(--color-bg));
-	}
-
 	.contact-icon {
 		display: inline-block;
 		background-color: currentColor;
@@ -130,21 +97,8 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		-webkit-mask: var(--icon-url) no-repeat center / contain;
 	}
 
-	.contact-btn-icon {
-		transform: translateY(-0.5px);
-	}
-
-	.contact-icon-plus {
-		transform: translateY(-0.5px) rotate(45deg);
-	}
-
 	.contact-heart {
-		color: #c93535;
 		animation: contact-heart-wobble 2.8s steps(1) infinite;
-	}
-
-	:global(.dark) .contact-heart {
-		color: #fa5c52;
 	}
 
 	@keyframes contact-heart-wobble {
@@ -163,19 +117,6 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 		}
 		80% {
 			transform: rotate(6deg);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.contact-heart {
-			animation: none;
-			transform: rotate(5deg);
-		}
-	}
-
-	@media print {
-		.contact-card {
-			display: none !important;
 		}
 	}
 </style>
