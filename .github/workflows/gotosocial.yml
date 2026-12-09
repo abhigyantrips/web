@@ -1,0 +1,49 @@
+name: Sync snippets to GoToSocial
+
+on:
+  push:
+    branches: [main]
+    paths: ["content/snippets/**"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print the planned changes
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gotosocial
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync
+        env:
+          GTS_TOKEN: ${{ secrets.GTS_TOKEN }}
+          GTS_URL: ${{ vars.GTS_URL }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] \
+            && ! echo "$BEFORE" | grep -qE '^0+$' \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            node scripts/sync-gotosocial.mjs "$BEFORE" "$AFTER"
+          else
+            node scripts/sync-gotosocial.mjs --all
+          fi
