@@ -66,18 +66,20 @@ const image = await renderCard("blog", {
 	<article class="e-content prose-content">
 		{post.filePath?.endsWith(".mdx") && <ReadingNotice />}
 		<Content />
-		<div class="not-prose flex items-center justify-start gap-2 font-gummy tracking-wider">
-			{
-				tags.map((tag) => (
-					<abbr
-						title={tag.data.description}
-						class="p-category cursor-help rounded-lg bg-(--color-text)/10 px-3 py-1 text-sm text-(--color-text)/75 no-underline transition-colors duration-150"
-					>
-						#{tag.id}
-					</abbr>
-				))
-			}
-		</div>
+		{
+			tags.length > 0 && (
+				<div class="not-prose flex items-center justify-start gap-2 font-gummy tracking-wider">
+					{tags.map((tag) => (
+						<abbr
+							title={tag.data.description}
+							class="p-category cursor-help rounded-lg bg-(--color-text)/10 px-3 py-1 text-sm text-(--color-text)/75 no-underline transition-colors duration-150"
+						>
+							#{tag.id}
+						</abbr>
+					))}
+				</div>
+			)
+		}
 	</article>
 	<ContactCard subject={post.data.title} />
 </ReadingLayout>
