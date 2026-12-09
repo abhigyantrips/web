@@ -11,80 +11,102 @@ const mailHref = subject
 	? `mailto:contact@abhi.now?subject=${encodeURIComponent(`Re: ${subject}`)}`
 	: "mailto:contact@abhi.now";
 
-const instagram = SOCIALS.find((social) => social.NAME === "Instagram");
-const linkedin = SOCIALS.find((social) => social.NAME === "LinkedIn");
+const findSocial = (name: string) => {
+	const social = SOCIALS.find((social) => social.NAME === name);
+	if (!social) throw new Error(`Social "${name}" not found in SOCIALS`);
+	return social;
+};
 
-const instagramHref = "https://www.instagram.com/m/abhidotnow";
-const linkedinHref = linkedin?.HREF ?? "https://www.linkedin.com/in/abhigyantrips";
+const instagram = findSocial("Instagram");
+const linkedin = findSocial("LinkedIn");
 
-const instagramHoverStyle = `--hover-bg-light: ${instagram?.COLOR.LIGHT ?? "#C12361"}; --hover-bg-dark: ${instagram?.COLOR.DARK ?? "#F05288"};`;
-const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F91"}; --hover-bg-dark: ${linkedin?.COLOR.DARK ?? "#0077B5"}; --hover-fg-dark: #fffaed;`;
+// ig.me/m/<username> opens a DM thread directly.
+const instagramHref = `https://ig.me/m${new URL(instagram.HREF).pathname}`;
+const linkedinHref = linkedin.HREF;
+
+const instagramHoverStyle = `--hover-bg-light: ${instagram.COLOR.LIGHT}; --hover-bg-dark: ${instagram.COLOR.DARK};`;
+const linkedinHoverStyle = `--hover-bg-light: ${linkedin.COLOR.LIGHT}; --hover-bg-dark: ${linkedin.COLOR.DARK}; --hover-fg-dark: #fffaed;`;
 ---
 
 <aside
 	aria-label="Get in touch"
-	class="not-prose mt-8 flex flex-col gap-3.5 rounded-xl bg-(--color-text)/10 p-4 font-gummy text-(--color-text) sm:px-5 sm:py-5 print:hidden"
+	class="not-prose mt-12 flex flex-col gap-6 border-t-2 border-dashed border-(--color-text-muted)/50 pt-8 text-(--color-text) print:hidden"
 >
-	<div class="flex items-start justify-between gap-4">
-		<div class="min-w-0 flex-1">
-			<h2 class="m-0 mb-1.5 text-lg leading-snug font-bold text-(--color-text)">
-				thank you for reading!
-			</h2>
-			<p
-				class="m-0 max-w-[48ch] text-sm leading-relaxed text-pretty text-(--color-text-muted) sm:text-[15px]"
-			>
-				have Very Big Feelings (or even Smol Thoughts) to share? <br class="hidden md:block" />feel
-				free to click on a button and get in touch!
+	<div class="flex flex-col-reverse items-start justify-between gap-3 sm:flex-row sm:gap-4">
+		<div class="w-full min-w-0 text-base leading-7 sm:w-auto sm:flex-1">
+			<h2 class="m-0 mb-0.5 text-lg font-semibold text-(--color-text)">Thank you for reading!</h2>
+			<p class="m-0 max-w-[48ch] text-pretty text-(--color-text-muted)">
+				Have some Very Big Feelings (or even Smol Thoughts) to share? <br
+					class="hidden md:block"
+				/>Feel free to get in touch, or <a
+					href="/whoami"
+					class="text-(--color-text) underline decoration-(--color-text-muted) decoration-1 underline-offset-3 hover:bg-(--color-text) hover:text-(--color-bg) hover:decoration-transparent focus-visible:bg-(--color-text) focus-visible:text-(--color-bg)"
+					>learn a bit more about me</a
+				>.
 			</p>
 		</div>
 		<span
-			class="contact-icon contact-heart mt-1.5 mr-1.5 size-9 shrink-0 text-[#c93535] motion-reduce:animate-none motion-reduce:rotate-5 dark:text-[#fa5c52]"
-			style="--icon-url: url(/icons/heart.svg)"
+			class="contact-heart grid size-11 shrink-0 motion-reduce:rotate-5 motion-reduce:animate-none sm:mt-1 sm:mr-1.5"
 			aria-hidden="true"
-		></span>
+		>
+			<span
+				class="contact-icon contact-swap-icon"
+				data-contact-icon="heart"
+				style="--icon-url: url(/icons/heart.svg); --icon-light: #c93535; --icon-dark: #fa5c52;"
+			></span>
+			<span
+				class="contact-icon contact-swap-icon"
+				data-contact-icon="email"
+				style="--icon-url: url(/icons/mail.svg); --icon-light: var(--color-text); --icon-dark: var(--color-text);"
+			></span>
+			<span
+				class="contact-icon contact-swap-icon"
+				data-contact-icon="instagram"
+				style={`--icon-url: url(/icons/instagram.svg); --icon-light: ${instagram.COLOR.LIGHT}; --icon-dark: ${instagram.COLOR.DARK};`}
+			></span>
+			<span
+				class="contact-icon contact-swap-icon"
+				data-contact-icon="linkedin"
+				style={`--icon-url: url(/icons/linkedin.svg); --icon-light: ${linkedin.COLOR.LIGHT}; --icon-dark: ${linkedin.COLOR.DARK};`}
+			></span>
+		</span>
 	</div>
 
 	<div class="group/actions flex flex-wrap items-center gap-2">
 		<a
 			href={mailHref}
-			class="inline-flex items-center gap-2 rounded-lg bg-(--color-text) px-3 py-1.5 font-gummy text-sm font-medium text-(--color-bg) no-underline transition-colors duration-150 group-has-[.contact-btn-themed:focus-visible]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:focus-visible]/actions:text-(--color-text-muted) group-has-[.contact-btn-themed:hover]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:hover]/actions:text-(--color-text-muted) hover:bg-(--color-text-muted) hover:text-(--color-bg) focus-visible:bg-(--color-text-muted) focus-visible:text-(--color-bg)"
+			data-contact="email"
+			class="inline-flex items-center gap-2 rounded-lg bg-(--color-text) px-3 py-1.5 text-sm font-medium text-(--color-bg) no-underline transition-colors duration-150 group-has-[.contact-btn-themed:focus-visible]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:focus-visible]/actions:text-(--color-text-muted) group-has-[.contact-btn-themed:hover]/actions:bg-(--color-text)/10 group-has-[.contact-btn-themed:hover]/actions:text-(--color-text-muted) hover:bg-(--color-text-muted) hover:text-(--color-bg) focus-visible:bg-(--color-text-muted) focus-visible:text-(--color-bg)"
 		>
 			<span
 				class="contact-icon size-4 shrink-0 -translate-y-[0.5px]"
 				style="--icon-url: url(/icons/at-the-rate.svg)"
-				aria-hidden="true"
-			></span>
-			Email Me
+				aria-hidden="true"></span>
+			<span>Email<span class="hidden sm:inline"> Me</span></span>
 		</a>
 		<a
 			href={instagramHref}
-			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
+			data-contact="instagram"
+			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
 			style={instagramHoverStyle}
 		>
 			<span
 				class="contact-icon size-4 shrink-0 -translate-y-[0.5px]"
 				style="--icon-url: url(/icons/navigation.svg)"
-				aria-hidden="true"
-			></span>
-			DM on Instagram
+				aria-hidden="true"></span>
+			<span><span class="hidden sm:inline">DM on </span>Instagram</span>
 		</a>
 		<a
 			href={linkedinHref}
-			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
+			data-contact="linkedin"
+			class="contact-btn-themed inline-flex items-center gap-2 rounded-lg bg-(--color-text)/10 px-3 py-1.5 text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--hover-bg-light) hover:text-(--hover-fg-light,var(--color-bg)) focus-visible:bg-(--hover-bg-light) focus-visible:text-(--hover-fg-light,var(--color-bg)) dark:hover:bg-(--hover-bg-dark) dark:hover:text-(--hover-fg-dark,var(--color-bg)) dark:focus-visible:bg-(--hover-bg-dark) dark:focus-visible:text-(--hover-fg-dark,var(--color-bg))"
 			style={linkedinHoverStyle}
 		>
 			<span
 				class="contact-icon size-3 shrink-0 -translate-y-[0.5px] rotate-45"
 				style="--icon-url: url(/icons/cross.svg)"
-				aria-hidden="true"
-			></span>
-			Connect on LinkedIn
-		</a>
-		<a
-			href="/whoami"
-			class="inline-flex items-center rounded-lg bg-(--color-text)/10 px-3 py-1.5 font-gummy text-sm font-medium text-(--color-text-muted) no-underline transition-colors duration-150 hover:bg-(--color-text)/18 hover:text-(--color-text) focus-visible:bg-(--color-text)/18 focus-visible:text-(--color-text) sm:ml-auto sm:bg-transparent sm:hover:bg-(--color-text)/10 sm:focus-visible:bg-(--color-text)/10"
-		>
-			"Wait, who are you?"
+				aria-hidden="true"></span>
+			<span><span class="hidden sm:inline">Connect on </span>LinkedIn</span>
 		</a>
 	</div>
 </aside>
@@ -99,6 +121,41 @@ const linkedinHoverStyle = `--hover-bg-light: ${linkedin?.COLOR.LIGHT ?? "#005F9
 
 	.contact-heart {
 		animation: contact-heart-wobble 2.8s steps(1) infinite;
+	}
+
+	/* Icons share one grid cell; hovering a contact button swaps the heart for that platform's icon. */
+	.contact-swap-icon {
+		grid-area: 1 / 1;
+		color: var(--icon-light);
+		opacity: 0;
+		transform: scale(0.75);
+		transition:
+			opacity 0.15s ease,
+			transform 0.15s ease;
+	}
+
+	:global(.dark) .contact-swap-icon {
+		color: var(--icon-dark);
+	}
+
+	[data-contact-icon="heart"],
+	aside:has([data-contact="email"]:is(:hover, :focus-visible)) [data-contact-icon="email"],
+	aside:has([data-contact="instagram"]:is(:hover, :focus-visible)) [data-contact-icon="instagram"],
+	aside:has([data-contact="linkedin"]:is(:hover, :focus-visible)) [data-contact-icon="linkedin"] {
+		opacity: 1;
+		transform: none;
+	}
+
+	aside:has([data-contact]:is(:hover, :focus-visible)) [data-contact-icon="heart"] {
+		opacity: 0;
+		transform: scale(0.75);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.contact-swap-icon,
+		aside:has([data-contact]:is(:hover, :focus-visible)) [data-contact-icon="heart"] {
+			transform: none;
+		}
 	}
 
 	@keyframes contact-heart-wobble {
