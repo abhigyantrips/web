@@ -1,14 +1,34 @@
 /* Mobile owns its prose independently of Computer. */
+.now-content {
+	font-family: var(--font-gummy), sans-serif;
+}
+
+.now-reading {
+	font-size: 1rem;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
 .prose-content {
 	overflow-wrap: anywhere;
 	line-height: 1.75;
+	color: var(--color-text);
 }
 .prose-content :is(p, ul, ol, blockquote, pre, figure) {
-	margin-block: 1.35rem;
+	margin-block: 1.25rem;
 }
-.prose-content :is(h2, h3, h4) {
-	margin-block: 2rem 0.85rem;
-	font-family: var(--font-gummy), cursive;
+.prose-content :is(h1, h2, h3, h4) {
+	margin-block: 1.85rem 0.75rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+	color: var(--color-text);
+}
+.prose-content h2 {
+	font-size: 1.4rem;
+}
+.prose-content h3 {
+	font-size: 1.15rem;
 }
 .prose-content :is(ul, ol) {
 	padding-left: 1.4rem;
@@ -20,42 +40,56 @@
 	list-style: decimal;
 }
 .prose-content li {
-	margin-block: 0.4rem;
+	margin-block: 0.35rem;
 }
 .prose-content blockquote {
-	border-left: 3px solid var(--accent);
+	border-left: 3px solid var(--color-text);
 	padding-left: 1rem;
-	color: var(--muted);
+	color: var(--color-text-muted);
 }
 .prose-content a {
+	color: var(--color-text);
 	text-decoration: underline;
-	text-decoration-color: var(--muted);
+	text-decoration-color: var(--color-text-muted);
+	text-underline-offset: 0.2em;
+}
+.prose-content a:hover {
+	background-color: var(--color-text);
+	color: var(--color-bg);
+	text-decoration: none;
 }
 .prose-content figure {
 	margin-inline: 0;
 }
 .prose-content :is(img, video, iframe) {
 	max-width: 100%;
-	border-radius: 0.5rem;
+	border: 1px solid var(--color-line);
+	border-radius: 0;
 }
 .prose-content figcaption {
-	color: var(--muted);
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
+	font-style: italic;
 	text-align: center;
 	margin-top: 0.5rem;
 }
 .prose-content pre {
-	padding: 1rem;
-	border: 1px solid var(--line);
-	border-radius: 0.5rem;
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--color-line);
+	border-radius: 0;
 	overflow-x: auto;
-	font-size: 0.85rem;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.84rem;
+	line-height: 1.6;
 }
 .prose-content :not(pre) > code {
-	background: #30392f0d;
-	border-radius: 0.25rem;
-	padding: 0.1rem 0.25rem;
-	font-size: 0.9em;
+	border: 1px solid var(--color-line);
+	border-radius: 0;
+	background-color: var(--color-surface-subtle);
+	padding: 0.1rem 0.35rem;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.85em;
+	color: var(--color-text);
 }
 .prose-content table {
 	display: block;
@@ -63,20 +97,50 @@
 	border-collapse: collapse;
 }
 .prose-content :is(th, td) {
-	border: 1px solid var(--line);
-	padding: 0.5rem;
+	border: 1px solid var(--color-line);
+	padding: 0.5rem 0.65rem;
 }
 .prose-content hr {
-	margin-block: 2rem;
-	border-top: 1px dashed var(--muted);
+	margin-block: 1.75rem;
+	border: 0;
+	border-top: 2px solid var(--color-line);
+}
+.prose-content del {
+	text-decoration-thickness: 2px;
+}
+.prose-content abbr {
+	text-decoration: underline dashed 1px var(--color-text-muted);
+	text-underline-offset: 0.2em;
 }
 .paragraph-anchor {
 	margin-left: 0.4em;
-	color: var(--muted);
+	color: var(--color-text-muted);
 	font-size: 0.85em;
+	text-decoration: none;
 }
 
-/* Leave room for the authored rotation without widening the document. */
+/* Shiki dual theme support */
+html[data-theme="dark"] .astro-code,
+html[data-theme="dark"] .astro-code span {
+	color: var(--shiki-dark) !important;
+	background-color: var(--shiki-dark-bg) !important;
+}
+
+/* Leave room for shared Whoami authored rotation without widening the document. */
 .prose-content .torn-paper-sample {
 	max-width: min(18rem, 80%);
+}
+
+@media print {
+	@page {
+		margin: 1.5cm;
+	}
+	.mobile :is(.app-topbar, .status-bar, .browser-bar, .dock, #control-panel) {
+		display: none !important;
+	}
+	.mobile .mobile-shell {
+		padding-bottom: 0;
+		border: 0;
+		max-width: none;
+	}
 }

@@ -1,0 +1,54 @@
+---
+import MobileIcon from "@/components/mobile-icon.astro";
+import { applications } from "@/data/applications";
+---
+
+<dialog
+	id="launcher"
+	transition:persist="mobile-launcher"
+	aria-label="Applications and search"
+	class="launcher"
+	hidden
+>
+	<div class="launcher-pane">
+		<div class="launcher-search">
+			<MobileIcon name="search" class="launcher-search-icon size-5" />
+			<label class="sr-only" for="app-search">Search applications and posts</label>
+			<input
+				id="app-search"
+				class="launcher-search-input"
+				type="search"
+				placeholder="Search applications and posts…"
+				autocomplete="off"
+				spellcheck="false"
+				aria-controls="post-results"
+			/>
+		</div>
+		<nav class="application-grid" aria-label="Applications">
+			{
+				applications.map((app) => (
+					<a
+						class="application"
+						href={app.path}
+						data-search={`${app.title} ${app.description}`}
+						data-app-accent={app.id}
+					>
+						<MobileIcon name={app.id} class="application-icon" />
+						<span class="application-title">{app.title}</span>
+					</a>
+				))
+			}
+		</nav>
+		<section id="post-results" class="mt-6" aria-label="Post search results" hidden>
+			<p
+				id="search-status"
+				class="mb-3 text-xs tracking-wide text-neutral-600 uppercase"
+				role="status"
+				aria-live="polite"
+			>
+			</p>
+			<button id="search-retry" type="button" class="flat-btn mb-4" hidden>Try again</button>
+			<div id="search-results" class="search-results flex flex-col"></div>
+		</section>
+	</div>
+</dialog>

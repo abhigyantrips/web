@@ -1,0 +1,72 @@
+---
+import ArrowLeft from "phosphor-astro/ArrowLeft.astro";
+import ArrowUpRight from "phosphor-astro/ArrowUpRight.astro";
+import CalendarDotsDuotone from "phosphor-astro/CalendarDotsDuotone.astro";
+import CaretLeft from "phosphor-astro/CaretLeft.astro";
+import CaretRight from "phosphor-astro/CaretRight.astro";
+import ChartBarDuotone from "phosphor-astro/ChartBarDuotone.astro";
+import CircleHalfDuotone from "phosphor-astro/CircleHalfDuotone.astro";
+import CornersOutDuotone from "phosphor-astro/CornersOutDuotone.astro";
+import FeatherDuotone from "phosphor-astro/FeatherDuotone.astro";
+import FlaskDuotone from "phosphor-astro/FlaskDuotone.astro";
+import HandWavingDuotone from "phosphor-astro/HandWavingDuotone.astro";
+import Link from "phosphor-astro/Link.astro";
+import MagnifyingGlass from "phosphor-astro/MagnifyingGlass.astro";
+import PaletteDuotone from "phosphor-astro/PaletteDuotone.astro";
+import Paperclip from "phosphor-astro/Paperclip.astro";
+import RocketLaunchDuotone from "phosphor-astro/RocketLaunchDuotone.astro";
+import ScissorsDuotone from "phosphor-astro/ScissorsDuotone.astro";
+import SlidersHorizontalDuotone from "phosphor-astro/SlidersHorizontalDuotone.astro";
+import SquaresFourDuotone from "phosphor-astro/SquaresFourDuotone.astro";
+import TextAlignLeft from "phosphor-astro/TextAlignLeft.astro";
+import X from "phosphor-astro/X.astro";
+
+const icons = {
+	whoami: HandWavingDuotone,
+	journal: FlaskDuotone,
+	blog: FeatherDuotone,
+	weeknotes: CalendarDotsDuotone,
+	projects: RocketLaunchDuotone,
+	snippets: ScissorsDuotone,
+	settings: SlidersHorizontalDuotone,
+	colophon: PaletteDuotone,
+	launcher: SquaresFourDuotone,
+	theme: CircleHalfDuotone,
+	analytics: ChartBarDuotone,
+	fullscreen: CornersOutDuotone,
+	back: ArrowLeft,
+	external: ArrowUpRight,
+	prev: CaretLeft,
+	next: CaretRight,
+	link: Link,
+	search: MagnifyingGlass,
+	paperclip: Paperclip,
+	plaintext: TextAlignLeft,
+	close: X,
+} as const;
+
+interface Props {
+	name: keyof typeof icons;
+	class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const Icon = icons[name];
+---
+
+<Icon
+	width="24"
+	height="24"
+	class:list={["mobile-icon", className]}
+	data-icon={name}
+	aria-hidden="true"
+	focusable="false"
+/>
+
+<style>
+	.mobile-icon {
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: middle;
+	}
+</style>

@@ -8,144 +8,252 @@ import {
 	monthWeeks,
 	weekSegment,
 } from "@abhi/reader/calendar";
-const notes = await getCollection("weeknotes");
+import MobileIcon from "@/components/mobile-icon.astro";
+import "@/styles/calendar.css";
+
+const notes = (await getCollection("weeknotes")).sort(
+	(a, b) => a.data.fromDate.getTime() - b.data.fromDate.getTime()
+);
 const events = await getCollection("events");
-const entries = [
-	...notes.map((note) => ({
-		title: note.data.title,
-		from: note.data.fromDate,
-		to: note.data.toDate,
-		href: `/weeknotes/${note.id}/`,
-		kind: "Weeknote",
-	})),
+
+const calendarEntries = [
+	...notes.map((note) => {
+		const match = note.data.title.match(/^\(([^)]+)\)\s*(.*)$/);
+		return {
+			kind: "weeknotes" as const,
+			kindLabel: "Weeknote",
+			number: match?.[1],
+			name: match?.[2] ?? note.data.title,
+			title: note.data.title,
+			fromDate: note.data.fromDate,
+			toDate: note.data.toDate,
+			href: `/weeknotes/${note.id}/`,
+		};
+	}),
 	...events.map((event) => ({
+		kind: "events" as const,
+		kindLabel: "Event",
+		number: undefined,
+		name: event.data.name,
 		title: event.data.name,
-		from: event.data.fromDate,
-		to: event.data.toDate,
+		fromDate: event.data.fromDate,
+		toDate: event.data.toDate,
 		href: event.data.link,
-		kind: "Event",
 	})),
-].sort((a, b) => a.from.getTime() - b.from.getTime());
-const months = entries.length
-	? calendarMonths(
-			entries[0].from,
-			new Date(Math.max(...entries.map((e) => e.to.getTime())))
-		).reverse()
-	: [];
+].sort((a, b) => a.fromDate.getTime() - b.fromDate.getTime());
+
+const first = calendarEntries[0]?.fromDate;
+const last = calendarEntries.length
+	? new Date(Math.max(...calendarEntries.map((entry) => entry.toDate.getTime())))
+	: null;
+const months = first && last ? calendarMonths(first, last) : [];
+const latest = months.at(-1);
+const years = [...new Set(months.map((month) => month.slice(0, 4)))];
+
+const monthName = (month: string, format: "long" | "short" = "long") =>
+	monthDate(month).toLocaleDateString("en-US", { month: format, timeZone: "UTC" });
+const fullDate = (date: Date) =>
+	date.toLocaleDateString("en-US", {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 ---
 
-<p class="metadata">Weeknotes and attended events. Open a month to explore.</p>
-{
-	months.map((month, index) => (
-		<details class="calendar-month" open={index === 0}>
-			<summary>
-				{monthDate(month).toLocaleDateString("en-GB", {
-					month: "long",
-					year: "numeric",
-					timeZone: "UTC",
-				})}
-			</summary>
-			<div class="calendar-grid" aria-hidden="true">
-				{["S", "M", "T", "W", "T", "F", "S"].map((day) => (
-					<span class="weekday">{day}</span>
-				))}
-			</div>
-			{monthWeeks(month).map((week) => (
-				<div class="calendar-week">
-					<div class="calendar-grid">
-						{week.map((day) => (
-							<span class:list={["calendar-day", { outside: monthKey(day) !== month }]}>
-								<time datetime={dateKey(day)}>{day.getUTCDate()}</time>
-							</span>
-						))}
-					</div>
-					{entries.map((entry) => {
-						const segment = weekSegment(week, entry.from, entry.to);
-						return (
-							segment && (
-								<div class="calendar-grid">
+<section
+	class="weeknote-calendar"
+	data-weeknote-calendar
+	aria-label="Weeknotes and attended events calendar"
+>
+	<div class="calendar-bar">
+		<div class="calendar-sources">
+			<label class="calendar-source">
+				<input
+					class="calendar-source-check"
+					type="checkbox"
+					data-calendar-source="weeknotes"
+					checked
+				/>
+				<span>Weeknotes</span>
+			</label>
+			<label class="calendar-source calendar-source-attended">
+				<input
+					class="calendar-source-check"
+					type="checkbox"
+					data-calendar-source="events"
+					checked
+				/>
+				<span>Attended Events</span>
+			</label>
+		</div>
+		<nav class="calendar-archive" aria-label="Choose a month">
+			{
+				years.map((year) => (
+					<div class="calendar-year">
+						<h2>{year}</h2>
+						<div class="calendar-months">
+							{months
+								.filter((month) => month.startsWith(year))
+								.map((month) => (
 									<a
-										class:list={["calendar-segment", { event: entry.kind === "Event" }]}
-										style={`grid-column: ${segment.column} / span ${segment.span}`}
-										href={entry.href}
-										aria-label={`${entry.kind}: ${entry.title}, ${dateKey(entry.from)} to ${dateKey(entry.to)}`}
+										href={`#month=${month}`}
+										data-calendar-month={month}
+										aria-current={month === latest ? "date" : undefined}
 									>
-										{entry.title}
+										{monthName(month, "short")}
 									</a>
-								</div>
-							)
-						);
-					})}
-				</div>
-			))}
-			<ul class="entry-list">
-				{entries
-					.filter((entry) => monthKey(entry.from) <= month && monthKey(entry.to) >= month)
-					.map((entry) => (
-						<li>
-							<a href={entry.href}>
-								<span class="metadata">
-									{entry.kind} · {dateKey(entry.from)} — {dateKey(entry.to)}
-								</span>
-								<h2>{entry.title}</h2>
-							</a>
-						</li>
+								))}
+						</div>
+					</div>
+				))
+			}
+		</nav>
+	</div>
+
+	<header class="calendar-toolbar">
+		<h1 data-calendar-heading aria-live="polite">
+			{
+				latest ? (
+					<>
+						{monthName(latest)} <span>{latest.slice(0, 4)}</span>
+					</>
+				) : (
+					"Weeknotes"
+				)
+			}
+		</h1>
+		<nav class="calendar-controls" aria-label="Month navigation">
+			<button
+				type="button"
+				data-calendar-step="-1"
+				aria-label="Previous month"
+				disabled={months.length < 2}
+			>
+				<MobileIcon name="prev" class="size-3.5" />
+			</button>
+			<button type="button" data-calendar-latest disabled={months.length === 0}>Latest</button>
+			<button type="button" data-calendar-step="1" aria-label="Next month" disabled>
+				<MobileIcon name="next" class="size-3.5" />
+			</button>
+		</nav>
+	</header>
+
+	<div class="calendar-weekdays" aria-hidden="true">
+		{weekdays.map((day) => <span>{day}</span>)}
+	</div>
+
+	{
+		months.map((month) => {
+			const monthEntries = calendarEntries.filter(
+				(entry) => monthKey(entry.fromDate) <= month && monthKey(entry.toDate) >= month
+			);
+			return (
+				<section
+					class="calendar-month"
+					data-calendar-panel={month}
+					data-month-name={monthName(month)}
+					aria-label={`${monthName(month)} ${month.slice(0, 4)}`}
+					hidden={month !== latest}
+				>
+					{monthWeeks(month).map((week) => (
+						<div class="calendar-week">
+							<div class="calendar-days">
+								{week.map((day) => (
+									<div
+										class:list={[
+											"calendar-day",
+											{
+												"calendar-day-outside": monthKey(day) !== month,
+												"calendar-weekend": [0, 6].includes(day.getUTCDay()),
+											},
+										]}
+									>
+										<time datetime={dateKey(day)} aria-label={fullDate(day)}>
+											{day.getUTCDate()}
+										</time>
+									</div>
+								))}
+							</div>
+							<div class="calendar-events">
+								{calendarEntries.map((entry) => {
+									const segment = weekSegment(week, entry.fromDate, entry.toDate);
+									if (!segment) return null;
+									const label = `${entry.title}, ${fullDate(entry.fromDate)} – ${fullDate(entry.toDate)}`;
+									return (
+										<a
+											class:list={[
+												"calendar-event",
+												{
+													"calendar-event-continues-before":
+														dateKey(entry.fromDate) < dateKey(week[0]),
+													"calendar-event-continues-after":
+														dateKey(entry.toDate) > dateKey(week[6]),
+												},
+											]}
+											data-calendar-kind={entry.kind}
+											href={entry.href}
+											target={entry.kind === "events" ? "_blank" : undefined}
+											rel={entry.kind === "events" ? "noopener noreferrer" : undefined}
+											style={`grid-column: ${segment.column} / span ${segment.span}`}
+											title={label}
+											aria-label={label}
+										>
+											{entry.number && (
+												<strong class="calendar-event-number">{entry.number}</strong>
+											)}
+											<span class="calendar-event-title">{entry.name}</span>
+										</a>
+									);
+								})}
+							</div>
+						</div>
 					))}
-			</ul>
-		</details>
-	))
-}
-{!months.length && <p>No calendar entries yet.</p>}
-<style>
-	.calendar-month {
-		border-top: 1px solid var(--line);
-		margin-block: 1rem;
+
+					<div class="calendar-agenda">
+						<div class="calendar-agenda-heading">
+							{monthName(month)} {month.slice(0, 4)} entries
+						</div>
+						{monthEntries.length > 0 ? (
+							<ul class="calendar-agenda-list">
+								{monthEntries.map((entry) => (
+									<li data-calendar-kind={entry.kind}>
+										<a
+											class="calendar-agenda-item"
+											data-calendar-kind={entry.kind}
+											href={entry.href}
+											target={entry.kind === "events" ? "_blank" : undefined}
+											rel={entry.kind === "events" ? "noopener noreferrer" : undefined}
+										>
+											<span class="calendar-agenda-meta">
+												{entry.kindLabel} · {dateKey(entry.fromDate)} – {dateKey(entry.toDate)}
+											</span>
+											<span class="calendar-agenda-title">{entry.title}</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="calendar-empty">No entries in this month.</p>
+						)}
+					</div>
+				</section>
+			);
+		})
 	}
-	summary {
-		padding: 1rem 0;
-		font-size: 1.2rem;
-		min-height: 48px;
-	}
-	.calendar-grid {
-		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
-		gap: 2px;
-	}
-	.weekday {
-		text-align: center;
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	.calendar-week {
-		border-top: 1px solid var(--line);
-		padding-bottom: 0.35rem;
-	}
-	.calendar-day {
-		padding: 0.3rem;
-		text-align: center;
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.outside {
-		opacity: 0.4;
-	}
-	.calendar-segment {
-		background: #e7ecd9;
-		color: #30392f;
-		padding: 0.25rem;
-		margin-block: 1px;
-		border-left: 2px solid #617347;
-		border-radius: 0.2rem;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		font-size: 0.75rem;
-		min-height: 44px;
-		display: flex;
-		align-items: center;
-	}
-	.calendar-segment.event {
-		background: #f3e2ca;
-		border-color: #a23f2d;
-	}
-</style>
+
+	{months.length === 0 && <p class="calendar-empty">No weeknotes or events yet.</p>}
+
+	<footer class="calendar-footer">
+		<span>{notes.length} weeknotes</span>
+		<span>·</span>
+		<span>{events.length} attended events</span>
+	</footer>
+</section>
+
+<script>
+	import { initializeCalendar } from "@/scripts/calendar";
+	document.addEventListener("astro:page-load", initializeCalendar);
+	initializeCalendar();
+</script>
