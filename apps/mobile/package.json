@@ -20,6 +20,7 @@
     "@astrojs/mdx": "catalog:",
     "@astrojs/sitemap": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "phosphor-astro": "catalog:",
     "tailwindcss": "catalog:",
     "wrangler": "catalog:",
     "@abhi/reader": "workspace:*",

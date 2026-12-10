@@ -2,27 +2,45 @@
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import InterfaceHead from "@abhi/reader/components/interface-head";
-import "../styles/global.css";
-import "../styles/prose.css";
+import Launcher from "@/components/launcher.astro";
+import MobileIcon from "@/components/mobile-icon.astro";
+import { applications, type ApplicationId } from "@/data/applications";
+import "@/styles/global.css";
+import "@/styles/mobile.css";
+import "@/styles/prose.css";
+
 interface Props {
+	appId?: ApplicationId;
 	title?: string;
 	description?: string;
 	canonical?: string;
+	backHref?: string;
+	backLabel?: string;
+	homescreen?: boolean;
 }
+
 const {
-	title = "Abhigyan’s pocket notebook",
+	appId,
+	title = "abhi.mobile",
 	description = "Writing, projects, and little discoveries by Abhigyan Trips.",
 	canonical,
+	backHref,
+	backLabel,
+	homescreen = false,
 } = Astro.props;
+
+const app = applications.find((item) => item.id === appId);
+const leftPinned = applications.filter((item) => "pinned" in item && item.pinned === "left");
+const rightPinned = applications.filter((item) => "pinned" in item && item.pinned === "right");
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 		<InterfaceHead interface="mobile" />
-		<title>{title} · abhi.mobile</title>
+		<title>{title === "abhi.mobile" ? title : `${title} · abhi.mobile`}</title>
 		<meta name="description" content={description} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -32,37 +50,193 @@ const {
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<Font cssVariable="--font-gummy" preload />
 		<Font cssVariable="--font-atkinson" preload />
-		<ClientRouter />
+		<Font cssVariable="--font-mono" preload />
+		<ClientRouter fallback="swap" />
+		<script is:inline>
+			try {
+				document.documentElement.dataset.theme =
+					localStorage.getItem("abhi-mobile-theme") === "dark" ? "dark" : "light";
+				document.documentElement.classList.toggle(
+					"dark",
+					document.documentElement.dataset.theme === "dark"
+				);
+			} catch {}
+		</script>
 	</head>
-	<body>
+	<body class:list={["mobile", { "is-homescreen": homescreen }]} data-app={appId}>
 		<a class="skip-link" href="#main">Skip to content</a>
-		<header class="masthead">
-			<a href="/" aria-label="abhi.mobile home">abhi<span>.mobile</span></a><a
-				class="header-link"
-				href="/whoami/">Who’s this? ↗</a
+		<div class="mobile-shell">
+			<header class="status-bar" transition:persist="mobile-status-bar">
+				<a href="/" class="status-brand" aria-label="Home" title="Home">
+					<span class="brand-mark" aria-hidden="true"></span>
+				</a>
+				<button
+					id="control-panel-toggle"
+					type="button"
+					class="status-clock"
+					popovertarget="control-panel"
+					aria-controls="control-panel"
+					aria-expanded="false"
+					aria-haspopup="dialog"
+					aria-label="Open control panel"
+				>
+					<time data-clock aria-label="Local date and time">
+						<span data-clock-date></span><span class="status-sep" aria-hidden="true">.</span><span
+							data-clock-time>--:--</span
+						>
+					</time>
+				</button>
+			</header>
+
+			{
+				app && (
+					<header class="app-topbar" data-app-accent={app.id}>
+						<div class="app-topbar-left">
+							{backHref && (
+								<a
+									class="app-back-btn"
+									href={backHref}
+									aria-label={backLabel ? `Back to ${backLabel}` : "Back"}
+									title={backLabel ? `Back to ${backLabel}` : "Back"}
+								>
+									<MobileIcon name="back" class="size-4" />
+								</a>
+							)}
+							<div class="app-topbar-title">
+								<MobileIcon name={app.id} class="size-5" />
+								<span>{app.title}</span>
+							</div>
+						</div>
+						<a
+							class="app-topbar-close"
+							href="/"
+							aria-label={`Close ${app.title}`}
+							title={`Close ${app.title}`}
+						>
+							<MobileIcon name="close" class="size-4" />
+						</a>
+					</header>
+				)
+			}
+
+			<main
+				id="main"
+				class:list={["mobile-main", { "homescreen-stage": homescreen }]}
+				tabindex="-1"
 			>
-		</header>
-		<main id="main" tabindex="-1"><slot /></main>
-		<footer class="site-footer">
-			A small window into my world.<br /><a href="https://abhi.now">abhi.now ↗</a> · <a
-				href="/colophon/">Colophon</a
-			>
+				<slot />
+			</main>
+		</div>
+
+		<Launcher />
+
+		<footer class="dock" transition:persist="mobile-dock">
+			<nav class="dock-grid" aria-label="Pinned applications and app menu">
+				{
+					leftPinned.map((item) => (
+						<a
+							href={item.path}
+							class="dock-link"
+							data-dock-app={item.id}
+							data-app-accent={item.id}
+							data-astro-prefetch="viewport"
+							aria-current={item.id === appId ? "page" : undefined}
+							aria-label={item.title}
+							title={item.title}
+						>
+							<MobileIcon name={item.id} />
+						</a>
+					))
+				}
+				<div class="dock-center-slot">
+					<a
+						href="/search/"
+						id="launcher-toggle"
+						class="dock-menu"
+						aria-expanded="false"
+						aria-controls="launcher"
+						aria-haspopup="dialog"
+						aria-label="Applications"
+						title="Applications"
+					>
+						<MobileIcon name="launcher" class="dock-menu-icon" />
+					</a>
+				</div>
+				{
+					rightPinned.map((item) => (
+						<a
+							href={item.path}
+							class="dock-link"
+							data-dock-app={item.id}
+							data-app-accent={item.id}
+							data-astro-prefetch="viewport"
+							aria-current={item.id === appId ? "page" : undefined}
+							aria-label={item.title}
+							title={item.title}
+						>
+							<MobileIcon name={item.id} />
+						</a>
+					))
+				}
+			</nav>
 		</footer>
-		<nav class="tab-bar" aria-label="Main navigation">
-			<a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}
-				><span aria-hidden="true">⌂</span>Apps</a
-			>
-			<a href="/search/" aria-current={Astro.url.pathname === "/search/" ? "page" : undefined}
-				><span aria-hidden="true">⌕</span>Search</a
-			>
-			<a
-				href="/weeknotes/"
-				aria-current={Astro.url.pathname.startsWith("/weeknotes/") ? "page" : undefined}
-				><span aria-hidden="true">▦</span>Calendar</a
-			>
-			<a href="/settings/" aria-current={Astro.url.pathname === "/settings/" ? "page" : undefined}
-				><span aria-hidden="true">⚙</span>Settings</a
-			>
-		</nav>
+
+		<section
+			id="control-panel"
+			transition:persist="mobile-control-panel"
+			class="control-panel"
+			popover="auto"
+			role="dialog"
+			aria-labelledby="control-panel-title"
+		>
+			<header class="control-panel-header">
+				<h2 id="control-panel-title" class="m-0 text-xs font-semibold tracking-wider uppercase">
+					Control panel
+				</h2>
+				<time data-clock class="text-xs text-neutral-600 uppercase tabular-nums">
+					<span data-clock-date></span><span class="status-sep" aria-hidden="true">.</span><span
+						data-clock-time>--:--</span
+					>
+				</time>
+			</header>
+			<div class="control-panel-body">
+				<button
+					type="button"
+					class="control-toggle"
+					data-theme-toggle
+					data-app-accent="weeknotes"
+					aria-pressed="false"
+				>
+					<MobileIcon name="theme" class="size-5" />
+					<span>Dark mode</span>
+					<span data-control-state class="control-state" aria-hidden="true">Off</span>
+				</button>
+				<button
+					type="button"
+					class="control-toggle"
+					data-analytics-toggle
+					data-app-accent="journal"
+					aria-pressed="false"
+				>
+					<MobileIcon name="analytics" class="size-5" />
+					<span>Analytics</span>
+					<span data-control-state class="control-state" aria-hidden="true">Off</span>
+				</button>
+				<button
+					type="button"
+					class="control-toggle"
+					data-fullscreen-toggle
+					data-app-accent="projects"
+					aria-pressed="false"
+				>
+					<MobileIcon name="fullscreen" class="size-5" />
+					<span>Fullscreen</span>
+					<span data-control-state class="control-state" aria-hidden="true">Off</span>
+				</button>
+			</div>
+			<p data-control-status class="control-status" role="status" aria-live="polite"></p>
+		</section>
+
+		<script src="../scripts/mobile-shell.ts"></script>
 	</body>
 </html>

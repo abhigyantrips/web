@@ -33,6 +33,11 @@ export default defineConfig({
 			styles: ["normal", "italic"],
 			formats: ["woff2"],
 		},
+		{
+			provider: fontProviders.fontsource(),
+			name: "Maple Mono",
+			cssVariable: "--font-mono",
+		},
 	],
 	markdown: {
 		processor: satteri({
@@ -68,7 +73,12 @@ export default defineConfig({
 				}),
 			],
 		}),
-		shikiConfig: { theme: "vitesse-light" },
+		shikiConfig: {
+			themes: {
+				light: "vitesse-light",
+				dark: "vitesse-dark",
+			},
+		},
 	},
 	integrations: [mdx(), sitemap()],
 	vite: { plugins: [tailwindcss()] },
