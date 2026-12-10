@@ -4,7 +4,7 @@
 
 .snippets-platform {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 320px;
+	grid-template-columns: minmax(0, 1fr) 312px;
 	max-width: 1080px;
 	margin-inline: auto;
 	min-height: 100%;
@@ -28,36 +28,41 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 14px;
-	padding: 10px 16px;
+	gap: 12px;
+	padding: 8px 16px;
 	border-bottom: 1px solid var(--color-line);
+	background: var(--color-surface-subtle);
 }
 
 .snippets-heading {
-	padding: 24px;
+	padding: clamp(16px, 3cqi, 24px);
 	border-bottom: 1px solid var(--color-line);
 }
 
 .snippets-home {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
 	gap: 8px;
-	min-height: 40px;
-	padding: 8px;
-	border-radius: 8px;
+	min-height: 36px;
+	padding: 6px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: 0;
+	background: var(--color-bg);
 	font-size: 0.875rem;
 }
 
 .snippets-home svg {
 	display: block;
-	width: 20px;
-	height: 20px;
+	width: 18px;
+	height: 18px;
 }
 
 .snippets-platform .snippets-home:hover {
-	background: var(--color-hover);
+	border-color: var(--color-text);
+	background: var(--color-text);
+	color: var(--color-bg);
 }
 
 .snippets-mobile-collections {
@@ -66,7 +71,7 @@
 
 .snippets-heading h1,
 .snippets-profile h1 {
-	font-size: 1.5rem;
+	font-size: clamp(1.25rem, 2.8cqi, 1.5rem);
 	font-weight: 700;
 	line-height: 1.25;
 	overflow-wrap: anywhere;
@@ -99,22 +104,23 @@
 	display: grid;
 	grid-template-columns: 44px minmax(0, 1fr);
 	gap: 12px;
-	padding: 22px 24px;
+	padding: clamp(16px, 3cqi, 24px);
 	border-bottom: 1px solid var(--color-line);
 	scroll-margin-top: 16px;
 }
 
 .snippets-avatar-link {
 	align-self: start;
-	border-radius: 50%;
+	border-radius: 0;
 }
 
 .snippets-avatar {
 	display: block;
 	width: 44px;
 	height: 44px;
-	border-radius: 50%;
-	background: var(--color-hover);
+	border: 1px solid var(--color-line);
+	border-radius: 0;
+	background: var(--color-surface-subtle);
 }
 
 .snippets-post-author {
@@ -143,11 +149,16 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 36px;
-	height: 36px;
+	width: 34px;
+	height: 34px;
 	border: 1px solid var(--color-line);
-	border-radius: 50%;
+	border-radius: 0;
+	background: var(--color-bg);
 	opacity: 0;
+	transition:
+		opacity 110ms ease,
+		background-color 110ms ease,
+		border-color 110ms ease;
 }
 
 .snippets-post:hover .snippets-copy,
@@ -156,12 +167,14 @@
 }
 
 .snippets-copy svg {
-	width: 18px;
-	height: 18px;
+	width: 16px;
+	height: 16px;
 }
 
 .snippets-copy:hover {
-	background: var(--color-hover);
+	border-color: var(--color-text);
+	background: var(--color-text);
+	color: var(--color-bg);
 }
 
 .snippets-copy-feedback {
@@ -169,10 +182,11 @@
 	right: 0;
 	top: calc(100% + 6px);
 	white-space: nowrap;
-	font-size: 0.75rem;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.72rem;
 	background: var(--color-text);
 	color: var(--color-bg);
-	border-radius: 4px;
+	border-radius: 0;
 	z-index: 1;
 }
 
@@ -223,18 +237,21 @@
 .snippets-photo {
 	width: 100%;
 	height: auto;
-	border-radius: 12px;
+	border: 1px solid var(--color-line);
+	border-radius: 0;
 	margin-bottom: 12px;
 }
 
 .snippets-post-footer {
 	margin-top: 14px;
 	text-align: right;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.8rem;
 }
 
 .snippets-sidebar {
 	min-width: 0;
-	padding: 24px 16px;
+	padding: 20px 16px;
 	align-self: start;
 }
 
@@ -248,6 +265,7 @@
 
 .snippets-view-all {
 	font-size: 0.875rem;
+	color: var(--app-accent, var(--color-text-muted));
 }
 
 .snippets-welcome .snippets-mobile-collections {
@@ -257,7 +275,7 @@
 }
 
 .snippets-sidebar h2 {
-	font-size: 1.125rem;
+	font-size: 1.05rem;
 	font-weight: 700;
 }
 
@@ -265,8 +283,16 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	padding: 14px 8px;
-	border-radius: 8px;
+	padding: 12px 8px;
+	border-left: 2px solid transparent;
+	border-radius: 0;
+	transition:
+		background-color 110ms ease,
+		border-color 110ms ease;
+}
+.snippets-user:has([aria-current="page"]) {
+	border-left-color: var(--app-accent, var(--color-text));
+	background: color-mix(in srgb, var(--app-accent, var(--color-text)) 8%, var(--color-bg));
 }
 
 .snippets-user-info {
@@ -285,14 +311,20 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	min-height: 36px;
-	padding: 6px 15px;
+	min-height: 34px;
+	padding: 6px 14px;
 	border: 1px solid var(--color-text);
-	border-radius: 999px;
-	font-size: 0.875rem;
-	font-weight: 700;
+	border-radius: 0;
+	font-family: var(--font-mono), monospace;
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
 	background: var(--color-text);
 	color: var(--color-bg);
+	transition:
+		background-color 110ms ease,
+		color 110ms ease,
+		border-color 110ms ease;
 }
 
 .snippets-platform .snippets-follow:hover {
@@ -312,7 +344,7 @@
 }
 
 .snippets-profile {
-	padding: 32px 24px 24px;
+	padding: clamp(20px, 4cqi, 32px) clamp(16px, 3cqi, 24px) 24px;
 	border-bottom: 1px solid var(--color-line);
 }
 
@@ -320,12 +352,13 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: 12px;
 	margin-bottom: 20px;
 }
 
 .snippets-avatar-large {
-	width: 80px;
-	height: 80px;
+	width: 72px;
+	height: 72px;
 }
 
 .snippets-profile-identity .snippets-handle {
@@ -333,7 +366,7 @@
 }
 
 .snippets-profile-description {
-	margin-top: 16px;
+	margin-top: 14px;
 	line-height: 1.65;
 }
 
@@ -342,9 +375,9 @@
 }
 
 .snippets-directory .snippets-user {
-	padding: 22px 24px;
+	padding: clamp(16px, 3cqi, 22px) clamp(16px, 3cqi, 24px);
 	border-bottom: 1px solid var(--color-line);
-	border-radius: 0;
+	border-left: 0;
 	align-items: start;
 }
 
@@ -357,18 +390,23 @@
 	color: var(--color-text-muted);
 }
 
-@media (max-width: 900px) {
+@container app-pane (max-width: 840px) {
 	.snippets-platform {
 		grid-template-columns: minmax(0, 1fr);
-		max-width: 680px;
+		max-width: 720px;
+	}
+	.snippets-timeline {
+		border-inline: 0;
 	}
 	.snippets-sidebar {
 		display: none;
 	}
 	.snippets-mobile-collections {
-		display: block;
+		display: inline-block;
 		margin-left: auto;
 		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--app-accent, var(--color-text));
 		text-align: right;
 	}
 }
@@ -379,14 +417,9 @@
 	}
 }
 
-@media (max-width: 480px) {
+@container app-pane (max-width: 480px) {
 	.snippets-navigation {
-		padding-inline: 6px 14px;
-	}
-	.snippets-heading,
-	.snippets-post,
-	.snippets-directory .snippets-user {
-		padding: 18px 14px;
+		padding-inline: 12px;
 	}
 	.snippets-post {
 		gap: 10px;
@@ -395,9 +428,5 @@
 	.snippets-post .snippets-avatar {
 		width: 36px;
 		height: 36px;
-	}
-	.snippets-profile {
-		padding-inline: 14px;
-		padding-top: 24px;
 	}
 }

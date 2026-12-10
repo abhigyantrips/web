@@ -24,6 +24,7 @@
     "@tailwindcss/vite": "catalog:",
     "astro": "catalog:",
     "parse5": "^8.0.1",
+    "phosphor-astro": "catalog:",
     "satteri-autolink-paragraphs": "^0.3.0",
     "satteri-figure": "^0.2.0",
     "tailwindcss": "catalog:",

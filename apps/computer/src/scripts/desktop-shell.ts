@@ -49,7 +49,14 @@ export function initializeDesktopShell() {
 		tooltipTarget = undefined;
 		void tooltipPresence.set(false);
 	}
+	function isHorizontalTaskbar() {
+		const bar = document.querySelector<HTMLElement>(".taskbar");
+		if (!bar) return false;
+		const rect = bar.getBoundingClientRect();
+		return rect.width > rect.height;
+	}
 	function showTooltip(event: Event) {
+		if (event instanceof PointerEvent && event.pointerType === "touch") return;
 		const target = (event.target as Element).closest<HTMLElement>("[data-app-title]");
 		if (!target || target === tooltipTarget) return;
 		hideTooltip();
@@ -62,17 +69,22 @@ export function initializeDesktopShell() {
 					target.dataset.appDescription!;
 				tooltip.hidden = false;
 				const bounds = target.getBoundingClientRect();
-				const left = target.hasAttribute("data-taskbar")
-					? bounds.left - tooltip.offsetWidth - 8
-					: bounds.left + (bounds.width - tooltip.offsetWidth) / 2;
+				const isTaskbarItem = target.hasAttribute("data-taskbar");
+				const horizontal = isTaskbarItem && isHorizontalTaskbar();
+				const left =
+					isTaskbarItem && !horizontal
+						? bounds.left - tooltip.offsetWidth - 8
+						: bounds.left + (bounds.width - tooltip.offsetWidth) / 2;
 				const below = bounds.bottom + 8;
-				const top = target.hasAttribute("data-taskbar")
-					? bounds.top
+				const top = isTaskbarItem
+					? horizontal
+						? bounds.top - tooltip.offsetHeight - 8
+						: bounds.top + (bounds.height - tooltip.offsetHeight) / 2
 					: below + tooltip.offsetHeight <= innerHeight - 16
 						? below
 						: bounds.top - tooltip.offsetHeight - 8;
-				tooltip.style.left = `${Math.max(16, Math.min(left, innerWidth - tooltip.offsetWidth - 16))}px`;
-				tooltip.style.top = `${Math.max(16, Math.min(top, innerHeight - tooltip.offsetHeight - 16))}px`;
+				tooltip.style.left = `${Math.max(8, Math.min(left, innerWidth - tooltip.offsetWidth - 8))}px`;
+				tooltip.style.top = `${Math.max(8, Math.min(top, innerHeight - tooltip.offsetHeight - 8))}px`;
 				target.setAttribute("aria-describedby", "app-tooltip");
 				void tooltipPresence.set(true);
 			},
@@ -336,8 +348,10 @@ export function initializeDesktopShell() {
 		const now = new Date();
 		const clock = document.querySelector<HTMLTimeElement>("#clock")!;
 		clock.dateTime = now.toISOString();
-		clock.querySelector("[data-clock-date]")!.textContent =
-			`${now.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}, ${now.getFullYear()}`;
+		const compact = isHorizontalTaskbar();
+		clock.querySelector("[data-clock-date]")!.textContent = compact
+			? now.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+			: `${now.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}, ${now.getFullYear()}`;
 		clock.querySelector("[data-clock-time]")!.textContent = now.toLocaleTimeString(undefined, {
 			hour: "2-digit",
 			minute: "2-digit",
@@ -345,6 +359,7 @@ export function initializeDesktopShell() {
 		clock.title = `${now.toLocaleDateString(undefined, { dateStyle: "full" })} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`;
 	}
 
+	window.addEventListener("resize", updateClock, { signal });
 	updateClock();
 	const clockInterval = setInterval(updateClock, 1000);
 	return {

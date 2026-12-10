@@ -85,18 +85,23 @@ function initializeLauncherSearch() {
 						: "No results found.";
 				for (const entry of matches.slice(0, 50)) {
 					const anchor = document.createElement("a");
-					anchor.className =
-						"search-result flex flex-col gap-2 rounded-lg border-b border-neutral-200 p-4";
+					anchor.className = "search-result";
 					anchor.href =
 						entry.app === "journal"
 							? entry.url
 							: new URL(entry.url).pathname.replace(/\/?$/, "/") + new URL(entry.url).hash;
 					anchor.dataset.contentApp = entry.app;
+					anchor.dataset.appAccent = entry.app;
 					anchor.dataset.contentTitle = entry.title;
 					const meta = document.createElement("span");
-					meta.className = "text-xs text-neutral-600";
+					meta.className = "flex items-center gap-2 text-xs text-neutral-600";
 					const app = applications.find((app) => app.id === entry.app)!;
-					meta.textContent = `${app.title} · ${new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+					const appLabel = document.createElement("span");
+					appLabel.className = "search-result-app";
+					appLabel.textContent = app.title;
+					const dateLabel = document.createElement("span");
+					dateLabel.textContent = `· ${new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+					meta.append(appLabel, dateLabel);
 					const title = document.createElement("span");
 					title.className = "font-medium";
 					title.textContent = entry.title;

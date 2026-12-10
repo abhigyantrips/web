@@ -8,7 +8,7 @@
 	@apply prose-a:text-(--color-text) prose-a:decoration-(--color-text-muted) prose-a:decoration-1 prose-a:underline-offset-3 prose-a:hover:bg-(--color-text) prose-a:hover:text-(--color-bg) prose-a:hover:decoration-transparent prose-a:*:hover:text-(--color-bg) prose-strong:text-(--color-text) prose-em:text-(--color-text);
 	@apply prose-headings:font-semibold prose-headings:tracking-wide prose-headings:text-(--color-text);
 	@apply prose-hr:my-8 prose-hr:border-t-2 prose-hr:border-(--color-text-muted)/20;
-	@apply prose-img:rounded-xl prose-img:border prose-img:border-(--color-text-muted)/20 prose-img:sm:mx-auto prose-img:sm:w-4/5;
+	@apply prose-img:rounded-none prose-img:border prose-img:border-(--color-line) prose-img:sm:mx-auto prose-img:sm:w-4/5;
 	@apply prose-figcaption:text-(--color-text-muted) prose-figcaption:italic prose-figcaption:sm:mx-auto prose-figcaption:sm:max-w-md prose-figcaption:sm:text-center;
 
 	.footnotes {
@@ -20,7 +20,7 @@
 	}
 
 	:not(pre) > code {
-		@apply rounded bg-(--color-text-muted)/10 px-1 py-0.5 font-mono font-normal text-(--color-text) before:content-none after:content-none;
+		@apply rounded-none border border-(--color-line) bg-(--color-surface-subtle) px-1.5 py-0.5 font-mono font-normal text-(--color-text) before:content-none after:content-none;
 	}
 
 	del {
@@ -59,9 +59,10 @@
 .now-content .prose code {
 	font-size: 0.85em !important;
 	font-weight: 500;
-	padding: 0.2em 0.4em;
-	border-radius: 0.25rem;
-	background-color: rgba(150, 150, 150, 0.2);
+	padding: 0.15em 0.4em;
+	border: 1px solid var(--color-line);
+	border-radius: 0;
+	background-color: var(--color-surface-subtle);
 	color: inherit;
 }
 

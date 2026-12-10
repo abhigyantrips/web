@@ -21,17 +21,23 @@
 :root {
 	color-scheme: light;
 	--color-bg: #fffaed;
+	--color-surface-subtle: #f4eee0;
 	--color-text: #3c3836;
 	--color-text-muted: #665c54;
 	--color-hover: color-mix(in srgb, var(--color-text) 6%, var(--color-bg));
-	--color-line: color-mix(in srgb, var(--color-text-muted) 20%, var(--color-bg));
+	--color-line: color-mix(in srgb, var(--color-text) 16%, var(--color-bg));
+	--color-border: color-mix(in srgb, var(--color-text) 34%, var(--color-bg));
 }
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
 	--color-bg: #1d2021;
+	--color-surface-subtle: #252829;
 	--color-text: #ebdbb2;
 	--color-text-muted: #a89984;
+	--color-hover: color-mix(in srgb, var(--color-text) 7%, var(--color-bg));
+	--color-line: color-mix(in srgb, var(--color-text) 16%, var(--color-bg));
+	--color-border: color-mix(in srgb, var(--color-text) 32%, var(--color-bg));
 }
 
 html {
