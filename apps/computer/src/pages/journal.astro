@@ -23,25 +23,33 @@ const entries = [
 ---
 
 <ComputerLayout appId="journal" title="Lab Notebook"
-	><div class="journal min-h-0 flex-1 overflow-y-auto p-4 md:p-6 lg:p-8" data-journal-list>
-		<h3 class="mb-8 text-2xl font-medium tracking-tight">Lab Notebook</h3>
-		<div class="journal-entries max-w-5xl">
-			{
-				entries.map((entry) => (
-					<a
-						class="journal-entry grid grid-cols-1 items-baseline gap-1 border-b border-neutral-200 py-4 no-underline md:grid-cols-[6rem_1fr_3rem] md:gap-4"
-						href={entry.href}
-						data-content-app="journal"
-						data-content-title={entry.title}
-					>
-						<time class="text-sm text-neutral-600" datetime={entry.date.toISOString()}>
-							{entry.date.toISOString().slice(0, 10)}
-						</time>
-						<span>{entry.title}</span>
-						<span class="hidden text-right text-sm text-neutral-600 md:block">{entry.type}</span>
-					</a>
-				))
-			}
+	><div class="journal min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 md:p-8" data-journal-list>
+		<div class="mx-auto max-w-5xl">
+			<h1 class="mb-6 text-2xl font-semibold tracking-tight">Lab Notebook</h1>
+			<div class="journal-entries border-t border-neutral-200">
+				{
+					entries.map((entry) => (
+						<a
+							class="journal-entry grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 px-3 py-3.5 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-x-4"
+							href={entry.href}
+							data-content-app="journal"
+							data-app-accent="journal"
+							data-content-title={entry.title}
+						>
+							<time
+								class="text-xs text-neutral-600 tabular-nums"
+								datetime={entry.date.toISOString()}
+							>
+								{entry.date.toISOString().slice(0, 10)}
+							</time>
+							<span class="col-span-2 row-start-2 font-medium sm:col-span-1 sm:row-start-auto">
+								{entry.title}
+							</span>
+							<span class="flat-badge justify-self-end">{entry.type}</span>
+						</a>
+					))
+				}
+			</div>
 		</div>
 	</div></ComputerLayout
 >

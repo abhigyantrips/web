@@ -24,7 +24,7 @@ const activeConfidenceColor = confidenceColors[(confidence ?? 1) - 1];
 	appId="journal"
 	title={metaTitle ?? title}
 	description={metaDescription ?? description}
-	><div class="p-4 md:p-8">
+	><div class="p-4 sm:p-6 md:p-8">
 		<Container size="md">
 			<div class="flex flex-col gap-2 pt-4">
 				{
@@ -45,22 +45,19 @@ const activeConfidenceColor = confidenceColors[(confidence ?? 1) - 1];
 									<span class="text-[10px] font-semibold tracking-[0.18em] text-gray-500 uppercase">
 										Confidence
 									</span>
-									<div class="flex gap-1.5">
+									<div class="flex gap-1">
 										{Array.from({ length: 5 }, (_, i) => {
 											const filled = i < confidence;
-											const isFirst = i === 0;
-											const isLast = i === 4;
 
 											return (
 												<div
-													class:list={["h-6 w-5", !filled && "bg-gray-200"]}
+													class:list={[
+														"h-5 w-4 border border-neutral-200",
+														!filled && "bg-transparent",
+													]}
 													style={{
 														backgroundColor: filled ? activeConfidenceColor : undefined,
-														clipPath: isFirst
-															? "polygon(18% 0, 100% 0, 100% 100%, 0 100%, 0 18%)"
-															: isLast
-																? "polygon(0 0, 100% 0, 100% 82%, 82% 100%, 0 100%)"
-																: undefined,
+														borderColor: filled ? activeConfidenceColor : undefined,
 													}}
 												/>
 											);
