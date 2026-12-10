@@ -1,19 +1,21 @@
 .computer {
 	--ink: var(--color-text);
 	--paper: var(--color-bg);
+	--surface-subtle: var(--color-surface-subtle);
 	--hover: var(--color-hover);
 	--line: var(--color-line);
+	--border: var(--color-border);
 	--muted: var(--color-text-muted);
-	--bevel-light:
-		inset 0 2px 5px rgb(255 255 255 / 80%), inset 2px 0 8px rgb(255 255 255 / 35%),
-		inset 0 -5px 12px color-mix(in srgb, #665c54 22%, transparent),
-		inset -2px 0 6px color-mix(in srgb, #665c54 10%, transparent);
-	--bevel-dark:
-		inset 0 2px 5px color-mix(in srgb, #ebdbb2 18%, transparent),
-		inset 2px 0 8px color-mix(in srgb, #ebdbb2 7%, transparent), inset 0 -5px 12px rgb(0 0 0 / 45%),
-		inset -2px 0 6px rgb(0 0 0 / 20%);
-	--chrome-bevel: var(--bevel-light);
-	--inverse-bevel: var(--bevel-dark);
+	--danger: #c2412d;
+	--danger-ink: #fffaed;
+	--shell-inset: clamp(0.5rem, 1.25vw, 1rem);
+	--shell-gap: clamp(0.5rem, 1.25vw, 1rem);
+	--taskbar-size: 4rem;
+	--window-header-height: 2.75rem;
+	--motion-fast: 110ms;
+	--motion-surface: 180ms;
+	--motion-exit: 130ms;
+	--motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 	margin: 0;
 	min-height: 100dvh;
 	background: var(--paper) url("/wallpaper.jpg") center / cover no-repeat fixed;
@@ -21,6 +23,68 @@
 	font-family: var(--font-mono), monospace;
 	font-size: 15px;
 	line-height: 1.5;
+}
+
+html[data-theme="dark"] .computer {
+	--danger: #fb6f54;
+	--danger-ink: #1d2021;
+}
+
+/* Signature flat accent palette per application (light + dark tuned). */
+.computer [data-app-accent="whoami"] {
+	--app-accent: #0d7477;
+}
+.computer [data-app-accent="journal"] {
+	--app-accent: #3f7a38;
+}
+.computer [data-app-accent="blog"] {
+	--app-accent: #c2412d;
+}
+.computer [data-app-accent="weeknotes"] {
+	--app-accent: #b45309;
+}
+.computer [data-app-accent="projects"] {
+	--app-accent: #2563ab;
+}
+.computer [data-app-accent="snippets"] {
+	--app-accent: #8b3d7a;
+}
+.computer [data-app-accent="settings"] {
+	--app-accent: #4b5c74;
+}
+.computer [data-app-accent="colophon"] {
+	--app-accent: #a85520;
+}
+.computer [data-app-accent="experiments"] {
+	--app-accent: #6d43b5;
+}
+
+html[data-theme="dark"] .computer [data-app-accent="whoami"] {
+	--app-accent: #68c2b9;
+}
+html[data-theme="dark"] .computer [data-app-accent="journal"] {
+	--app-accent: #a3c962;
+}
+html[data-theme="dark"] .computer [data-app-accent="blog"] {
+	--app-accent: #fb6f54;
+}
+html[data-theme="dark"] .computer [data-app-accent="weeknotes"] {
+	--app-accent: #fabd2f;
+}
+html[data-theme="dark"] .computer [data-app-accent="projects"] {
+	--app-accent: #7eb2e8;
+}
+html[data-theme="dark"] .computer [data-app-accent="snippets"] {
+	--app-accent: #d3869b;
+}
+html[data-theme="dark"] .computer [data-app-accent="settings"] {
+	--app-accent: #9bb0cc;
+}
+html[data-theme="dark"] .computer [data-app-accent="colophon"] {
+	--app-accent: #fe8019;
+}
+html[data-theme="dark"] .computer [data-app-accent="experiments"] {
+	--app-accent: #b794f4;
 }
 
 .computer .bg-white {
@@ -34,17 +98,6 @@
 }
 .computer .text-neutral-600 {
 	color: var(--muted);
-}
-
-/* The desktop chrome shares the taskbar's raised, softly beveled surface. */
-.computer :is(.taskbar, .launcher, .window-header, .control-panel) {
-	background-color: var(--paper);
-	box-shadow: var(--chrome-bevel);
-}
-
-html[data-theme="dark"] .computer {
-	--chrome-bevel: var(--bevel-dark);
-	--inverse-bevel: var(--bevel-light);
 }
 
 .computer [hidden] {
@@ -67,120 +120,451 @@ html[data-theme="dark"] .computer {
 	color: var(--muted);
 	opacity: 1;
 }
-.computer .application:hover {
-	color: var(--ink);
+
+/* Expressive flat line icons: pure crisp linework at rest, duotone accent fill on hover/active. */
+.computer .computer-icon {
+	transition:
+		color var(--motion-fast) var(--motion-ease),
+		transform var(--motion-fast) var(--motion-ease);
 }
-.computer .application:hover,
-#journal-back:hover {
-	background: var(--hover);
-}
-.window-controls button:hover {
-	background: var(--ink);
-	color: var(--paper);
-}
-.window-header h2:focus {
-	outline: none;
-}
-.journal-entry:hover {
-	background: var(--hover);
-	color: var(--ink);
-}
-.journal-entry {
-	overflow-wrap: anywhere;
-}
-.search-result:hover {
-	background: var(--hover);
-	color: var(--ink);
-}
-.search-result {
-	color: var(--ink);
-	text-decoration: none;
-	overflow-wrap: anywhere;
+.computer .computer-icon [opacity="0.2"] {
+	opacity: 0;
+	transition: opacity var(--motion-fast) var(--motion-ease);
 }
 
-.computer #app-search,
-.computer #search-retry {
-	background-color: color-mix(in srgb, var(--ink) 7%, transparent);
+/* Desktop shell geometry (adaptive across desktop, tablet, landscape, and mobile). */
+.computer .desktop-shell {
+	position: fixed;
+	inset: var(--shell-inset);
+	display: flex;
+	flex-direction: row;
+	gap: var(--shell-gap);
 }
 
-#app-search::-webkit-search-cancel-button {
-	filter: grayscale(1);
+.computer .workspace {
+	container-type: inline-size;
+	container-name: workspace;
 }
 
-/* Application links use ordinary document navigation. */
+/* Flat zero-radius chrome surfaces with crisp 1px outer borders and zero shadows. */
+.computer :is(.taskbar, .application-window, .launcher, .control-panel, .app-tooltip) {
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background-color: var(--paper);
+	box-shadow: none;
+}
+
+/* Taskbar */
+.computer .taskbar {
+	width: var(--taskbar-size);
+	flex-direction: column;
+}
+
 .computer :where(.application, [data-taskbar], #start) {
 	color: inherit;
 	text-decoration: none;
 }
-.computer [data-taskbar]:is(:hover, [aria-current="page"]) {
-	background: color-mix(in srgb, var(--ink) 10%, transparent);
-	color: var(--ink);
-}
+
 .computer #start {
 	display: flex;
-	background: color-mix(in srgb, var(--ink) 15%, transparent);
+	height: var(--taskbar-size);
+	border-bottom: 1px solid var(--line);
+	background-color: var(--paper);
 	color: var(--ink);
-	box-shadow: var(--chrome-bevel);
 }
 .computer .start-mark {
 	background-color: currentColor;
 	mask: url("/favicon.svg") center / contain no-repeat;
 }
 .computer #start[aria-expanded="false"]:hover {
-	background: color-mix(in srgb, var(--ink) 20%, transparent);
+	background-color: var(--hover);
 }
 .computer #start[aria-expanded="true"] {
-	background: var(--ink);
+	background-color: var(--ink);
 	color: var(--paper);
-	box-shadow: var(--inverse-bevel);
+	border-color: var(--ink);
 }
+
+.computer .top-links {
+	flex-direction: column;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: none;
+}
+.computer .top-links::-webkit-scrollbar {
+	display: none;
+}
+
+.computer [data-taskbar] {
+	position: relative;
+	min-height: var(--taskbar-size);
+	color: var(--ink);
+}
+.computer [data-taskbar]:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 10%, var(--paper));
+	color: var(--app-accent, var(--ink));
+}
+.computer [data-taskbar][aria-current="page"] {
+	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 12%, var(--paper));
+	color: var(--app-accent, var(--ink));
+}
+.computer
+	[data-taskbar]:is(:hover, :focus-visible, [aria-current="page"])
+	.computer-icon
+	[opacity="0.2"] {
+	opacity: 0.24;
+}
+html[data-theme="dark"]
+	.computer
+	[data-taskbar]:is(:hover, :focus-visible, [aria-current="page"])
+	.computer-icon
+	[opacity="0.2"] {
+	opacity: 0.28;
+}
+
+/* Flat square-cornered session indicator on taskbar icons. */
+.computer [data-taskbar][data-session="open"]::after,
+.computer [data-taskbar][data-session="minimized"]::after,
+.computer [data-taskbar][aria-current="page"]::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 2px;
+	height: 12px;
+	border-radius: 0;
+	background: var(--app-accent, var(--ink));
+	transition:
+		height var(--motion-fast) var(--motion-ease),
+		width var(--motion-fast) var(--motion-ease),
+		opacity var(--motion-fast) var(--motion-ease);
+}
+.computer [data-taskbar][data-session="minimized"]::after {
+	height: 6px;
+	opacity: 0.45;
+}
+.computer [data-taskbar][aria-current="page"]::after {
+	width: 3px;
+	height: 100%;
+	opacity: 1;
+}
+
+.computer #control-panel-toggle {
+	border-top: 1px solid var(--line);
+	padding: 0.875rem 0.25rem;
+	background-color: var(--paper);
+	color: var(--ink);
+}
+.computer #control-panel-toggle:hover,
+.computer #control-panel-toggle[aria-expanded="true"] {
+	background-color: var(--hover);
+}
+.computer #control-panel-toggle[aria-expanded="true"] {
+	background-color: var(--ink);
+	color: var(--paper);
+	border-color: var(--ink);
+}
+
 .computer :is(#start, [data-taskbar], #control-panel-toggle):focus-visible {
 	outline-offset: -3px;
 }
 
-.computer #control-panel-toggle:hover,
-.computer #control-panel-toggle[aria-expanded="true"] {
-	background: color-mix(in srgb, var(--ink) 10%, transparent);
+/* Sideways text reads downward, with the bottoms of the glyphs facing left. */
+.computer .clock {
+	writing-mode: vertical-rl;
+	text-orientation: sideways;
+	text-align: end;
+	line-height: 1.65;
+	white-space: nowrap;
 }
 
+/* Application window frame */
+.computer .application-window {
+	border-top: 2px solid var(--app-accent, var(--border));
+}
+
+.computer .window-header {
+	height: var(--window-header-height);
+	border-bottom: 1px solid var(--line);
+	background-color: var(--paper);
+	padding-left: clamp(0.75rem, 2cqi, 1rem);
+	padding-right: 0;
+}
+.computer .window-header h2:focus {
+	outline: none;
+}
+.computer .window-header .computer-icon {
+	color: var(--app-accent, var(--ink));
+}
+.computer .window-header .computer-icon [opacity="0.2"] {
+	opacity: 0.24;
+}
+html[data-theme="dark"] .computer .window-header .computer-icon [opacity="0.2"] {
+	opacity: 0.28;
+}
+
+.computer .window-controls {
+	display: flex;
+	height: 100%;
+	flex-shrink: 0;
+	gap: 0;
+}
+.computer .window-controls > * {
+	display: flex;
+	width: var(--window-header-height);
+	height: 100%;
+	align-items: center;
+	justify-content: center;
+	border: 0;
+	border-left: 1px solid var(--line);
+	border-radius: 0;
+	background: transparent;
+	color: var(--ink);
+	text-decoration: none;
+}
+.computer .window-controls a:hover,
+.computer .window-controls a:focus-visible {
+	background-color: var(--hover);
+	color: var(--ink);
+}
+.computer .window-controls button:hover,
+.computer .window-controls button:focus-visible {
+	background-color: var(--danger);
+	color: var(--danger-ink);
+}
+.computer .window-controls > *:focus-visible {
+	outline-offset: -3px;
+}
+
+.computer [data-application-content] {
+	container-type: inline-size;
+	container-name: app-pane;
+}
+
+/* Launcher */
+.computer #launcher {
+	position: fixed;
+	inset: var(--shell-inset) calc(var(--shell-inset) + var(--taskbar-size) + var(--shell-gap))
+		var(--shell-inset) var(--shell-inset);
+	z-index: 20;
+	width: auto;
+	height: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	color: var(--ink);
+	font: inherit;
+}
+.computer #launcher:not([open]) {
+	display: none;
+}
+
+.computer .launcher-body {
+	container-type: inline-size;
+	container-name: launcher;
+	padding: clamp(1rem, 3.5cqi, 2.5rem);
+}
+.computer .launcher-inner {
+	max-width: 64rem;
+	margin-inline: auto;
+}
+
+.computer .launcher-search {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	max-width: 36rem;
+	margin: 0 auto clamp(1.25rem, 3.5cqi, 2.25rem);
+	padding: 0 0.875rem;
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background-color: var(--surface-subtle);
+	transition:
+		border-color var(--motion-fast) var(--motion-ease),
+		background-color var(--motion-fast) var(--motion-ease);
+}
+.computer .launcher-search:focus-within {
+	border-color: var(--ink);
+	background-color: var(--paper);
+}
+.computer .launcher-search-icon {
+	color: var(--muted);
+}
+.computer .launcher-search:focus-within .launcher-search-icon {
+	color: var(--ink);
+}
+.computer .launcher-search-input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	padding: 0.75rem 0;
+	color: var(--ink);
+	font: inherit;
+}
+.computer .launcher-search-input:focus-visible {
+	outline: none;
+}
+#app-search::-webkit-search-cancel-button {
+	filter: grayscale(1);
+}
+
+.computer .application-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+	gap: clamp(0.5rem, 1.5cqi, 1rem);
+}
+@container launcher (max-width: 420px) {
+	.computer .application-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+}
+
+.computer .application {
+	min-height: clamp(6.5rem, 16cqi, 8.75rem);
+	gap: clamp(0.5rem, 1.5cqi, 0.875rem);
+	padding: clamp(0.75rem, 2cqi, 1.25rem) 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 0;
+	background-color: var(--paper);
+	color: var(--ink);
+}
+.computer .application-icon {
+	width: clamp(2.25rem, 6cqi, 3rem);
+	height: clamp(2.25rem, 6cqi, 3rem);
+}
+.computer .application-title {
+	font-size: 0.875rem;
+	line-height: 1.3;
+}
+.computer .application:is(:hover, :focus-visible) {
+	border-color: var(--app-accent, var(--ink));
+	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 8%, var(--paper));
+	color: var(--ink);
+}
+.computer .application:is(:hover, :focus-visible) .computer-icon {
+	color: var(--app-accent, var(--ink));
+	transform: translateY(-2px);
+}
+.computer .application:is(:hover, :focus-visible) .computer-icon [opacity="0.2"] {
+	opacity: 0.24;
+}
+html[data-theme="dark"]
+	.computer
+	.application:is(:hover, :focus-visible)
+	.computer-icon
+	[opacity="0.2"] {
+	opacity: 0.28;
+}
+
+.computer #search-retry {
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background-color: var(--paper);
+	color: var(--ink);
+}
+.computer #search-retry:hover {
+	background-color: var(--ink);
+	color: var(--paper);
+}
+
+.computer .search-results {
+	border-top: 1px solid var(--line);
+}
+.computer .search-result {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 0.875rem 1rem;
+	border-bottom: 1px solid var(--line);
+	border-left: 2px solid transparent;
+	border-radius: 0;
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
+}
+.computer .search-result:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 8%, var(--paper));
+	border-left-color: var(--app-accent, var(--ink));
+	color: var(--ink);
+}
+.computer .search-result-app {
+	color: var(--app-accent, var(--muted));
+	font-weight: 600;
+}
+
+/* Control Panel */
 .computer .control-panel {
 	position: fixed;
-	inset: auto 6rem 1rem auto;
-	width: min(20rem, calc(100vw - 7rem));
-	max-height: calc(100dvh - 2rem);
+	inset: auto calc(var(--shell-inset) + var(--taskbar-size) + var(--shell-gap)) var(--shell-inset)
+		auto;
+	width: min(20rem, calc(100vw - var(--shell-inset) * 2 - var(--taskbar-size) - var(--shell-gap)));
+	max-height: calc(100dvh - var(--shell-inset) * 2);
 	margin: 0;
-	padding: 1rem;
-	border: 0;
-	border-radius: 0.75rem;
+	padding: 0;
 	overflow-y: auto;
 	color: var(--ink);
 	font: inherit;
+}
+.computer .control-panel-header {
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--line);
+}
+.computer .control-panel-body {
+	padding: 0.75rem;
 }
 
 .computer .control-toggle {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	min-height: 3rem;
+	min-height: 2.875rem;
 	width: 100%;
-	padding: 0.75rem;
-	border: 0;
-	border-radius: 0.5rem;
-	background: color-mix(in srgb, var(--ink) 7%, transparent);
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 0;
+	background: var(--paper);
 	color: var(--ink);
 	font: inherit;
 	font-size: 0.875rem;
 	text-align: left;
 }
 .computer .control-toggle:hover:not(:disabled) {
-	background: color-mix(in srgb, var(--ink) 15%, transparent);
+	border-color: var(--app-accent, var(--ink));
+	background: color-mix(in srgb, var(--app-accent, var(--ink)) 9%, var(--paper));
+}
+.computer .control-toggle:hover:not(:disabled) .computer-icon {
+	color: var(--app-accent, var(--ink));
+}
+.computer .control-toggle:hover:not(:disabled) .computer-icon [opacity="0.2"] {
+	opacity: 0.24;
 }
 .computer .control-toggle[aria-pressed="true"] {
+	border-color: var(--ink);
 	background: var(--ink);
 	color: var(--paper);
 }
-.computer .control-toggle[aria-pressed="true"]:hover {
-	background: color-mix(in srgb, var(--ink) 90%, var(--paper));
+.computer .control-toggle[aria-pressed="true"] .computer-icon {
+	color: var(--paper);
+}
+.computer .control-toggle[aria-pressed="true"] .computer-icon [opacity="0.2"] {
+	opacity: 0.25;
+}
+.computer .control-toggle[aria-pressed="true"]:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+	border-color: var(--ink);
+	color: var(--paper);
+}
+.computer .control-toggle[aria-pressed="true"]:hover:not(:disabled) .computer-icon {
+	color: var(--paper);
 }
 .computer .control-toggle:disabled {
 	opacity: 0.5;
@@ -190,10 +574,13 @@ html[data-theme="dark"] .computer {
 }
 .control-state {
 	margin-left: auto;
-	font-size: 0.75rem;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 }
 .control-status {
-	margin-top: 0.75rem;
+	margin: 0;
+	padding: 0 0.75rem 0.75rem;
 	color: var(--muted);
 	font-size: 0.75rem;
 }
@@ -201,26 +588,16 @@ html[data-theme="dark"] .computer {
 	display: none;
 }
 
-/* Sideways text reads downward, with the bottoms of the glyphs facing left. */
-.computer .clock {
-	writing-mode: vertical-rl;
-	text-orientation: sideways;
-	text-align: end;
-	line-height: 1.8;
-	white-space: nowrap;
-}
-
+/* Flat Tooltip */
 .computer .app-tooltip {
 	position: fixed;
-	z-index: 10;
+	z-index: 30;
+	inset: auto;
+	margin: 0;
 	width: max-content;
-	max-width: min(18rem, calc(100vw - 7rem));
-	padding: 0.75rem 1rem;
-	border: 1px solid var(--line);
-	border-radius: 0.5rem;
-	background: var(--paper);
+	max-width: min(18rem, calc(100vw - 2rem));
+	padding: 0.625rem 0.875rem;
 	color: var(--ink);
-	box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
 	font-size: 0.75rem;
 	pointer-events: none;
 }
@@ -229,37 +606,86 @@ html[data-theme="dark"] .computer {
 	display: block;
 }
 .computer .app-tooltip span {
-	margin-top: 0.25rem;
+	margin-top: 0.2rem;
 	color: var(--muted);
 }
 
-/* Shared desktop motion: fast feedback, longer spatial changes. */
-.computer {
-	--motion-fast: 110ms;
-	--motion-surface: 180ms;
-	--motion-exit: 130ms;
-	--motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Shared flat app components */
+.computer .browser-bar {
+	border-bottom: 1px solid var(--line);
+	background-color: var(--surface-subtle);
+	padding: 0.5rem clamp(0.75rem, 2.5cqi, 1.25rem);
 }
-.computer #launcher {
-	position: fixed;
-	inset: 1rem 6rem 1rem 1rem;
-	z-index: 20;
-	box-shadow:
-		var(--chrome-bevel),
-		0 12px 40px rgb(0 0 0 / 20%);
-	width: auto;
-	height: auto;
-	max-width: none;
-	max-height: none;
-	margin: 0;
-	padding: 0;
-	border: 0;
+.computer .browser-bar-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	flex-shrink: 0;
+	padding: 0.25rem 0.625rem;
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background-color: var(--paper);
 	color: var(--ink);
-	font: inherit;
+	font-size: 0.75rem;
+	text-decoration: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
 }
-.computer #launcher:not([open]) {
-	display: none;
+.computer .browser-bar-open:hover {
+	border-color: var(--ink);
+	background-color: var(--ink);
+	color: var(--paper);
 }
+
+.computer .journal-entry,
+.computer .flat-index-row {
+	overflow-wrap: anywhere;
+	border-bottom: 1px solid var(--line);
+	border-left: 2px solid transparent;
+	text-decoration: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
+}
+.computer .journal-entry:is(:hover, :focus-visible),
+.computer .flat-index-row:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 8%, var(--paper));
+	border-left-color: var(--app-accent, var(--ink));
+	color: var(--ink);
+}
+
+.computer .flat-badge {
+	display: inline-block;
+	padding: 0.125rem 0.45rem;
+	border: 1px solid var(--line);
+	border-radius: 0;
+	font-size: 0.7rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* Flatten @abhi/reader InterfaceChoices inside Computer Settings */
+.computer .choice-list a {
+	border: 1px solid var(--border);
+	border-radius: 0;
+	background-color: var(--paper);
+	color: var(--ink);
+	text-decoration: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
+}
+.computer .choice-list a:hover {
+	border-color: var(--ink);
+	background-color: var(--ink);
+	color: var(--paper);
+}
+
+/* Tactile flat transitions (preserving existing motion feel) */
 .computer
 	:is(
 		.application,
@@ -271,46 +697,178 @@ html[data-theme="dark"] .computer {
 	) {
 	transition:
 		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease),
 		color var(--motion-fast) var(--motion-ease),
 		transform var(--motion-fast) var(--motion-ease);
 }
 .computer :is(.application, [data-taskbar], #start, .window-controls > *, .control-toggle):active {
-	transform: scale(0.96);
+	transform: scale(0.97);
 }
-.computer .window-controls a:hover {
-	background: var(--hover);
+
+/* Compact landscape viewports (e.g. phones in landscape) */
+@media (max-height: 459px) and (min-width: 600px) {
+	.computer {
+		--shell-inset: 0.375rem;
+		--shell-gap: 0.375rem;
+		--taskbar-size: 3.25rem;
+		--window-header-height: 2.375rem;
+	}
+	.computer .clock-date {
+		display: none;
+	}
+	.computer #control-panel-toggle {
+		padding: 0.5rem 0.25rem;
+	}
 }
-.computer [data-taskbar] {
-	position: relative;
+
+/* Narrow / portrait viewports: switch taskbar seamlessly to a flat bottom dock */
+@media (max-width: 768px) {
+	.computer {
+		--shell-inset: 0.5rem;
+		--shell-gap: 0.5rem;
+		--taskbar-size: 3.5rem;
+		--window-header-height: 2.625rem;
+	}
+	.computer .desktop-shell {
+		flex-direction: column;
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+	.computer .taskbar {
+		width: auto;
+		height: var(--taskbar-size);
+		flex-direction: row;
+	}
+	.computer #start {
+		width: var(--taskbar-size);
+		height: auto;
+		border-bottom: 0;
+		border-right: 1px solid var(--line);
+	}
+	.computer .top-links {
+		flex-direction: row;
+		justify-content: space-evenly;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+	.computer [data-taskbar] {
+		min-height: 0;
+		min-width: 2.75rem;
+		flex: 1 1 0;
+		max-width: 4.5rem;
+	}
+	.computer [data-taskbar][data-session="open"]::after,
+	.computer [data-taskbar][data-session="minimized"]::after,
+	.computer [data-taskbar][aria-current="page"]::after {
+		left: 50%;
+		top: 0;
+		transform: translateX(-50%);
+		width: 12px;
+		height: 2px;
+	}
+	.computer [data-taskbar][data-session="minimized"]::after {
+		width: 6px;
+		height: 2px;
+	}
+	.computer [data-taskbar][aria-current="page"]::after {
+		width: 100%;
+		height: 2px;
+	}
+	.computer #control-panel-toggle {
+		border-top: 0;
+		border-left: 1px solid var(--line);
+		padding: 0 0.75rem;
+	}
+	.computer .clock {
+		writing-mode: horizontal-tb;
+		text-orientation: mixed;
+		text-align: right;
+		line-height: 1.25;
+	}
+	.computer .clock-date {
+		font-size: 0.625rem;
+		color: var(--muted);
+	}
+	.computer #control-panel-toggle[aria-expanded="true"] .clock-date {
+		color: color-mix(in srgb, var(--paper) 75%, transparent);
+	}
+	.computer .clock-time {
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+	.computer #launcher {
+		inset: var(--shell-inset) var(--shell-inset)
+			calc(
+				var(--shell-inset) + var(--taskbar-size) + var(--shell-gap) +
+					env(safe-area-inset-bottom, 0px)
+			)
+			var(--shell-inset);
+	}
+	.computer .control-panel {
+		inset: auto var(--shell-inset)
+			calc(
+				var(--shell-inset) + var(--taskbar-size) + var(--shell-gap) +
+					env(safe-area-inset-bottom, 0px)
+			)
+			auto;
+		width: min(20rem, calc(100vw - var(--shell-inset) * 2));
+		max-height: calc(
+			100dvh - var(--shell-inset) * 2 - var(--taskbar-size) - var(--shell-gap) -
+				env(safe-area-inset-bottom, 0px)
+		);
+	}
 }
-.computer [data-taskbar][data-session="open"]::after,
-.computer [data-taskbar][data-session="minimized"]::after {
-	content: "";
-	position: absolute;
-	left: 3px;
-	top: calc(50% - 3px);
-	width: 3px;
-	height: 6px;
-	border-radius: 2px;
-	background: var(--ink);
+
+/* Phones: full-bleed edge-to-edge workspace with zero wasted outer margin */
+@media (max-width: 480px) {
+	.computer {
+		--shell-inset: 0px;
+		--shell-gap: 0px;
+		--taskbar-size: 3.375rem;
+	}
+	.computer .desktop-shell {
+		padding-bottom: 0;
+	}
+	.computer .application-window,
+	.computer #launcher {
+		border-inline: 0;
+		border-bottom: 0;
+	}
+	.computer #launcher {
+		border-top: 0;
+		inset: 0 0 calc(var(--taskbar-size) + env(safe-area-inset-bottom, 0px)) 0;
+	}
+	.computer .taskbar {
+		border-inline: 0;
+		border-bottom: 0;
+		border-top: 1px solid var(--border);
+		height: calc(var(--taskbar-size) + env(safe-area-inset-bottom, 0px));
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+	.computer .control-panel {
+		inset: auto 0 calc(var(--taskbar-size) + env(safe-area-inset-bottom, 0px)) 0;
+		width: 100vw;
+		border-inline: 0;
+		border-bottom: 0;
+	}
+	.computer .taskbar-icon {
+		width: 1.5rem;
+		height: 1.5rem;
+	}
 }
-.computer [data-taskbar][data-session="minimized"]::after {
-	opacity: 0.4;
+
+@media (max-width: 400px) {
+	.computer .clock-date {
+		display: none;
+	}
+	.computer #control-panel-toggle {
+		padding: 0 0.625rem;
+	}
 }
-.computer #app-tooltip {
-	z-index: 30;
-	inset: auto;
-	margin: 0;
-}
+
 @media (prefers-reduced-motion: reduce) {
 	.computer *,
 	.computer *::backdrop {
 		animation-duration: 0ms !important;
 		transition-duration: 0ms !important;
-	}
-}
-@media (max-width: 640px) {
-	.computer #launcher .application {
-		padding: 0.5rem;
 	}
 }

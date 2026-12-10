@@ -1,39 +1,81 @@
 ---
-import icons from "@/data/computer-icons.json";
+import ArrowUpRight from "phosphor-astro/ArrowUpRight.astro";
+import AtomDuotone from "phosphor-astro/AtomDuotone.astro";
+import CalendarDotsDuotone from "phosphor-astro/CalendarDotsDuotone.astro";
+import ChartBarDuotone from "phosphor-astro/ChartBarDuotone.astro";
+import CircleHalfDuotone from "phosphor-astro/CircleHalfDuotone.astro";
+import CornersOutDuotone from "phosphor-astro/CornersOutDuotone.astro";
+import FeatherDuotone from "phosphor-astro/FeatherDuotone.astro";
+import FlaskDuotone from "phosphor-astro/FlaskDuotone.astro";
+import HandWavingDuotone from "phosphor-astro/HandWavingDuotone.astro";
+import MagnifyingGlass from "phosphor-astro/MagnifyingGlass.astro";
+import Minus from "phosphor-astro/Minus.astro";
+import PaletteDuotone from "phosphor-astro/PaletteDuotone.astro";
+import RocketLaunchDuotone from "phosphor-astro/RocketLaunchDuotone.astro";
+import ScissorsDuotone from "phosphor-astro/ScissorsDuotone.astro";
+import SlidersHorizontalDuotone from "phosphor-astro/SlidersHorizontalDuotone.astro";
+import SquaresFourDuotone from "phosphor-astro/SquaresFourDuotone.astro";
+import X from "phosphor-astro/X.astro";
+import cursorIcons from "@/data/computer-icons.json";
+
+const phosphorIcons = {
+	whoami: HandWavingDuotone,
+	journal: FlaskDuotone,
+	blog: FeatherDuotone,
+	weeknotes: CalendarDotsDuotone,
+	projects: RocketLaunchDuotone,
+	snippets: ScissorsDuotone,
+	settings: SlidersHorizontalDuotone,
+	colophon: PaletteDuotone,
+	experiments: AtomDuotone,
+	launcher: SquaresFourDuotone,
+	minimize: Minus,
+	close: X,
+	search: MagnifyingGlass,
+	theme: CircleHalfDuotone,
+	analytics: ChartBarDuotone,
+	fullscreen: CornersOutDuotone,
+	external: ArrowUpRight,
+} as const;
+
+type IconName = keyof typeof phosphorIcons | keyof typeof cursorIcons;
 
 interface Props {
-	name: keyof typeof icons;
+	name: IconName;
 	class?: string;
 }
 
 const { name, class: className } = Astro.props;
-const icon = icons[name];
+const PhosphorIcon =
+	name in phosphorIcons ? phosphorIcons[name as keyof typeof phosphorIcons] : null;
+const cursorIcon = !PhosphorIcon ? cursorIcons[name as keyof typeof cursorIcons] : null;
 ---
 
 {
-	"image" in icon ? (
-		<img
-			src={icon.image}
+	PhosphorIcon ? (
+		<PhosphorIcon
 			width="24"
 			height="24"
 			class:list={["computer-icon", className]}
-			alt=""
-			aria-hidden="true"
-			draggable="false"
-			decoding="async"
-		/>
-	) : (
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 48 48"
-			width="24"
-			height="24"
-			class:list={["computer-icon", className]}
+			data-icon={name}
 			aria-hidden="true"
 			focusable="false"
-		>
-			<Fragment set:html={icon.body} />
-		</svg>
+		/>
+	) : (
+		cursorIcon && (
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 48 48"
+				width="24"
+				height="24"
+				class:list={["computer-icon", className]}
+				data-icon={name}
+				aria-hidden="true"
+				focusable="false"
+			>
+				<Fragment set:html={cursorIcon.body} />
+			</svg>
+		)
 	)
 }
 
@@ -42,6 +84,5 @@ const icon = icons[name];
 		display: inline-block;
 		flex-shrink: 0;
 		vertical-align: middle;
-		object-fit: contain;
 	}
 </style>

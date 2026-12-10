@@ -37,33 +37,33 @@ const app = applications.find((item) => item.id === appId);
 			{
 				app ? (
 					<section
-						class="application-window flex h-full flex-col overflow-hidden rounded-xl bg-white"
+						class="application-window flex h-full flex-col overflow-hidden bg-white"
+						data-app-accent={app.id}
 						aria-label={app.title}
 					>
-						<header class="window-header flex h-12 shrink-0 items-center justify-between gap-3 px-3">
-							<h2 class="flex min-w-0 items-center gap-2 text-sm font-medium" tabindex="-1">
+						<header class="window-header flex shrink-0 items-center justify-between gap-3">
+							<h2 class="flex min-w-0 items-center gap-2.5 text-sm font-medium" tabindex="-1">
 								<>
 									<ComputerIcon name={app.id} class="size-5 shrink-0" />
 									<span class="truncate">{app.title}</span>
 								</>
 							</h2>
-							<div class="window-controls flex shrink-0 gap-1">
+							<div class="window-controls">
 								<a
 									href="/desktop/"
-									class="flex size-8 items-center justify-center rounded"
 									data-minimize={app.id}
 									aria-label={`Minimize ${app.title}`}
 									title={`Minimize ${app.title}`}
 								>
-									<ComputerIcon name="minimize" class="size-5" />
+									<ComputerIcon name="minimize" class="size-4" />
 								</a>
 								<button
-									class="flex size-8 items-center justify-center rounded"
+									type="button"
 									data-close={app.id}
 									aria-label={`Close ${app.title}`}
 									title={`Close ${app.title}`}
 								>
-									<ComputerIcon name="close" class="size-5" />
+									<ComputerIcon name="close" class="size-4" />
 								</button>
 							</div>
 						</header>

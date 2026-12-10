@@ -5,15 +5,16 @@ import { getCollection } from "astro:content";
 import "@/styles/global.css";
 
 const apps = [
-	{ id: "journal", title: "Lab Notebook" },
-	{ id: "blog", title: "Blog" },
-	{ id: "weeknotes", title: "Weeknotes" },
-	{ id: "projects", title: "Projects" },
-	{ id: "experiments", title: "Experiments" },
-	{ id: "settings", title: "Settings" },
-	{ id: "snippets", title: "Snippets" },
-	{ id: "colophon", title: "Colophon" },
-	{ id: "launcher", title: "Applications" },
+	{ id: "whoami", title: "About Me", color: "#0d7477" },
+	{ id: "journal", title: "Lab Notebook", color: "#3f7a38" },
+	{ id: "blog", title: "Blog", color: "#c2412d" },
+	{ id: "weeknotes", title: "Weeknotes", color: "#b45309" },
+	{ id: "projects", title: "Projects", color: "#2563ab" },
+	{ id: "snippets", title: "Snippets", color: "#8b3d7a" },
+	{ id: "experiments", title: "Experiments", color: "#6d43b5" },
+	{ id: "settings", title: "Settings", color: "#4b5c74" },
+	{ id: "colophon", title: "Colophon", color: "#a85520" },
+	{ id: "launcher", title: "Applications", color: "#3c3836" },
 ] as const;
 
 const tech = await getCollection("tech", ({ id }) => ["astro", "docker", "react"].includes(id));
@@ -28,7 +29,7 @@ const fields = await getCollection("fields", ({ id }) =>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
-		<title>Gruvbox Plus icon and cursor study</title>
+		<title>Phosphor Duotone icon and cursor study</title>
 	</head>
 	<body>
 		<main>
@@ -39,7 +40,13 @@ const fields = await getCollection("fields", ({ id }) =>
 			<div class="apps" aria-label="Example application icons">
 				{
 					apps.map((app) => (
-						<button type="button" class="app" data-name={app.title} aria-pressed="false">
+						<button
+							type="button"
+							class="app"
+							data-name={app.title}
+							style={`--accent: ${app.color}`}
+							aria-pressed="false"
+						>
 							<ComputerIcon name={app.id} />
 							<span>{app.title}</span>
 						</button>
@@ -69,12 +76,11 @@ const fields = await getCollection("fields", ({ id }) =>
 				]}
 			/>
 			<p class="credit">
-				Application icons: <a href="https://github.com/SylEleuth/gruvbox-plus-icon-pack"
-					>Gruvbox Plus by SylEleuth and contributors</a
-				> · <a href="/icons/gruvbox-plus/LICENSE.txt">GPL 3.0</a>. Cursor artwork by <a
-					href="https://www.streamlinehq.com/icons/plump-remix-free"
-					target="_blank"
-					rel="noopener">Streamline</a
+				Application icons: <a href="https://phosphoricons.com/">Phosphor Icons</a> ·{" "}
+				<a href="https://github.com/phosphor-icons/core/blob/main/LICENSE">MIT</a>. Cursor artwork
+				by{" "}
+				<a href="https://www.streamlinehq.com/icons/plump-remix-free" target="_blank" rel="noopener"
+					>Streamline</a
 				>
 				· <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
 					>CC BY 4.0</a
@@ -140,32 +146,51 @@ const fields = await getCollection("fields", ({ id }) =>
 	}
 	.apps {
 		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		gap: 12px;
-		padding: 28px 0;
+		grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+		gap: 8px;
+		padding: 24px 0;
 	}
 	.app {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 12px;
-		padding: 10px 0;
+		gap: 10px;
+		padding: 14px 8px;
 		color: inherit;
 		background: transparent;
-		border: 0;
-		border-bottom: 2px solid transparent;
+		border: 1px solid var(--color-line, #d4d4d4);
+		border-radius: 0;
 		font: inherit;
 		font-size: 11px;
+		transition:
+			border-color 110ms ease,
+			background-color 110ms ease,
+			color 110ms ease;
 	}
 	.app :global(.computer-icon) {
-		width: 64px;
-		height: 64px;
+		width: 40px;
+		height: 40px;
+		transition:
+			color 110ms ease,
+			transform 110ms ease;
 	}
-	.app[aria-pressed="true"] {
-		border-color: currentColor;
+	.app :global(.computer-icon [opacity="0.2"]) {
+		opacity: 0;
+		transition: opacity 110ms ease;
 	}
+	.app[aria-pressed="true"],
+	.app:hover {
+		border-color: var(--accent, currentColor);
+		background: color-mix(in srgb, var(--accent, currentColor) 8%, transparent);
+	}
+	.app[aria-pressed="true"] :global(.computer-icon),
 	.app:hover :global(.computer-icon) {
+		color: var(--accent, currentColor);
 		transform: translateY(-2px);
+	}
+	.app[aria-pressed="true"] :global(.computer-icon [opacity="0.2"]),
+	.app:hover :global(.computer-icon [opacity="0.2"]) {
+		opacity: 0.24;
 	}
 	.cursors {
 		display: grid;
