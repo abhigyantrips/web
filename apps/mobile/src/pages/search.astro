@@ -1,74 +1,138 @@
 ---
-import MobileLayout from "../layouts/mobile-layout.astro";
+import MobileIcon from "@/components/mobile-icon.astro";
+import { applications } from "@/data/applications";
+import MobileLayout from "@/layouts/mobile-layout.astro";
 ---
 
-<MobileLayout title="Search">
-	<h1>Find a little something.</h1>
-	<label for="search"
-		>Search writing and apps<input
-			class="search-field"
-			id="search"
-			type="search"
-			placeholder="A title, topic, or app…"
-			autocomplete="off"
-		/></label
-	>
-	<p class="metadata" role="status" id="search-status">
-		Search titles, descriptions, and applications.
-	</p>
-	<ul class="entry-list" id="search-results"></ul>
-	<noscript
-		>Search needs JavaScript. You can browse every application from <a href="/">All apps</a
-		>.</noscript
-	>
+<MobileLayout title="Applications" backHref="/" backLabel="Home">
+	<div class="launcher-pane">
+		<h1 class="sr-only">Applications and search</h1>
+		<div class="launcher-search">
+			<MobileIcon name="search" class="launcher-search-icon size-5" />
+			<label class="sr-only" for="page-search">Search applications and posts</label>
+			<input
+				class="launcher-search-input"
+				id="page-search"
+				type="search"
+				placeholder="Search applications and posts…"
+				autocomplete="off"
+				spellcheck="false"
+				autofocus
+			/>
+		</div>
+		<nav class="application-grid" aria-label="Applications">
+			{
+				applications.map((app) => (
+					<a
+						class="application"
+						href={app.path}
+						data-page-search={`${app.title} ${app.description}`}
+						data-app-accent={app.id}
+					>
+						<MobileIcon name={app.id} class="application-icon" />
+						<span class="application-title">{app.title}</span>
+					</a>
+				))
+			}
+		</nav>
+		<section id="page-post-results" class="mt-6" aria-label="Post search results" hidden>
+			<p
+				class="mb-3 text-xs tracking-wide text-neutral-600 uppercase"
+				role="status"
+				id="page-search-status"
+				aria-live="polite"
+			>
+			</p>
+			<div class="search-results flex flex-col" id="page-search-results"></div>
+		</section>
+	</div>
 </MobileLayout>
+
 <script>
-	import { searchEntries, type SearchEntry } from "@abhi/reader/search";
+	import { normalizeSearch, searchEntries, type SearchEntry } from "@abhi/reader/search";
+	import { applications } from "@/data/applications";
+
 	let cached: Promise<SearchEntry[]> | undefined;
-	function setup() {
-		const input = document.querySelector<HTMLInputElement>("#search");
-		const results = document.querySelector<HTMLUListElement>("#search-results");
-		const status = document.querySelector<HTMLElement>("#search-status");
-		if (!input || !results || !status) return;
+	let cleanup: (() => void) | undefined;
+
+	function setupSearch() {
+		cleanup?.();
+		cleanup = undefined;
+
+		const input = document.querySelector<HTMLInputElement>("#page-search");
+		const section = document.querySelector<HTMLElement>("#page-post-results");
+		const results = document.querySelector<HTMLElement>("#page-search-results");
+		const status = document.querySelector<HTMLElement>("#page-search-status");
+		if (!input || !section || !results || !status) return;
+
+		const controller = new AbortController();
 		let revision = 0;
-		input.addEventListener("input", async () => {
-			const current = ++revision;
-			const query = input.value;
-			results.replaceChildren();
-			if (!query.trim()) {
-				status.textContent = "Search titles, descriptions, and applications.";
-				return;
-			}
-			status.textContent = "Searching…";
-			try {
-				cached ??= fetch("/search-index.json").then((response) => {
-					if (!response.ok) throw new Error("Search unavailable");
-					return response.json();
+
+		input.addEventListener(
+			"input",
+			async () => {
+				const current = ++revision;
+				const query = input.value.trim();
+				const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+				let appMatches = 0;
+				document.querySelectorAll<HTMLAnchorElement>("[data-page-search]").forEach((tile) => {
+					tile.hidden = !terms.every((term) =>
+						normalizeSearch(tile.dataset.pageSearch!).includes(term)
+					);
+					if (!tile.hidden) appMatches++;
 				});
-				const records = await cached;
-				if (current !== revision) return;
-				const matches = searchEntries(records, query).slice(0, 40);
-				status.textContent = matches.length
-					? `${matches.length} results`
-					: "No matches. Try another word.";
-				for (const entry of matches) {
-					const li = document.createElement("li");
-					const link = document.createElement("a");
-					const title = document.createElement("h2");
-					const description = document.createElement("p");
-					title.textContent = entry.title;
-					description.textContent = entry.description;
-					link.href = entry.url;
-					link.append(title, description);
-					li.append(link);
-					results.append(li);
+				section.hidden = !query;
+				results.replaceChildren();
+				if (!query) {
+					status.textContent = "";
+					return;
 				}
-			} catch {
-				cached = undefined;
-				if (current === revision)
-					status.textContent = "Search couldn’t load. Type again to retry, or browse All apps.";
-			}
-		});
+				status.textContent = "Searching…";
+				try {
+					cached ??= fetch("/search-index.json").then((response) => {
+						if (!response.ok) throw new Error("Search unavailable");
+						return response.json();
+					});
+					const records = await cached;
+					if (current !== revision) return;
+					const postEntries = records.filter((entry) => new Date(entry.date).getTime() > 0);
+					const matches = searchEntries(postEntries, query).slice(0, 50);
+					status.textContent = matches.length
+						? `${matches.length} ${matches.length === 1 ? "post" : "posts"}`
+						: appMatches
+							? "No matching posts."
+							: "No matches found.";
+					for (const entry of matches) {
+						const link = document.createElement("a");
+						link.className = "search-result";
+						link.href = entry.url;
+						link.dataset.appAccent = entry.app;
+						const meta = document.createElement("span");
+						meta.className = "flex items-center gap-2 text-xs text-neutral-600";
+						const app = applications.find((item) => item.id === entry.app);
+						const appLabel = document.createElement("span");
+						appLabel.className = "search-result-app";
+						appLabel.textContent = app?.title ?? entry.app;
+						const dateLabel = document.createElement("span");
+						dateLabel.textContent = `· ${new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+						meta.append(appLabel, dateLabel);
+						const title = document.createElement("span");
+						title.className = "font-medium";
+						title.textContent = entry.title;
+						link.append(meta, title);
+						results.append(link);
+					}
+				} catch {
+					cached = undefined;
+					if (current === revision) status.textContent = "Couldn’t load search. Type to retry.";
+				}
+			},
+			{ signal: controller.signal }
+		);
+
+		cleanup = () => controller.abort();
 	}
-	document.addEventListener("astro:page-load", setup);
+
+	document.addEventListener("astro:page-load", setupSearch);
+	setupSearch();
 </script>
