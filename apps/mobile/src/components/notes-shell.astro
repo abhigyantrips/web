@@ -1,0 +1,52 @@
+---
+interface Props {
+	activeTab: "blog" | "tinkering";
+	isList?: boolean;
+	backHref?: string;
+}
+
+const { activeTab, isList = false, backHref } = Astro.props;
+---
+
+<div class="notes-shell" data-notes-tab={activeTab} data-has-back={backHref ? "true" : undefined}>
+	<div class="notes-tabs-tray">
+		<nav class="notes-tabs" aria-label="Notes folders">
+			<a
+				href="/blog/"
+				class="notes-folder-tab"
+				data-tab="blog"
+				data-app-accent="blog"
+				data-active={activeTab === "blog" ? "true" : undefined}
+				aria-current={activeTab === "blog" ? (isList ? "page" : "true") : undefined}
+				data-astro-prefetch="viewport"
+			>
+				<span class="notes-folder-tab-label">Blog</span>
+			</a>
+			<a
+				href="/tinkering/"
+				class="notes-folder-tab"
+				data-tab="tinkering"
+				data-app-accent="tinkering"
+				data-active={activeTab === "tinkering" ? "true" : undefined}
+				aria-current={activeTab === "tinkering" ? (isList ? "page" : "true") : undefined}
+				data-astro-prefetch="viewport"
+			>
+				<span class="notes-folder-tab-label">Tinkering</span>
+			</a>
+		</nav>
+	</div>
+	<div class="notes-folder-lip" data-app-accent={activeTab} aria-hidden="true"></div>
+	{
+		backHref && (
+			<div class="notes-back-sticky">
+				<a class="notes-back-link" href={backHref} data-app-accent={activeTab}>
+					<span aria-hidden="true">←</span>
+					<span>Back to All Posts</span>
+				</a>
+			</div>
+		)
+	}
+	<div class="notes-folder-sheet">
+		<slot />
+	</div>
+</div>

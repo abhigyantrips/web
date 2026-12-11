@@ -12,7 +12,7 @@ export async function getSearchIndex() {
 			date: new Date(0),
 		})),
 		...c.blog.map(({ id, data }) => ({
-			app: "blog",
+			app: "notes",
 			title: data.title,
 			description: data.description,
 			url: `/blog/${id}/`,
@@ -33,16 +33,16 @@ export async function getSearchIndex() {
 			date: data.startDate,
 		})),
 		...c.things.map(({ id, data }) => ({
-			app: "journal",
+			app: "notes",
 			title: data.title,
 			description: data.description,
-			url: `/things/${id}/`,
+			url: `/tinkering/${id}/`,
 			date: data.date,
 		})),
 		...c.links.map(({ id, data }) => ({
-			app: "journal",
+			app: "notes",
 			title: data.link.title,
-			url: `/links/${id}/`,
+			url: `/tinkering/${id}/`,
 			date: data.date,
 		})),
 	]);

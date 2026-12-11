@@ -195,13 +195,17 @@ async function runLauncherSearch(version: number) {
 			const anchor = document.createElement("a");
 			anchor.className = "search-result";
 			anchor.href = entry.url;
-			anchor.dataset.appAccent = entry.app;
+			const noteSubtab =
+				entry.app === "notes" ? (entry.url.startsWith("/blog/") ? "blog" : "tinkering") : null;
+			anchor.dataset.appAccent = noteSubtab ?? entry.app;
 			const meta = document.createElement("span");
 			meta.className = "flex items-center gap-2 text-xs text-neutral-600";
 			const app = applications.find((item) => item.id === entry.app);
 			const appLabel = document.createElement("span");
 			appLabel.className = "search-result-app";
-			appLabel.textContent = app?.title ?? entry.app;
+			appLabel.textContent = noteSubtab
+				? `${app?.title ?? "Notes"} · ${noteSubtab === "blog" ? "Blog" : "Tinkering"}`
+				: (app?.title ?? entry.app);
 			const dateLabel = document.createElement("span");
 			dateLabel.textContent = `· ${new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 			meta.append(appLabel, dateLabel);
