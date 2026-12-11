@@ -51,6 +51,27 @@ const rightPinned = applications.filter((item) => "pinned" in item && item.pinne
 		<Font cssVariable="--font-gummy" preload />
 		<Font cssVariable="--font-atkinson" preload />
 		<Font cssVariable="--font-mono" preload />
+		<!-- Annu Analytics -->
+		<script is:inline>
+			(() => {
+				const load = () => {
+					try {
+						if (localStorage.getItem("annu.disabled") === "true") return;
+					} catch {}
+					const s = document.createElement("script");
+					s.src = "https://annu.abhi.now/script.js";
+					s.async = true;
+					s.dataset.siteId = "ead47fa5-eff2-4360-9757-d90a92e225c4";
+					s.dataset.domains = "abhi.mobile";
+					s.dataset.heartbeat = "true";
+					s.dataset.performance = "true";
+					s.dataset.links = "true";
+					document.head.appendChild(s);
+				};
+				if (document.readyState === "complete") setTimeout(load, 0);
+				else window.addEventListener("load", load, { once: true });
+			})();
+		</script>
 		<ClientRouter fallback="swap" />
 		<script is:inline>
 			try {
