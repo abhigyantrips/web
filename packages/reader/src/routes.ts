@@ -21,7 +21,8 @@ export async function getInterfacePaths() {
 	const content = await getReaderContent();
 	return [
 		"/",
-		"/journal/",
+		"/notes/",
+		"/tinkering/",
 		"/blog/",
 		"/weeknotes/",
 		"/projects/",
@@ -35,6 +36,7 @@ export async function getInterfacePaths() {
 		...(["blog", "weeknotes", "projects", "things", "links", "tech", "fields"] as const).flatMap(
 			(scope) => content[scope].map((entry) => `/${scope}/${entry.id}/`)
 		),
+		...[...content.things, ...content.links].map((entry) => `/tinkering/${entry.id}/`),
 		...content.folders.map((entry) => `/snippets/${entry.data.permalink}/`),
 	];
 }

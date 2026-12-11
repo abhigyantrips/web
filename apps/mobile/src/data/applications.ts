@@ -6,19 +6,11 @@ export const applications = [
 		path: "/whoami/",
 	},
 	{
-		id: "journal",
-		title: "Lab Notebook",
-		description: "Notes on tinkering, discoveries, and things worth keeping.",
-		path: "/journal/",
+		id: "notes",
+		title: "Notes",
+		description: "Blog essays, tinkering journal, discoveries, and things worth keeping.",
+		path: "/notes/",
 		pinned: "left",
-	},
-	{
-		id: "blog",
-		title: "Blog",
-		description: "Essays and thoughts on technology, design, and life.",
-		path: "/blog/",
-		pinned: "left",
-		url: "https://abhi.now/blog",
 	},
 	{
 		id: "weeknotes",
@@ -41,6 +33,7 @@ export const applications = [
 		title: "Snippets",
 		description: "Small pieces of code and useful technical notes.",
 		path: "/snippets/",
+		pinned: "left",
 		url: "https://abhi.now/snippets",
 	},
 	{

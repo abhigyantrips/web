@@ -33,7 +33,9 @@ html[data-theme="dark"] .mobile {
 .mobile [data-app-accent="whoami"] {
 	--app-accent: #0d7477;
 }
-.mobile [data-app-accent="journal"] {
+.mobile [data-app-accent="notes"],
+.mobile [data-app-accent="journal"],
+.mobile [data-app-accent="tinkering"] {
 	--app-accent: #3f7a38;
 }
 .mobile [data-app-accent="blog"] {
@@ -58,7 +60,9 @@ html[data-theme="dark"] .mobile {
 html[data-theme="dark"] .mobile [data-app-accent="whoami"] {
 	--app-accent: #68c2b9;
 }
-html[data-theme="dark"] .mobile [data-app-accent="journal"] {
+html[data-theme="dark"] .mobile [data-app-accent="notes"],
+html[data-theme="dark"] .mobile [data-app-accent="journal"],
+html[data-theme="dark"] .mobile [data-app-accent="tinkering"] {
 	--app-accent: #a3c962;
 }
 html[data-theme="dark"] .mobile [data-app-accent="blog"] {
@@ -758,7 +762,271 @@ html[data-theme="dark"]
 	color: var(--paper);
 }
 
-/* Flat index rows (Lab Notebook, Blog, Projects, Taxonomy) */
+/* Notes app colored trapezoidal file-folder tabs */
+.mobile .notes-shell {
+	display: flex;
+	flex-direction: column;
+}
+.mobile .notes-tabs-tray {
+	padding: 0.5rem 0.625rem 0;
+	background-color: color-mix(in srgb, var(--ink) 5%, var(--surface-subtle));
+}
+html[data-theme="dark"] .mobile .notes-tabs-tray {
+	background-color: color-mix(in srgb, #000000 26%, var(--paper));
+}
+.mobile .notes-tabs {
+	display: flex;
+	align-items: flex-end;
+}
+.mobile .notes-folder-tab {
+	--tab-slant: 0.85rem;
+	--tab-bg: color-mix(in srgb, var(--ink) 7%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--ink) 28%, var(--paper));
+	--tab-top: color-mix(in srgb, var(--ink) 38%, var(--paper));
+	position: relative;
+	z-index: 1;
+	flex: 0 1 auto;
+	height: 2.5rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 0.1875rem;
+	padding: 3px calc(var(--tab-slant) + 0.85rem) 0;
+	background-color: transparent;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	transition: color var(--motion-fast) var(--motion-ease);
+}
+.mobile .notes-folder-tab + .notes-folder-tab {
+	margin-left: -0.45rem;
+}
+.mobile .notes-folder-tab > * {
+	position: relative;
+	z-index: 2;
+}
+.mobile .notes-folder-tab::before,
+.mobile .notes-folder-tab::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		box-shadow var(--motion-fast) var(--motion-ease);
+}
+.mobile .notes-folder-tab::before {
+	z-index: 0;
+	background-color: var(--tab-border);
+	clip-path: polygon(var(--tab-slant) 0, calc(100% - var(--tab-slant)) 0, 100% 100%, 0 100%);
+}
+.mobile .notes-folder-tab::after {
+	z-index: 1;
+	background-color: var(--tab-bg);
+	box-shadow:
+		inset 0 3px 0 var(--tab-top),
+		inset 0 -2px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+	clip-path: polygon(
+		calc(var(--tab-slant) + 0.85px) 1px,
+		calc(100% - var(--tab-slant) - 0.85px) 1px,
+		calc(100% - 1.25px) 100%,
+		1.25px 100%
+	);
+}
+html[data-theme="dark"] .mobile .notes-folder-tab::after {
+	box-shadow:
+		inset 0 3px 0 var(--tab-top),
+		inset 0 -2px 0 color-mix(in srgb, #000000 35%, transparent);
+}
+.mobile .notes-folder-tab:is(:hover, :focus-visible) {
+	background-color: transparent;
+}
+.mobile .notes-folder-tab:not([data-active="true"]):is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--app-accent) 58%, var(--border));
+	--tab-top: var(--app-accent);
+	color: var(--ink);
+}
+html[data-theme="dark"]
+	.mobile
+	.notes-folder-tab:not([data-active="true"]):is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+}
+.mobile .notes-folder-tab[data-active="true"] {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--app-accent) 60%, var(--border));
+	--tab-top: var(--app-accent);
+	z-index: 3;
+	height: 2.6875rem;
+	margin-top: 0;
+	margin-bottom: -1px;
+	padding: 3px calc(var(--tab-slant) + 0.85rem) 1px;
+	color: var(--ink);
+}
+.mobile .notes-folder-tab[data-active="true"]::after {
+	box-shadow: inset 0 3px 0 var(--tab-top);
+}
+html[data-theme="dark"] .mobile .notes-folder-tab[data-active="true"] {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+	color: var(--ink);
+}
+.mobile .notes-folder-tab[data-active="true"]:is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 24%, var(--paper));
+	color: var(--ink);
+}
+.mobile .notes-folder-tab-label {
+	display: inline-block;
+	line-height: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mobile .notes-folder-lip {
+	position: relative;
+	z-index: 2;
+	height: 0.375rem;
+	background-color: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	border-top: 1px solid color-mix(in srgb, var(--app-accent) 60%, var(--border));
+	border-bottom: 1px solid color-mix(in srgb, var(--app-accent) 34%, var(--line));
+}
+html[data-theme="dark"] .mobile .notes-folder-lip {
+	background-color: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+}
+.mobile .notes-back-sticky {
+	position: sticky;
+	top: calc(var(--status-height) + var(--header-height) + 0.5rem);
+	z-index: 9;
+	display: flex;
+	justify-content: flex-end;
+	padding: 0.625rem 1rem 0;
+	pointer-events: none;
+}
+.mobile .notes-back-link {
+	pointer-events: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.375rem 0.7rem;
+	border: 1px solid color-mix(in srgb, var(--app-accent) 44%, var(--border));
+	border-radius: 0;
+	background-color: color-mix(in srgb, var(--paper) 95%, var(--surface-subtle));
+	color: var(--ink);
+	font-size: 0.75rem;
+	font-weight: 500;
+	text-decoration: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease),
+		color var(--motion-fast) var(--motion-ease);
+}
+.mobile .notes-back-link:is(:hover, :focus-visible) {
+	border-color: var(--app-accent);
+	background-color: color-mix(in srgb, var(--app-accent) 16%, var(--paper));
+	color: var(--ink);
+}
+.mobile .notes-folder-sheet {
+	min-width: 0;
+}
+
+/* Apple Notes-inspired grouped note list on mobile */
+.mobile .notes-month-groups {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+.mobile .notes-month-header {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	margin-bottom: 0.5rem;
+}
+.mobile .notes-month-title {
+	margin: 0;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.11em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.mobile .notes-month-rule {
+	flex: 1;
+	height: 1px;
+	background-color: var(--line);
+}
+.mobile .notes-group-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-top: 2px solid color-mix(in srgb, var(--app-accent) 45%, var(--line));
+	background-color: var(--surface-subtle);
+}
+.mobile .notes-group-list > li + li {
+	border-top: 1px solid var(--line);
+}
+.mobile .notes-row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	padding: 0.875rem 1rem;
+	border-left: 2px solid transparent;
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
+}
+.mobile .notes-row:is(:hover, :focus-visible, :active) {
+	border-left-color: var(--app-accent);
+	background-color: color-mix(in srgb, var(--app-accent) 9%, var(--paper));
+	color: var(--ink);
+}
+.mobile .notes-row-title {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--ink);
+}
+.mobile .notes-row-preview {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	font-size: 0.78rem;
+	line-height: 1.45;
+	color: var(--muted);
+}
+.mobile .notes-row-date {
+	flex-shrink: 0;
+	color: var(--ink);
+	opacity: 0.75;
+	font-variant-numeric: tabular-nums;
+}
+.mobile .notes-row-excerpt {
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+}
+.mobile .notes-row-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem;
+	margin-top: 0.15rem;
+	font-size: 0.6875rem;
+	color: var(--muted);
+}
+.mobile .notes-row-pill {
+	padding: 0.05rem 0.35rem;
+	border: 1px solid var(--line);
+	background-color: var(--paper);
+	color: var(--muted);
+}
+
+/* Flat index rows (Notes, Projects, Taxonomy) */
 .mobile .app-content-pad {
 	padding: 1.25rem 1rem 2rem;
 }
@@ -854,6 +1122,13 @@ html[data-theme="dark"]
 	border-color: var(--ink);
 	background-color: var(--ink);
 	color: var(--paper);
+}
+
+.mobile .weeknote-key {
+	color: var(--month-color-light);
+}
+html[data-theme="dark"] .mobile .weeknote-key {
+	color: var(--month-color-dark);
 }
 
 /* Tactile press transitions */
