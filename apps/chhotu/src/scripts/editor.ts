@@ -3,7 +3,7 @@ import { marked } from "marked";
 import { OWNER, REPO } from "../lib/config";
 import { readDraft, storeDraft } from "../lib/draft-store";
 import { epochFromLocal, localDateTime, slugify } from "../lib/editor-utils";
-import type { Collection, PublishedCommit } from "../lib/github";
+import type { Collection, ExistingSnippet, PublishedCommit } from "../lib/github";
 import { MAX_IMAGE_BYTES } from "../lib/publish-limits";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -18,40 +18,43 @@ const description = $<HTMLTextAreaElement>("collection-description-input");
 const collectionType = $<HTMLSelectElement>("collection-type");
 const photoInput = $<HTMLInputElement>("photo");
 const imageAlt = $<HTMLTextAreaElement>("image-alt");
-let selectedImage: File | null = null;
-let imageUrl = "";
-let imageOrientation: "portrait" | "landscape" = "portrait";
-function isPhoto() {
-	return (
-		(collection.value === "__new__"
-			? collectionType.value
-			: collections.find((c) => c.folder === collection.value)?.type) === "photos"
-	);
-}
-function showImage() {
-	if (imageUrl) URL.revokeObjectURL(imageUrl);
-	imageUrl = selectedImage ? URL.createObjectURL(selectedImage) : "";
-	imageOrientation = "portrait";
-	const image = $<HTMLImageElement>("photo-preview");
-	image.hidden = !selectedImage;
-	if (imageUrl) image.src = imageUrl;
-	else image.removeAttribute("src");
-	image.alt = imageAlt.value;
-	$("photo-filename").textContent = selectedImage?.name ?? "";
-	photoInput.required = isPhoto() && !selectedImage;
-}
 const publish = $<HTMLButtonElement>("publish");
 const preview = $("preview");
 const errorBox = $("publish-error");
 const draftStatus = $("draft-status");
 const status = $("connection-status");
 const success = $("success");
+
+const tabExisting = $<HTMLButtonElement>("tab-existing");
+const tabEditor = $<HTMLButtonElement>("tab-editor");
+const existingPanel = $("existing-panel");
+const editorPanel = $("editor-panel");
+const snippetSearch = $<HTMLInputElement>("snippet-search");
+const collectionFilters = $("collection-filters");
+const snippetsList = $("snippets-list");
+const snippetsEmpty = $("snippets-empty");
+const snippetsError = $("snippets-error");
+const refreshSnippetsBtn = $<HTMLButtonElement>("refresh-snippets");
+const editBanner = $("edit-banner");
+const editBannerText = $("edit-banner-text");
+const editLiveLink = $<HTMLAnchorElement>("edit-live-link");
+
 const DRAFT_KEY = "chhotu:snippet-draft:v1";
 const COLLECTIONS_KEY = "chhotu:collections:v1";
+const SNIPPETS_KEY = "chhotu:snippets:v1";
+
 let authenticated = false;
 let busy = false;
+let loadingList = false;
 let head = "";
 let collections: Collection[] = [];
+let snippets: ExistingSnippet[] = [];
+let selectedFilter = "all";
+let editing: ExistingSnippet | null = null;
+let selectedImage: File | null = null;
+let imageUrl = "";
+let existingImageUrl = "";
+let imageOrientation: "portrait" | "landscape" = "portrait";
 let requestId: string = crypto.randomUUID();
 let slugEdited = false;
 let previousCollection = "";
@@ -72,6 +75,37 @@ type Draft = {
 	slugEdited: boolean;
 };
 
+function isPhoto() {
+	return (
+		(collection.value === "__new__"
+			? collectionType.value
+			: collections.find((c) => c.folder === collection.value)?.type) === "photos"
+	);
+}
+function hasKeptExistingPhoto() {
+	return Boolean(editing && existingImageUrl && isPhoto());
+}
+function activeImageSrc() {
+	return imageUrl || (hasKeptExistingPhoto() ? existingImageUrl : "");
+}
+function showImage() {
+	if (imageUrl) URL.revokeObjectURL(imageUrl);
+	imageUrl = selectedImage ? URL.createObjectURL(selectedImage) : "";
+	imageOrientation = "portrait";
+	const src = activeImageSrc();
+	const image = $<HTMLImageElement>("photo-preview");
+	image.hidden = !src;
+	if (src) image.src = src;
+	else image.removeAttribute("src");
+	image.alt = imageAlt.value;
+	$("photo-filename").textContent =
+		selectedImage?.name ??
+		(hasKeptExistingPhoto() && editing?.imageFile ? `current: ${editing.imageFile}` : "");
+	$("photo-help").textContent = hasKeptExistingPhoto()
+		? "choose a new JPEG or PNG to replace the current photo, or leave empty to keep it."
+		: "JPEG or PNG · up to 10 MiB and 4 megapixels. Your photo keeps its shape.";
+	photoInput.required = isPhoto() && !selectedImage && !hasKeptExistingPhoto();
+}
 function readLocal<T>(key: string): T | null {
 	try {
 		const value = localStorage.getItem(key);
@@ -112,12 +146,23 @@ function draft(): Draft {
 		slugEdited,
 	};
 }
+function hasMeaningfulDraft(value: Draft | null | undefined) {
+	if (!value) return false;
+	return Boolean(
+		value.body?.trim() ||
+		value.name?.trim() ||
+		value.description?.trim() ||
+		value.imageAlt?.trim() ||
+		value.image instanceof Blob
+	);
+}
 async function saveDraft() {
+	if (editing) return;
 	const value = draft();
 	// Text-only fallback also migrates the original localStorage drafts.
 	const localSaved = !selectedImage && writeLocal(DRAFT_KEY, value);
 	try {
-		await storeDraft(value);
+		await storeDraft(value, "snippet");
 		removeLocal(DRAFT_KEY);
 		draftStatus.textContent = "draft saved on this device.";
 	} catch {
@@ -129,7 +174,7 @@ async function saveDraft() {
 async function clearSavedDraft() {
 	removeLocal(DRAFT_KEY);
 	try {
-		await storeDraft(null);
+		await storeDraft(null, "snippet");
 	} catch {
 		showError(
 			"published or cleared, but device storage could not be cleared. an old draft may reappear."
@@ -152,12 +197,45 @@ function showError(message: string, link?: string) {
 	}
 	errorBox.hidden = false;
 }
+function setPanel(mode: "existing" | "editor") {
+	const showExisting = mode === "existing";
+	existingPanel.hidden = !showExisting;
+	editorPanel.hidden = showExisting;
+	tabExisting.classList.toggle("active", showExisting);
+	tabExisting.setAttribute("aria-selected", String(showExisting));
+	tabEditor.classList.toggle("active", !showExisting);
+	tabEditor.setAttribute("aria-selected", String(!showExisting));
+}
+function updateEditorChrome() {
+	if (editing) {
+		const col = collections.find((c) => c.folder === editing!.collection);
+		editBanner.hidden = false;
+		editBannerText.textContent = `editing #${editing.epoch}${col ? ` in ${col.name}` : ""}`;
+		if (col) {
+			editLiveLink.href = `https://abhi.now/snippets/${col.permalink}#${editing.epoch}`;
+			editLiveLink.hidden = false;
+		} else {
+			editLiveLink.hidden = true;
+		}
+		tabEditor.textContent = `editing #${editing.epoch}`;
+		$("clear-draft").textContent = "cancel edit";
+		$("publish-label").textContent = busy ? "saving…" : "save changes";
+	} else {
+		editBanner.hidden = true;
+		tabEditor.textContent = "+ new snippet";
+		$("clear-draft").textContent = "clear draft";
+		$("publish-label").textContent = busy ? "publishing…" : "publish";
+	}
+	tabExisting.textContent = snippets.length ? `existing (${snippets.length})` : "existing";
+}
 function updateState() {
 	publish.disabled = busy || !authenticated || !navigator.onLine || !head;
+	refreshSnippetsBtn.disabled = loadingList || !authenticated || !navigator.onLine;
 	$("sign-out").hidden = !authenticated;
 	$("sign-in").hidden = authenticated;
 	status.hidden = navigator.onLine;
 	status.textContent = navigator.onLine ? "" : "offline. keep writing; publish when you’re back.";
+	updateEditorChrome();
 }
 function updateNewFields() {
 	const isNew = collection.value === "__new__";
@@ -166,13 +244,13 @@ function updateNewFields() {
 	name.required = permalink.required = description.required = isNew;
 	$("add-collection").textContent = isNew ? "cancel new collection" : "+ new collection";
 	$("collection-description").textContent = isNew
-		? "created together with your first snippet."
+		? "created together with your snippet."
 		: (collections.find((c) => c.folder === collection.value)?.description ?? "");
 	const photos = isPhoto();
 	const fields = $<HTMLFieldSetElement>("photo-fields");
 	fields.hidden = fields.disabled = !photos;
 	imageAlt.required = photos;
-	photoInput.required = photos && !selectedImage;
+	showImage();
 	body.required = !photos;
 	body.placeholder = photos ? "an optional Markdown caption…" : "what’s on your mind?";
 	$("body-label").textContent = photos ? "caption (optional)" : "what?";
@@ -217,6 +295,7 @@ function renderPreview() {
 		FORBID_ATTR: ["style", "id", "name"],
 	});
 	const photo = isPhoto();
+	const src = activeImageSrc();
 	const hasCaption = Boolean(body.value.trim());
 	if (!photo && !hasCaption) {
 		const p = document.createElement("p");
@@ -225,7 +304,7 @@ function renderPreview() {
 		preview.append(p);
 	}
 	preview.classList.toggle("photo-post", photo);
-	preview.toggleAttribute("data-split", photo && hasCaption && Boolean(imageUrl));
+	preview.toggleAttribute("data-split", photo && hasCaption && Boolean(src));
 	if (photo) preview.dataset.orientation = imageOrientation;
 	else delete preview.dataset.orientation;
 	if (photo) {
@@ -237,11 +316,11 @@ function renderPreview() {
 			caption.append(...captionNodes);
 			preview.append(caption);
 		}
-		if (imageUrl) {
+		if (src) {
 			const media = document.createElement("div");
 			media.className = "photo-media";
 			const image = document.createElement("img");
-			image.src = imageUrl;
+			image.src = src;
 			image.alt = imageAlt.value;
 			image.className = "photo-image";
 			const syncOrientation = () => {
@@ -297,6 +376,217 @@ function switchView(showPreview: boolean) {
 	}
 	if (showPreview) renderPreview();
 }
+function renderFilters() {
+	collectionFilters.replaceChildren();
+	if (!collections.length) return;
+	const counts = new Map<string, number>();
+	for (const s of snippets) counts.set(s.collection, (counts.get(s.collection) ?? 0) + 1);
+	if (selectedFilter !== "all" && !collections.some((c) => c.folder === selectedFilter))
+		selectedFilter = "all";
+
+	const makePill = (value: string, label: string) => {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = `filter-pill${selectedFilter === value ? " active" : ""}`;
+		button.setAttribute("aria-pressed", String(selectedFilter === value));
+		button.textContent = label;
+		button.addEventListener("click", () => {
+			selectedFilter = value;
+			renderFilters();
+			renderSnippetsList();
+		});
+		return button;
+	};
+	collectionFilters.append(makePill("all", `all (${snippets.length})`));
+	for (const c of collections) {
+		collectionFilters.append(makePill(c.folder, `${c.name} (${counts.get(c.folder) ?? 0})`));
+	}
+}
+function renderSnippetsList() {
+	snippetsList.replaceChildren();
+	const query = snippetSearch.value.trim().toLowerCase();
+	const colByFolder = new Map(collections.map((c) => [c.folder, c]));
+	const filtered = snippets.filter((s) => {
+		if (selectedFilter !== "all" && s.collection !== selectedFilter) return false;
+		if (!query) return true;
+		const colName = colByFolder.get(s.collection)?.name.toLowerCase() ?? "";
+		return (
+			s.body.toLowerCase().includes(query) ||
+			(s.imageAlt?.toLowerCase().includes(query) ?? false) ||
+			String(s.epoch).includes(query) ||
+			colName.includes(query) ||
+			s.collection.toLowerCase().includes(query)
+		);
+	});
+
+	if (!filtered.length) {
+		snippetsEmpty.hidden = false;
+		if (loadingList) {
+			snippetsEmpty.textContent = "loading snippets…";
+		} else if (!authenticated && !snippets.length) {
+			snippetsEmpty.replaceChildren(
+				document.createTextNode("sign in with GitHub to browse and edit existing snippets. ")
+			);
+			const link = document.createElement("a");
+			link.href = "/login?next=/snippets";
+			link.textContent = "sign in →";
+			snippetsEmpty.append(link);
+		} else if (snippets.length) {
+			snippetsEmpty.textContent = "no snippets match that filter.";
+		} else {
+			snippetsEmpty.textContent = "no snippets found yet. write your first one!";
+		}
+		return;
+	}
+
+	snippetsEmpty.hidden = true;
+	const fragment = document.createDocumentFragment();
+	for (const snippet of filtered) {
+		const col = colByFolder.get(snippet.collection);
+		const card = document.createElement("button");
+		card.type = "button";
+		card.className = "item-card";
+		card.addEventListener("click", () => {
+			void startEdit(snippet);
+		});
+
+		const meta = document.createElement("div");
+		meta.className = "item-card-meta";
+
+		const leftMeta = document.createElement("span");
+		leftMeta.className = "inline-flex items-center gap-1.5";
+		const folderIcon = document.createElement("span");
+		folderIcon.className = "icon size-4";
+		folderIcon.style.setProperty(
+			"--icon-url",
+			snippet.type === "photos" ? "url(/icons/photo.svg)" : "url(/icons/folder-empty.svg)"
+		);
+		folderIcon.setAttribute("aria-hidden", "true");
+		leftMeta.append(folderIcon, document.createTextNode(col?.name ?? snippet.collection));
+
+		const rightMeta = document.createElement("span");
+		const dateText = new Date(snippet.epoch * 1000).toLocaleString(undefined, {
+			dateStyle: "medium",
+			timeStyle: "short",
+		});
+		rightMeta.textContent = `${dateText} · #${snippet.epoch}`;
+		meta.append(leftMeta, rightMeta);
+
+		const excerpt = document.createElement("p");
+		excerpt.className = "item-card-excerpt";
+		if (snippet.body.trim()) {
+			excerpt.textContent = snippet.body.trim();
+		} else if (snippet.imageAlt) {
+			excerpt.textContent = `[photo] ${snippet.imageAlt}`;
+		} else {
+			excerpt.textContent = "(empty snippet)";
+		}
+
+		const footer = document.createElement("div");
+		footer.className = "item-card-meta mt-1";
+		const hint = document.createElement("span");
+		hint.textContent =
+			snippet.type === "photos" && snippet.imageAlt && snippet.body.trim()
+				? `photo: ${snippet.imageAlt}`
+				: "";
+		hint.className = "truncate max-w-[75%]";
+		const cue = document.createElement("span");
+		cue.className = "item-card-cue shrink-0";
+		cue.textContent = "edit →";
+		footer.append(hint, cue);
+
+		card.append(meta, excerpt, footer);
+		fragment.append(card);
+	}
+	snippetsList.append(fragment);
+}
+async function restoreSavedNewDraft() {
+	let saved: Draft | null | undefined;
+	try {
+		saved = await readDraft<Draft>("snippet");
+	} catch {
+		/* Fall back to legacy text draft. */
+	}
+	const local = readLocal<Draft>(DRAFT_KEY);
+	if (!saved || (local?.savedAt ?? 0) > (saved.savedAt ?? 0)) saved = local ?? saved;
+	if (
+		saved?.selectedCollection &&
+		!collections.some((c) => c.folder === saved.selectedCollection!.folder)
+	)
+		collections.push(saved.selectedCollection);
+	fillCollections(saved?.collection ?? "");
+	datetime.value = localDateTime();
+	selectedImage = null;
+	photoInput.value = "";
+	imageAlt.value = "";
+	body.value = "";
+	name.value = "";
+	permalink.value = "";
+	description.value = "";
+	collectionType.value = "text";
+	slugEdited = false;
+	requestId = crypto.randomUUID();
+	draftStatus.textContent = "Markdown welcome.";
+
+	let hadDraft = false;
+	if (saved && typeof saved.body === "string") {
+		collectionType.value = saved.type === "photos" ? "photos" : "text";
+		selectedImage = saved.image instanceof Blob ? (saved.image as File) : null;
+		imageAlt.value = saved.imageAlt ?? "";
+		body.value = saved.body;
+		datetime.value = saved.datetime || localDateTime();
+		name.value = saved.name ?? "";
+		permalink.value = saved.permalink ?? "";
+		description.value = saved.description ?? "";
+		if (typeof saved.requestId === "string" && /^[a-f0-9-]{36}$/.test(saved.requestId))
+			requestId = saved.requestId;
+		slugEdited = !!saved.slugEdited;
+		hadDraft = hasMeaningfulDraft(saved);
+		if (hadDraft) draftStatus.textContent = "picked up where you left off.";
+	}
+	previousCollection = collection.value === "__new__" ? "" : collection.value;
+	updateNewFields();
+	updateDetails();
+	return hadDraft;
+}
+async function startEdit(snippet: ExistingSnippet) {
+	if (!editing) await saveDraft();
+	editing = snippet;
+	selectedImage = null;
+	photoInput.value = "";
+	existingImageUrl =
+		snippet.type === "photos" && snippet.imageFile
+			? `/api/snippets/image?collection=${encodeURIComponent(snippet.collection)}&file=${encodeURIComponent(snippet.imageFile)}`
+			: "";
+	fillCollections(snippet.collection);
+	previousCollection = snippet.collection;
+	datetime.value = localDateTime(new Date(snippet.epoch * 1000));
+	body.value = snippet.body;
+	imageAlt.value = snippet.imageAlt ?? "";
+	name.value = "";
+	permalink.value = "";
+	description.value = "";
+	slugEdited = false;
+	requestId = crypto.randomUUID();
+	errorBox.hidden = true;
+	success.hidden = true;
+	draftStatus.textContent = "editing existing snippet — click save changes to commit.";
+	switchView(false);
+	updateNewFields();
+	updateDetails();
+	updateState();
+	setPanel("editor");
+	window.scrollTo({ top: 0, behavior: "smooth" });
+}
+async function exitEdit(target: "existing" | "editor") {
+	editing = null;
+	existingImageUrl = "";
+	errorBox.hidden = true;
+	switchView(false);
+	await restoreSavedNewDraft();
+	updateState();
+	setPanel(target);
+}
 class RequestError extends Error {
 	constructor(
 		message: string,
@@ -328,30 +618,58 @@ function sessionStatus() {
 	// Refresh tokens rotate on use; serialize renewal across tabs/PWA windows.
 	return navigator.locks ? navigator.locks.request("chhotu:github-session", renew) : renew();
 }
-async function loadCollections() {
-	const selected = collection.value;
-	const result = await api<{ head: string; collections: Collection[] }>("/api/collections");
-	collections = result.collections;
-	head = result.head;
-	writeLocal(COLLECTIONS_KEY, collections);
-	fillCollections(selected);
-	$("refresh-collections").hidden = true;
+async function loadSnippets() {
+	loadingList = true;
+	snippetsError.hidden = true;
 	updateState();
+	if (!snippets.length) renderSnippetsList();
+	try {
+		const selected = collection.value;
+		const result = await api<{
+			head: string;
+			collections: Collection[];
+			snippets: ExistingSnippet[];
+		}>("/api/snippets");
+		collections = result.collections;
+		snippets = result.snippets;
+		head = result.head;
+		writeLocal(COLLECTIONS_KEY, collections);
+		writeLocal(SNIPPETS_KEY, snippets);
+		fillCollections(selected);
+		$("refresh-collections").hidden = true;
+	} finally {
+		loadingList = false;
+		renderFilters();
+		renderSnippetsList();
+		updateState();
+	}
 }
 async function connect() {
 	if (!navigator.onLine) {
+		renderFilters();
+		renderSnippetsList();
 		updateState();
 		return;
 	}
 	try {
 		const session = await sessionStatus();
 		authenticated = session.authenticated;
-		if (authenticated) await loadCollections();
+		if (authenticated) await loadSnippets();
+		else {
+			renderFilters();
+			renderSnippetsList();
+		}
 	} catch (error) {
 		head = "";
 		if (error instanceof RequestError && error.status === 401) authenticated = false;
-		showError(error instanceof Error ? error.message : "couldn’t connect. your draft is safe.");
+		const message =
+			error instanceof Error ? error.message : "couldn’t connect. your draft is safe.";
+		showError(message);
+		snippetsError.textContent = message;
+		snippetsError.hidden = false;
 		$("refresh-collections").hidden = false;
+		renderFilters();
+		renderSnippetsList();
 	}
 	updateState();
 }
@@ -361,13 +679,14 @@ function changed() {
 	success.hidden = true;
 	updateDetails();
 	if (!preview.hidden) renderPreview();
-	void saveDraft();
+	if (editing) draftStatus.textContent = "unsaved edits — click save changes to commit.";
+	else void saveDraft();
 }
 
-// The only stored data is your draft and collection metadata, never OAuth tokens.
-const cached = readLocal<Collection[]>(COLLECTIONS_KEY);
-if (Array.isArray(cached))
-	collections = cached.filter(
+// The only stored data is your draft and collection/snippet cache, never OAuth tokens.
+const cachedCols = readLocal<Collection[]>(COLLECTIONS_KEY);
+if (Array.isArray(cachedCols))
+	collections = cachedCols.filter(
 		(c) =>
 			c &&
 			typeof c.folder === "string" &&
@@ -375,46 +694,45 @@ if (Array.isArray(cached))
 			typeof c.permalink === "string" &&
 			typeof c.description === "string"
 	);
+const cachedSnippets = readLocal<ExistingSnippet[]>(SNIPPETS_KEY);
+if (Array.isArray(cachedSnippets))
+	snippets = cachedSnippets.filter(
+		(s) =>
+			s &&
+			typeof s.epoch === "number" &&
+			typeof s.collection === "string" &&
+			typeof s.body === "string"
+	);
+
 async function initialize() {
 	form.inert = true;
-	let saved: Draft | null | undefined;
-	try {
-		saved = await readDraft<Draft>();
-	} catch {
-		/* Fall back to legacy text draft. */
-	}
-	const local = readLocal<Draft>(DRAFT_KEY);
-	if (!saved || (local?.savedAt ?? 0) > (saved.savedAt ?? 0)) saved = local ?? saved;
-	if (
-		saved?.selectedCollection &&
-		!collections.some((c) => c.folder === saved.selectedCollection!.folder)
-	)
-		collections.push(saved.selectedCollection);
-	fillCollections(saved?.collection);
-	datetime.value = localDateTime();
-	if (saved && typeof saved.body === "string") {
-		collectionType.value = saved.type === "photos" ? "photos" : "text";
-		selectedImage = saved.image instanceof Blob ? saved.image : null;
-		imageAlt.value = saved.imageAlt ?? "";
-		showImage();
-		body.value = saved.body;
-		datetime.value = saved.datetime || localDateTime();
-		name.value = saved.name ?? "";
-		permalink.value = saved.permalink ?? "";
-		description.value = saved.description ?? "";
-		if (typeof saved.requestId === "string" && /^[a-f0-9-]{36}$/.test(saved.requestId))
-			requestId = saved.requestId;
-		slugEdited = !!saved.slugEdited;
-		draftStatus.textContent = "picked up where you left off.";
-	}
-	updateNewFields();
-	updateDetails();
+	const hadDraft = await restoreSavedNewDraft();
+	renderFilters();
+	renderSnippetsList();
 	updateState();
+	const forceNew = new URLSearchParams(location.search).has("new");
+	setPanel(hadDraft || forceNew ? "editor" : "existing");
 	form.inert = false;
 	void connect();
 }
 void initialize();
 
+tabExisting.addEventListener("click", () => {
+	setPanel("existing");
+});
+tabEditor.addEventListener("click", () => {
+	setPanel("editor");
+});
+snippetSearch.addEventListener("input", () => {
+	renderSnippetsList();
+});
+refreshSnippetsBtn.addEventListener("click", () => {
+	snippetsError.hidden = true;
+	void connect();
+});
+$("cancel-edit-top").addEventListener("click", () => {
+	void exitEdit("existing");
+});
 photoInput.addEventListener("change", () => {
 	const file = photoInput.files?.[0];
 	if (!file) return;
@@ -477,7 +795,7 @@ form.addEventListener("submit", async (event) => {
 		showError("write a little something first.");
 		return;
 	}
-	if (isPhoto() && (!selectedImage || !imageAlt.value.trim())) {
+	if (isPhoto() && ((!selectedImage && !hasKeptExistingPhoto()) || !imageAlt.value.trim())) {
 		showError("choose a photo and describe what’s in it.");
 		return;
 	}
@@ -492,12 +810,16 @@ form.addEventListener("submit", async (event) => {
 		showError("this snippet is too large. use at most 100 KB of Markdown.");
 		return;
 	}
+	const wasEditing = editing;
 	const payload: Record<string, unknown> = {
 		epoch,
 		body: body.value,
 		collection: folder,
 		expectedHead: head,
 		requestId,
+		...(wasEditing
+			? { original: { collection: wasEditing.collection, epoch: wasEditing.epoch } }
+			: {}),
 		...(creating
 			? {
 					newCollection: {
@@ -512,18 +834,19 @@ form.addEventListener("submit", async (event) => {
 	busy = true;
 	form.inert = true;
 	form.setAttribute("aria-busy", "true");
-	$("publish-label").textContent = "publishing…";
 	updateState();
 	errorBox.hidden = true;
 	try {
-		await saveDraft();
-		if (isPhoto() && selectedImage) {
-			const bytes = new Uint8Array(await selectedImage.arrayBuffer());
-			let binary = "";
-			for (let i = 0; i < bytes.length; i += 8192)
-				binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-			payload.image = { base64: btoa(binary) };
+		if (!wasEditing) await saveDraft();
+		if (isPhoto()) {
 			payload.imageAlt = imageAlt.value;
+			if (selectedImage) {
+				const bytes = new Uint8Array(await selectedImage.arrayBuffer());
+				let binary = "";
+				for (let i = 0; i < bytes.length; i += 8192)
+					binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+				payload.image = { base64: btoa(binary) };
+			}
 		}
 		const session = await sessionStatus();
 		if (!session.authenticated)
@@ -540,8 +863,12 @@ form.addEventListener("submit", async (event) => {
 		success.replaceChildren(
 			document.createTextNode(
 				verified
-					? "out in the world. ✓ verified commit. "
-					: "published. check the commit’s signature on GitHub. "
+					? wasEditing
+						? "changes saved. ✓ verified commit. "
+						: "out in the world. ✓ verified commit. "
+					: wasEditing
+						? "updated. check the commit’s signature on GitHub. "
+						: "published. check the commit’s signature on GitHub. "
 			)
 		);
 		const commitLink = document.createElement("a");
@@ -550,33 +877,48 @@ form.addEventListener("submit", async (event) => {
 		commitLink.target = "_blank";
 		commitLink.rel = "noopener noreferrer";
 		success.append(commitLink);
-		const liveLink = document.createElement("a");
-		liveLink.href = `https://abhi.now/snippets/${creating ? permalink.value : collections.find((c) => c.folder === folder)!.permalink}#${epoch}`;
-		liveLink.textContent = "view snippet ↗";
-		liveLink.target = "_blank";
-		liveLink.rel = "noopener noreferrer";
-		liveLink.className = "ml-3";
-		success.append(liveLink);
+		const colPermalink = creating
+			? permalink.value
+			: collections.find((c) => c.folder === folder)?.permalink;
+		if (colPermalink) {
+			const liveLink = document.createElement("a");
+			liveLink.href = `https://abhi.now/snippets/${colPermalink}#${epoch}`;
+			liveLink.textContent = "view snippet ↗";
+			liveLink.target = "_blank";
+			liveLink.rel = "noopener noreferrer";
+			liveLink.className = "ml-3";
+			success.append(liveLink);
+		}
 		const note = document.createElement("p");
 		note.className = "mt-2 text-sm";
 		note.textContent = "it’ll appear on abhi.now after the site finishes deploying.";
 		success.append(note);
 		success.hidden = false;
-		await clearSavedDraft();
-		body.value = "";
-		name.value = "";
-		permalink.value = "";
-		description.value = "";
-		slugEdited = false;
-		datetime.value = localDateTime();
-		requestId = crypto.randomUUID();
-		switchView(false);
-		updateDetails();
-		draftStatus.textContent = "a fresh page. what’s next?";
+
+		if (wasEditing) {
+			editing = null;
+			existingImageUrl = "";
+			await restoreSavedNewDraft();
+			setPanel("existing");
+		} else {
+			await clearSavedDraft();
+			body.value = "";
+			name.value = "";
+			permalink.value = "";
+			description.value = "";
+			slugEdited = false;
+			datetime.value = localDateTime();
+			requestId = crypto.randomUUID();
+			switchView(false);
+			updateDetails();
+			draftStatus.textContent = "a fresh page. what’s next?";
+		}
 		try {
-			await loadCollections();
-			collection.value = folder;
-			updateNewFields();
+			await loadSnippets();
+			if (!wasEditing) {
+				collection.value = folder;
+				updateNewFields();
+			}
 		} catch {
 			head = "";
 			$("refresh-collections").hidden = false;
@@ -588,7 +930,7 @@ form.addEventListener("submit", async (event) => {
 			if (error.status === 401) authenticated = false;
 			if (error.status === 409) {
 				try {
-					await loadCollections();
+					await loadSnippets();
 				} catch {
 					head = "";
 					$("refresh-collections").hidden = false;
@@ -596,17 +938,20 @@ form.addEventListener("submit", async (event) => {
 			}
 		} else
 			showError(
-				"couldn’t confirm the publish. your draft is saved. retry without changing it to check for the original commit."
+				"couldn’t confirm the save. retry without changing anything to check for the original commit."
 			);
 	} finally {
 		busy = false;
 		form.inert = false;
 		form.removeAttribute("aria-busy");
-		$("publish-label").textContent = "publish";
 		updateState();
 	}
 });
 $("clear-draft").addEventListener("click", () => {
+	if (editing) {
+		void exitEdit("existing");
+		return;
+	}
 	const dialog = $<HTMLDialogElement>("clear-dialog");
 	dialog.returnValue = "cancel";
 	dialog.showModal();
@@ -632,7 +977,7 @@ $("clear-dialog").addEventListener("close", async () => {
 });
 $("sign-out").addEventListener("click", async () => {
 	if (busy) return;
-	await saveDraft();
+	if (!editing) await saveDraft();
 	try {
 		await api("/auth/logout", { method: "POST" });
 		authenticated = false;
@@ -648,10 +993,14 @@ window.addEventListener("online", () => {
 });
 window.addEventListener("offline", updateState);
 window.addEventListener("pagehide", () => {
-	if (body.value || name.value || selectedImage) void saveDraft();
+	if (!editing && (body.value || name.value || selectedImage)) void saveDraft();
 });
 document.addEventListener("visibilitychange", () => {
-	if (document.visibilityState === "hidden" && (body.value || name.value || selectedImage))
+	if (
+		!editing &&
+		document.visibilityState === "hidden" &&
+		(body.value || name.value || selectedImage)
+	)
 		void saveDraft();
 });
 window.addEventListener("beforeunload", (event) => {

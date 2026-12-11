@@ -1,10 +1,10 @@
 export class AppError extends Error {
-	constructor(
-		public status: number,
-		message: string,
-		public link?: string
-	) {
+	status: number;
+	link?: string;
+	constructor(status: number, message: string, link?: string) {
 		super(message);
+		this.status = status;
+		this.link = link;
 	}
 }
 export function json(data: unknown, status = 200) {
