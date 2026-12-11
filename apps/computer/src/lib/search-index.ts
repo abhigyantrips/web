@@ -12,23 +12,23 @@ export async function getSearchIndex(): Promise<SearchEntry[]> {
 	]);
 	return buildSearchIndex([
 		...things.map(({ id, data }) => ({
-			app: "journal" as const,
+			app: "notes" as const,
 			title: data.title,
-			url: `/things/${id}/`,
+			url: `/tinkering/${id}/`,
 			date: data.date,
 			description: data.description,
 		})),
 		...links.map(({ id, data }) => ({
-			app: "journal" as const,
+			app: "notes" as const,
 			title: data.link.title,
-			url: `/links/${id}/`,
+			url: `/tinkering/${id}/`,
 			date: data.date,
 			description: "",
 		})),
 		...blog.map(({ id, data }) => ({
-			app: "blog" as const,
+			app: "notes" as const,
 			title: data.title,
-			url: `https://abhi.now/blog/${id}/`,
+			url: `/blog/${id}/`,
 			date: data.date,
 			description: data.description,
 		})),

@@ -1,59 +1,87 @@
 ---
 import ComputerLayout from "@/layouts/computer-layout.astro";
 import Container from "@/components/container.astro";
+import NotesShell from "@/components/notes-shell.astro";
 
 import "@/styles/global.css";
 import "@/styles/prose.css";
 
 interface Props {
+	activeTab?: "blog" | "tinkering";
 	post: {
 		title: string;
-		description: string;
+		description?: string;
+		metaDescription?: string;
+		bookmarkUrl?: string;
 		date: string;
+		dateIso?: string;
 		readingTime?: string;
 		url: string;
 	};
 }
 
-const { post } = Astro.props;
+const { activeTab = "tinkering", post } = Astro.props;
 ---
 
-<ComputerLayout appId="journal" title={post.title} description={post.description}
-	><div class="p-4 sm:p-6 md:p-8">
-		<Container size="md">
-			<div class="h-entry flex flex-col pt-4">
-				<div class="flex flex-col gap-2">
-					{
-						(post.date || post.readingTime) && (
-							<div class="flex items-center gap-2 text-sm text-gray-500 uppercase">
-								{post.date && (
-									<time class="dt-published" datetime={post.date}>
-										{post.date}
-									</time>
-								)}
-								{post.date && post.readingTime && <span aria-hidden="true">·</span>}
-								{post.readingTime && <span>{post.readingTime}</span>}
-							</div>
-						)
-					}
-					<h1 class="p-name text-3xl font-semibold">
-						{post.title}
-					</h1>
-					<p class="p-summary text-gray-500">{post.description}</p>
-					{
-						post.url && (
-							<a class="u-url hidden" href={post.url}>
-								{post.title}
-							</a>
-						)
-					}
-					<span class="p-author h-card hidden">
-						<a class="p-name u-url" href="https://abhi.computer/" rel="author">Abhigyan Trips</a>
-					</span>
-				</div>
-				<hr class="my-6 border-t-2 border-gray-300" />
-				<slot />
-			</div>
-		</Container>
-	</div></ComputerLayout
+<ComputerLayout
+	appId="notes"
+	title={post.title}
+	description={post.metaDescription ?? post.description}
 >
+	<NotesShell activeTab={activeTab} activeHref={post.url}>
+		<div class="p-4 sm:p-6 md:p-8">
+			<Container size="md">
+				<div class="h-entry flex flex-col pt-4">
+					<div class="flex flex-col gap-2">
+						{
+							(post.date || post.readingTime) && (
+								<div class="flex items-center gap-2 text-sm text-(--color-text-muted) uppercase">
+									{post.date && (
+										<time class="dt-published" datetime={post.dateIso ?? post.date}>
+											{post.date}
+										</time>
+									)}
+									{post.date && post.readingTime && <span aria-hidden="true">·</span>}
+									{post.readingTime && <span>{post.readingTime}</span>}
+								</div>
+							)
+						}
+						<h1 class="p-name text-3xl font-semibold">
+							{post.title}
+						</h1>
+						{
+							post.description && (
+								<p class="p-summary text-(--color-text-muted)">{post.description}</p>
+							)
+						}
+						{
+							post.bookmarkUrl && (
+								<a
+									class="u-bookmark-of inline-flex w-fit max-w-full items-center gap-1.5 text-sm break-all text-(--color-text-muted)"
+									href={post.bookmarkUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<span>{post.bookmarkUrl}</span>
+									<span aria-hidden="true">↗</span>
+								</a>
+							)
+						}
+						{
+							post.url && (
+								<a class="u-url hidden" href={post.url}>
+									{post.title}
+								</a>
+							)
+						}
+						<span class="p-author h-card hidden">
+							<a class="p-name u-url" href="https://abhi.computer/" rel="author">Abhigyan Trips</a>
+						</span>
+					</div>
+					<hr class="my-6 border-t-2 border-(--color-line)" />
+					<slot />
+				</div>
+			</Container>
+		</div>
+	</NotesShell>
+</ComputerLayout>

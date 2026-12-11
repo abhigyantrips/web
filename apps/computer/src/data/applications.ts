@@ -7,19 +7,11 @@ export const applications = [
 		topLink: true,
 	},
 	{
-		id: "journal",
-		description: "Notes on tinkering, discoveries, and things worth keeping.",
-		path: "/journal/",
-		title: "Lab Notebook",
+		id: "notes",
+		description: "Blog essays, tinkering journal, discoveries, and things worth keeping.",
+		path: "/notes/",
+		title: "Notes",
 		topLink: true,
-	},
-	{
-		id: "blog",
-		description: "Essays and thoughts on technology, design, and life.",
-		path: "/blog/",
-		title: "Blog",
-		topLink: true,
-		url: "https://abhi.now/blog",
 	},
 	{
 		id: "weeknotes",

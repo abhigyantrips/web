@@ -22,7 +22,10 @@ export function belongsToApp(href: unknown, id: ApplicationId): href is string {
 	try {
 		const url = new URL(href, "https://abhi.computer");
 		const root = applications.find((app) => app.id === id)!.path;
-		const roots = id === "journal" ? [root, "/things/", "/links/", "/tech/", "/fields/"] : [root];
+		const roots =
+			id === "notes"
+				? [root, "/blog/", "/tinkering/", "/things/", "/links/", "/tech/", "/fields/"]
+				: [root];
 		return (
 			url.origin === "https://abhi.computer" && roots.some((path) => url.pathname.startsWith(path))
 		);
