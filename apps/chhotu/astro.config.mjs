@@ -38,8 +38,13 @@ export default defineConfig({
 				],
 				shortcuts: [
 					{
-						name: "write a snippet",
+						name: "snippets",
 						url: "/snippets",
+						icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }],
+					},
+					{
+						name: "events",
+						url: "/events",
 						icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }],
 					},
 				],

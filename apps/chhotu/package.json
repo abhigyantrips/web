@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "pnpm cf-typegen && astro check",
+    "test": "node --test tests/*.test.ts",
     "deploy": "pnpm build && wrangler deploy",
     "cf-typegen": "astro sync && wrangler types .astro/worker-configuration.d.ts --strict-vars=false --include-runtime=false"
   },

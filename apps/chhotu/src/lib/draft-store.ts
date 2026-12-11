@@ -7,11 +7,11 @@ export function openDraftDB(): Promise<IDBDatabase> {
 		request.onerror = () => reject(request.error);
 	});
 }
-export async function readDraft<T>(): Promise<T | undefined> {
+export async function readDraft<T>(key = "snippet"): Promise<T | undefined> {
 	const db = await openDraftDB();
 	try {
 		return await new Promise<T | undefined>((resolve, reject) => {
-			const request = db.transaction("drafts").objectStore("drafts").get("snippet");
+			const request = db.transaction("drafts").objectStore("drafts").get(key);
 			request.onsuccess = () => resolve(request.result);
 			request.onerror = () => reject(request.error);
 		});
@@ -19,10 +19,11 @@ export async function readDraft<T>(): Promise<T | undefined> {
 		db.close();
 	}
 }
-let pending: Promise<unknown> = Promise.resolve();
-export function storeDraft<T>(draft: T | null): Promise<void> {
-	// Serialize saves and deletion so an earlier pending save cannot resurrect a published draft.
-	const operation = pending
+const pendingByKey = new Map<string, Promise<unknown>>();
+export function storeDraft<T>(draft: T | null, key = "snippet"): Promise<void> {
+	// Serialize saves and deletion per key so an earlier pending save cannot resurrect a published draft.
+	const prev = pendingByKey.get(key) ?? Promise.resolve();
+	const operation = prev
 		.catch(() => {})
 		.then(async () => {
 			const db = await openDraftDB();
@@ -30,8 +31,8 @@ export function storeDraft<T>(draft: T | null): Promise<void> {
 				await new Promise<void>((resolve, reject) => {
 					const tx = db.transaction("drafts", "readwrite");
 					const store = tx.objectStore("drafts");
-					if (draft === null) store.delete("snippet");
-					else store.put(draft, "snippet");
+					if (draft === null) store.delete(key);
+					else store.put(draft, key);
 					tx.oncomplete = () => resolve();
 					tx.onabort = tx.onerror = () => reject(tx.error);
 				});
@@ -39,6 +40,6 @@ export function storeDraft<T>(draft: T | null): Promise<void> {
 				db.close();
 			}
 		});
-	pending = operation;
+	pendingByKey.set(key, operation);
 	return operation;
 }

@@ -38,7 +38,7 @@ export const GET: APIRoute = async (context) => {
 			return context.redirect("https://www.youtube.com/watch?v=cw9FIeHbdB8");
 		}
 		await setSession(context, env, data.access_token, data);
-		return context.redirect("/snippets");
+		return context.redirect(state.next ?? "/snippets");
 	} catch {
 		return context.redirect("/login?error=failed");
 	}

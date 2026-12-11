@@ -27,7 +27,16 @@ export interface OAuthTokens {
 	refresh_token?: string;
 	refresh_token_expires_in?: number;
 }
-export type OAuthState = { kind: "oauth"; expires: number; state: string; verifier: string };
+export type OAuthState = {
+	kind: "oauth";
+	expires: number;
+	state: string;
+	verifier: string;
+	next?: "/snippets" | "/events";
+};
+export function safeNextPath(value: string | null): "/snippets" | "/events" {
+	return value === "/events" ? "/events" : "/snippets";
+}
 export function configured(env: Secrets) {
 	return !!(
 		env.APP_ORIGIN &&
@@ -151,12 +160,13 @@ export async function setOAuth(
 	context: Pick<APIContext, "cookies" | "url">,
 	env: Secrets,
 	state: string,
-	verifier: string
+	verifier: string,
+	next: "/snippets" | "/events" = "/snippets"
 ) {
 	context.cookies.set(
 		cookieName(context, "oauth"),
 		await seal(
-			{ kind: "oauth", expires: Date.now() + 600_000, state, verifier },
+			{ kind: "oauth", expires: Date.now() + 600_000, state, verifier, next },
 			env.SESSION_SECRET
 		),
 		cookieOptions(context, 600)
