@@ -7,10 +7,11 @@ import InterfaceChoices from "@abhi/reader/components/interface-choices";
 import Whoami from "@content/whoami/index.mdx";
 import Calendar from "@/components/calendar.astro";
 import MobileIcon from "@/components/mobile-icon.astro";
-import NowReading from "@/components/now-reading.astro";
+import NotesShell from "@/components/notes-shell.astro";
 import Snippets from "@/components/snippets.astro";
 import { applications, type ApplicationId } from "@/data/applications";
 import MobileLayout from "@/layouts/mobile-layout.astro";
+import { getMonthColor } from "@/lib/month-colors";
 import { getPages } from "@/lib/pages";
 
 export async function getStaticPaths() {
@@ -18,6 +19,8 @@ export async function getStaticPaths() {
 		...(await getPages()).map((page) => ({ params: { page: page.path }, props: page })),
 		...[
 			...applications.map((app) => app.id),
+			"tinkering",
+			"blog",
 			"things",
 			"links",
 			"snippets/folders",
@@ -39,12 +42,25 @@ if (path === "credits" || path === "desktop")
 
 const c = await getReaderContent();
 
-const appId: ApplicationId =
-	scope === "things" || scope === "links" || scope === "tech" || scope === "fields"
-		? "journal"
-		: path === "snippets/folders"
-			? "snippets"
-			: ((applications.find((app) => app.id === scope)?.id ?? "journal") as ApplicationId);
+const isNotesScope = ["notes", "tinkering", "blog", "things", "links", "tech", "fields"].includes(
+	scope
+);
+
+const appId: ApplicationId = isNotesScope
+	? "notes"
+	: path === "snippets/folders"
+		? "snippets"
+		: ((applications.find((app) => app.id === scope)?.id ?? "notes") as ApplicationId);
+
+const notesTab: "blog" | "tinkering" | null =
+	appId === "notes"
+		? scope === "notes" || scope === "blog" || entry?.collection === "blog"
+			? "blog"
+			: "tinkering"
+		: null;
+
+const isNotesList = notesTab !== null && !entry && ["notes", "tinkering", "blog"].includes(scope);
+const isTinkeringCombined = scope === "tinkering";
 
 const title = entry
 	? "link" in entry.data
@@ -52,8 +68,12 @@ const title = entry
 		: "title" in entry.data
 			? entry.data.title
 			: entry.data.name
-	: (applications.find((app) => app.id === scope)?.title ??
-		(path === "snippets/folders" ? "Collections" : scope === "things" ? "Things" : "Links"));
+	: scope === "notes" || scope === "blog"
+		? "Blog"
+		: scope === "tinkering"
+			? "Tinkering"
+			: (applications.find((app) => app.id === scope)?.title ??
+				(path === "snippets/folders" ? "Collections" : scope === "things" ? "Things" : "Links"));
 
 const description = entry && "description" in entry.data ? entry.data.description : undefined;
 const Content =
@@ -64,20 +84,19 @@ const Content =
 		? (await render(entry)).Content
 		: null;
 
-const list =
-	scope === "journal"
-		? [...c.things, ...c.links]
-		: scope === "blog"
-			? c.blog
-			: scope === "weeknotes"
-				? c.weeknotes
-				: scope === "projects"
-					? c.projects
-					: scope === "things"
-						? c.things
-						: scope === "links"
-							? c.links
-							: [];
+const list = isTinkeringCombined
+	? [...c.things, ...c.links]
+	: scope === "notes" || scope === "blog"
+		? c.blog
+		: scope === "weeknotes"
+			? c.weeknotes
+			: scope === "projects"
+				? c.projects
+				: scope === "things"
+					? c.things
+					: scope === "links"
+						? c.links
+						: [];
 
 const date =
 	entry && "date" in entry.data
@@ -111,26 +130,128 @@ const entryFields =
 	entry && (entry.collection === "things" || entry.collection === "links")
 		? await getEntries(entry.data.fields ?? [])
 		: [];
+const blogTags = entry?.collection === "blog" ? await getEntries(entry.data.tags ?? []) : [];
+
+function toExcerpt(body: string | undefined, fallback = "") {
+	const cleaned = (body ?? "")
+		.replace(/```[\s\S]*?```/g, "")
+		.replace(/`([^`]+)`/g, "$1")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/[#>*_~\n]+/g, " ")
+		.replace(/\s+/g, " ")
+		.trim();
+	const source = cleaned || fallback;
+	return source.length > 140 ? `${source.slice(0, 137).trim()}…` : source;
+}
+
+function hostOf(url: string) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return "";
+	}
+}
+
+interface MobileNoteRow {
+	title: string;
+	date: Date;
+	href: string;
+	excerpt: string;
+	readingTime: string;
+	pills: string[];
+}
+
+const noteGroups: { key: string; label: string; items: MobileNoteRow[] }[] = [];
+if (notesTab !== null && !entry) {
+	const rows: MobileNoteRow[] = list.map((item) => {
+		const itemDate = dateOf(item);
+		if (item.collection === "links") {
+			const host = hostOf(item.data.link.url);
+			const topics = [
+				...(item.data.tech ?? []).map((ref: { id: string }) => ref.id),
+				...(item.data.fields ?? []).map((ref: { id: string }) => ref.id),
+			].slice(0, 2);
+			return {
+				title: item.data.link.title,
+				date: itemDate,
+				href: `/tinkering/${item.id}/`,
+				excerpt: toExcerpt(item.body, host),
+				readingTime: formatReadingTime(item.body ?? ""),
+				pills: host ? [`↗ ${host}`, ...topics] : topics,
+			};
+		}
+		if (item.collection === "things") {
+			return {
+				title: item.data.title,
+				date: itemDate,
+				href: `/tinkering/${item.id}/`,
+				excerpt: item.data.description || toExcerpt(item.body),
+				readingTime: formatReadingTime(item.body ?? ""),
+				pills: [
+					...(item.data.tech ?? []).map((ref: { id: string }) => ref.id),
+					...(item.data.fields ?? []).map((ref: { id: string }) => ref.id),
+				].slice(0, 3),
+			};
+		}
+		return {
+			title: "title" in item.data ? item.data.title : "",
+			date: itemDate,
+			href: `/${item.collection}/${item.id}/`,
+			excerpt: ("description" in item.data && item.data.description) || toExcerpt(item.body),
+			readingTime: formatReadingTime(item.body ?? ""),
+			pills:
+				item.collection === "blog"
+					? (item.data.tags ?? []).slice(0, 3).map((tag: { id: string }) => `#${tag.id}`)
+					: [],
+		};
+	});
+
+	for (const row of rows) {
+		const key = `${row.date.getFullYear()}-${String(row.date.getMonth() + 1).padStart(2, "0")}`;
+		const label = row.date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+		let group = noteGroups[noteGroups.length - 1];
+		if (!group || group.key !== key) {
+			group = { key, label, items: [] };
+			noteGroups.push(group);
+		}
+		group.items.push(row);
+	}
+}
 
 const confidenceColors = ["#991b1b", "#c2410c", "#ca8a04", "#65a30d", "#15803d"];
 const confidence = tax && "confidence" in tax.data ? tax.data.confidence : undefined;
 const activeConfidenceColor =
 	typeof confidence === "number" ? confidenceColors[confidence - 1] : undefined;
 
-const isNowBacked = ["blog", "weeknotes", "projects"].includes(appId);
-const showBrowserBar = isNowBacked && !(appId === "weeknotes" && !entry);
-const canonical = ["blog", "weeknotes", "projects", "snippets", "whoami"].includes(appId)
-	? `https://abhi.now/${path}/`
-	: undefined;
+const isNowBacked = appId === "projects";
+const showBrowserBar = isNowBacked;
+const weeknoteEntry = entry?.collection === "weeknotes" ? entry : null;
+const [weeknoteKey, ...weeknoteRest] = weeknoteEntry ? weeknoteEntry.data.title.split(" ") : [""];
+const weeknoteMonthColor = weeknoteEntry ? getMonthColor(weeknoteEntry.data.fromDate) : null;
+const canonical =
+	scope === "notes"
+		? "https://abhi.now/blog/"
+		: notesTab === "blog" || ["weeknotes", "projects", "snippets", "whoami"].includes(appId)
+			? `https://abhi.now/${path}/`
+			: undefined;
 
 const backHref =
-	entry || scope === "things" || scope === "links" || path === "snippets/folders"
-		? appId === "journal"
-			? "/journal/"
-			: `/${appId}/`
-		: undefined;
+	notesTab !== null
+		? entry || scope === "things" || scope === "links"
+			? notesTab === "blog"
+				? "/blog/"
+				: "/tinkering/"
+			: undefined
+		: entry || path === "snippets/folders"
+			? `/${appId}/`
+			: undefined;
 const backLabel = backHref
-	? (applications.find((app) => app.id === appId)?.title ?? "Apps")
+	? notesTab !== null
+		? notesTab === "blog"
+			? "Blog"
+			: "Tinkering"
+		: (applications.find((app) => app.id === appId)?.title ?? "Apps")
 	: undefined;
 ---
 
@@ -188,7 +309,7 @@ const backLabel = backHref
 							type="button"
 							class="control-toggle"
 							data-analytics-toggle
-							data-app-accent="journal"
+							data-app-accent="notes"
 							aria-pressed="false"
 						>
 							<MobileIcon name="analytics" class="size-5" />
@@ -255,132 +376,271 @@ const backLabel = backHref
 				collection={entry?.collection === "snippetCollections" ? entry : undefined}
 				directory={path === "snippets/folders"}
 			/>
-		) : entry && (entry.collection === "blog" || entry.collection === "weeknotes") ? (
-			<NowReading entry={entry}>{Content && <Content />}</NowReading>
-		) : entry?.collection === "links" ? (
-			<div class="app-content-pad">
-				<article
-					id={entry.id}
-					class="h-entry flex min-w-0 flex-col gap-4 border border-neutral-200 bg-(--color-surface-subtle) p-4"
-				>
-					<div class="flex flex-wrap items-start justify-between gap-3">
-						<a
-							class="p-author h-card flex min-w-0 items-center gap-3 no-underline!"
-							href="https://abhi.now"
-							rel="author"
-						>
-							<img
-								class="u-photo size-10 shrink-0 border border-neutral-200 object-cover"
-								src="https://abhi.now/headshot.png"
-								alt=""
-								width="40"
-								height="40"
-								loading="lazy"
-								decoding="async"
-							/>
-							<span class="flex min-w-0 flex-col leading-tight">
-								<span class="p-name truncate text-sm font-semibold">Abhigyan Trips</span>
-								<span class="text-xs text-neutral-600">abhi.now</span>
-							</span>
-						</a>
-						{date && (
-							<time
-								class="dt-published text-xs text-neutral-600 tabular-nums"
-								datetime={date.toISOString()}
+		) : notesTab !== null ? (
+			<NotesShell activeTab={notesTab} isList={isNotesList} backHref={backHref}>
+				{entry &&
+				(entry.collection === "blog" ||
+					entry.collection === "things" ||
+					entry.collection === "links") ? (
+					<div class="app-content-pad">
+						<div class="h-entry flex flex-col">
+							{date && (
+								<div class="mb-2 flex items-center gap-2 text-xs text-neutral-600 uppercase">
+									<time class="dt-published" datetime={date.toISOString()}>
+										{formatBlogDate(date)}
+									</time>
+									{entry.body && (
+										<>
+											<span aria-hidden="true">·</span>
+											<span>{formatReadingTime(entry.body)}</span>
+										</>
+									)}
+								</div>
+							)}
+							<h1 class="p-name text-2xl font-semibold">{title}</h1>
+							{description && <p class="p-summary mt-2 text-sm text-neutral-600">{description}</p>}
+							{entry.collection === "links" && (
+								<a
+									class="u-bookmark-of mt-2 inline-flex w-fit max-w-full items-center gap-1 text-xs break-all text-neutral-600"
+									href={entry.data.link.url}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<span>{entry.data.link.url}</span>
+									<span aria-hidden="true">↗</span>
+								</a>
+							)}
+							<a
+								class="u-url hidden"
+								href={
+									entry.collection === "blog" ? `/blog/${entry.id}/` : `/tinkering/${entry.id}/`
+								}
 							>
-								{formatBlogDate(date)}
-							</time>
+								{title}
+							</a>
+							<span class="p-author h-card hidden">
+								<a class="p-name u-url" href="https://abhi.now" rel="author">
+									Abhigyan Trips
+								</a>
+							</span>
+							<hr class="my-5 border-t-2 border-neutral-200" />
+							{(entryTech.length > 0 || entryFields.length > 0) && (
+								<div class="mb-5 flex flex-col gap-3">
+									{entryTech.length > 0 && (
+										<div class="flex flex-wrap gap-2">
+											{entryTech.map((tag) => (
+												<a
+													class="tag-pill"
+													href={`/tech/${tag.id}/`}
+													style={`--tag-color: ${tag.data.color}`}
+												>
+													{tag.data.name}
+												</a>
+											))}
+										</div>
+									)}
+									{entryFields.length > 0 && (
+										<div class="flex flex-wrap gap-2">
+											{entryFields.map((tag) => (
+												<a
+													class="tag-pill"
+													href={`/fields/${tag.id}/`}
+													style={`--tag-color: ${tag.data.color}`}
+												>
+													{tag.data.name}
+												</a>
+											))}
+										</div>
+									)}
+								</div>
+							)}
+							{Content && (
+								<article class="e-content prose-content">
+									<Content />
+									{blogTags.length > 0 && (
+										<div class="mt-6 flex flex-wrap items-center gap-2 font-mono">
+											{blogTags.map((tag) => (
+												<abbr
+													title={tag.data.description}
+													class="p-category border border-neutral-200 bg-(--color-surface-subtle) px-2.5 py-1 text-xs text-neutral-600 no-underline"
+												>
+													#{tag.id}
+												</abbr>
+											))}
+										</div>
+									)}
+								</article>
+							)}
+						</div>
+					</div>
+				) : tax ? (
+					<div class="app-content-pad">
+						<div class="flex items-start justify-between gap-4">
+							{tax.data.color && (
+								<span
+									class="mb-3 block h-1 w-14"
+									style={`background: ${tax.data.color}`}
+									aria-hidden="true"
+								/>
+							)}
+							{typeof confidence === "number" && (
+								<div
+									class="flex flex-col items-end gap-1"
+									aria-label={`Confidence: ${confidence} out of 5`}
+								>
+									<span class="text-[10px] font-semibold tracking-widest text-neutral-600 uppercase">
+										Confidence
+									</span>
+									<div class="flex gap-1">
+										{Array.from({ length: 5 }, (_, i) => {
+											const filled = i < confidence;
+											return (
+												<div
+													class="h-4 w-3.5 border border-neutral-200"
+													style={{
+														backgroundColor: filled ? activeConfidenceColor : undefined,
+														borderColor: filled ? activeConfidenceColor : undefined,
+													}}
+												/>
+											);
+										})}
+									</div>
+								</div>
+							)}
+						</div>
+						<div class="flex items-center gap-2">
+							<h1 class="text-2xl font-bold">{title}</h1>
+							{"link" in tax.data && tax.data.link && (
+								<a
+									class="flat-btn min-h-0 px-2 py-1"
+									href={tax.data.link}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`Open ${title} website`}
+								>
+									<MobileIcon name="external" class="size-3.5" />
+								</a>
+							)}
+						</div>
+						{description && <p class="mt-2 text-sm text-neutral-600">{description}</p>}
+						<hr class="my-5 border-t-2 border-neutral-200" />
+						{related.length > 0 ? (
+							<ul class="flat-index">
+								{related.map((item) => (
+									<li>
+										<a
+											class="flat-index-row"
+											href={`/tinkering/${item.id}/`}
+											data-app-accent="tinkering"
+										>
+											<time
+												class="text-xs text-neutral-600 tabular-nums"
+												datetime={item.data.date.toISOString()}
+											>
+												{item.data.date.toISOString().slice(0, 10)}
+											</time>
+											<span class="flat-index-title">
+												{"link" in item.data ? item.data.link.title : item.data.title}
+											</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="text-sm text-neutral-600">No posts or links use this topic yet.</p>
 						)}
 					</div>
-					<div class="flex flex-col gap-1 border-t border-neutral-200 pt-3">
-						<h1 class="p-name text-lg font-bold break-words">{entry.data.link.title}</h1>
-						<a
-							class="u-bookmark-of text-xs break-all text-neutral-600"
-							href={entry.data.link.url}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{entry.data.link.url} ↗
-						</a>
-					</div>
-					{Content && (
-						<div class="e-content prose-content text-sm">
-							<Content />
+				) : (
+					<div class="app-content-pad">
+						<div class="mb-5 flex items-baseline justify-between gap-3">
+							<h1 class="text-xl font-semibold tracking-tight">{title}</h1>
+							<span class="text-xs text-neutral-600 tabular-nums">
+								{list.length} {list.length === 1 ? "note" : "notes"}
+							</span>
 						</div>
-					)}
-				</article>
-				{(entryTech.length > 0 || entryFields.length > 0) && (
-					<div class="mt-5 flex flex-wrap gap-2">
-						{entryTech.map((tag) => (
-							<a
-								class="tag-pill"
-								href={`/tech/${tag.id}/`}
-								style={`--tag-color: ${tag.data.color}`}
-							>
-								{tag.data.name}
-							</a>
-						))}
-						{entryFields.map((tag) => (
-							<a
-								class="tag-pill"
-								href={`/fields/${tag.id}/`}
-								style={`--tag-color: ${tag.data.color}`}
-							>
-								{tag.data.name}
-							</a>
-						))}
+						{noteGroups.length > 0 && (
+							<div class="notes-month-groups">
+								{noteGroups.map((group) => (
+									<section class="notes-month-group" aria-labelledby={`m-month-${group.key}`}>
+										<div class="notes-month-header">
+											<h2 id={`m-month-${group.key}`} class="notes-month-title">
+												{group.label}
+											</h2>
+											<span class="notes-month-rule" aria-hidden="true" />
+										</div>
+										<ul class="notes-group-list" data-app-accent={notesTab}>
+											{group.items.map((item) => (
+												<li>
+													<a class="notes-row" href={item.href} data-app-accent={notesTab}>
+														<span class="notes-row-title">{item.title}</span>
+														<div class="notes-row-preview">
+															<time class="notes-row-date" datetime={item.date.toISOString()}>
+																{item.date.toLocaleDateString("en-GB", {
+																	day: "numeric",
+																	month: "short",
+																})}
+															</time>
+															{item.excerpt && (
+																<span class="notes-row-excerpt">{item.excerpt}</span>
+															)}
+														</div>
+														<div class="notes-row-footer">
+															<span>{item.readingTime}</span>
+															{item.pills.map((pill) => (
+																<span class="notes-row-pill">{pill}</span>
+															))}
+														</div>
+													</a>
+												</li>
+											))}
+										</ul>
+									</section>
+								))}
+							</div>
+						)}
 					</div>
 				)}
-			</div>
-		) : entry?.collection === "things" ? (
+			</NotesShell>
+		) : weeknoteEntry ? (
 			<div class="app-content-pad">
-				<div class="h-entry flex flex-col">
-					{date && (
-						<div class="mb-2 flex items-center gap-2 text-xs text-neutral-600 uppercase">
-							<time class="dt-published" datetime={date.toISOString()}>
-								{formatBlogDate(date)}
-							</time>
-							{entry.body && (
-								<>
-									<span aria-hidden="true">·</span>
-									<span>{formatReadingTime(entry.body)}</span>
-								</>
-							)}
-						</div>
-					)}
-					<h1 class="p-name text-2xl font-semibold">{title}</h1>
+				<div
+					class="h-entry flex flex-col"
+					style={
+						weeknoteMonthColor &&
+						`--month-color-light: ${weeknoteMonthColor.light}; --month-color-dark: ${weeknoteMonthColor.dark};`
+					}
+				>
+					<div class="mb-2 flex items-center gap-2 text-xs text-neutral-600 uppercase">
+						<span class="weeknote-key font-semibold" aria-hidden="true">
+							{weeknoteKey}
+						</span>
+						{weeknoteEntry.body && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>{formatReadingTime(weeknoteEntry.body)}</span>
+							</>
+						)}
+					</div>
+					<h1 class="p-name text-2xl font-semibold">
+						<span class="hidden">{weeknoteKey}</span>
+						{weeknoteRest.join(" ")}
+					</h1>
 					{description && <p class="p-summary mt-2 text-sm text-neutral-600">{description}</p>}
+					<time class="dt-start hidden" datetime={weeknoteEntry.data.fromDate.toISOString()}>
+						{weeknoteEntry.data.fromDate.toDateString()}
+					</time>
+					<time class="dt-end hidden" datetime={weeknoteEntry.data.toDate.toISOString()}>
+						{weeknoteEntry.data.toDate.toDateString()}
+					</time>
+					<a class="u-url hidden" href={`/weeknotes/${weeknoteEntry.id}/`}>
+						{weeknoteEntry.data.title}
+					</a>
+					<span class="p-author h-card hidden">
+						<a class="p-name u-url" href="https://abhi.now" rel="author">
+							Abhigyan Trips
+						</a>
+					</span>
 					<hr class="my-5 border-t-2 border-neutral-200" />
-					{(entryTech.length > 0 || entryFields.length > 0) && (
-						<div class="mb-5 flex flex-col gap-3">
-							{entryTech.length > 0 && (
-								<div class="flex flex-wrap gap-2">
-									{entryTech.map((tag) => (
-										<a
-											class="tag-pill"
-											href={`/tech/${tag.id}/`}
-											style={`--tag-color: ${tag.data.color}`}
-										>
-											{tag.data.name}
-										</a>
-									))}
-								</div>
-							)}
-							{entryFields.length > 0 && (
-								<div class="flex flex-wrap gap-2">
-									{entryFields.map((tag) => (
-										<a
-											class="tag-pill"
-											href={`/fields/${tag.id}/`}
-											style={`--tag-color: ${tag.data.color}`}
-										>
-											{tag.data.name}
-										</a>
-									))}
-								</div>
-							)}
-						</div>
-					)}
 					{Content && (
 						<article class="e-content prose-content">
 							<Content />
@@ -443,86 +703,6 @@ const backLabel = backHref
 					</div>
 				)}
 			</div>
-		) : tax ? (
-			<div class="app-content-pad">
-				<div class="flex items-start justify-between gap-4">
-					{tax.data.color && (
-						<span
-							class="mb-3 block h-1 w-14"
-							style={`background: ${tax.data.color}`}
-							aria-hidden="true"
-						/>
-					)}
-					{typeof confidence === "number" && (
-						<div
-							class="flex flex-col items-end gap-1"
-							aria-label={`Confidence: ${confidence} out of 5`}
-						>
-							<span class="text-[10px] font-semibold tracking-widest text-neutral-600 uppercase">
-								Confidence
-							</span>
-							<div class="flex gap-1">
-								{Array.from({ length: 5 }, (_, i) => {
-									const filled = i < confidence;
-									return (
-										<div
-											class="h-4 w-3.5 border border-neutral-200"
-											style={{
-												backgroundColor: filled ? activeConfidenceColor : undefined,
-												borderColor: filled ? activeConfidenceColor : undefined,
-											}}
-										/>
-									);
-								})}
-							</div>
-						</div>
-					)}
-				</div>
-				<div class="flex items-center gap-2">
-					<h1 class="text-2xl font-bold">{title}</h1>
-					{"link" in tax.data && tax.data.link && (
-						<a
-							class="flat-btn min-h-0 px-2 py-1"
-							href={tax.data.link}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label={`Open ${title} website`}
-						>
-							<MobileIcon name="external" class="size-3.5" />
-						</a>
-					)}
-				</div>
-				{description && <p class="mt-2 text-sm text-neutral-600">{description}</p>}
-				<hr class="my-5 border-t-2 border-neutral-200" />
-				{related.length > 0 ? (
-					<ul class="flat-index">
-						{related.map((item) => (
-							<li>
-								<a
-									class="flat-index-row"
-									href={`/${item.collection}/${item.id}/`}
-									data-app-accent="journal"
-								>
-									<time
-										class="text-xs text-neutral-600 tabular-nums"
-										datetime={item.data.date.toISOString()}
-									>
-										{item.data.date.toISOString().slice(0, 10)}
-									</time>
-									<span class="flat-badge justify-self-end">
-										{item.collection === "things" ? "Thing" : "Link"}
-									</span>
-									<span class="flat-index-title">
-										{"link" in item.data ? item.data.link.title : item.data.title}
-									</span>
-								</a>
-							</li>
-						))}
-					</ul>
-				) : (
-					<p class="text-sm text-neutral-600">No posts or links use this topic yet.</p>
-				)}
-			</div>
 		) : (
 			<div class="app-content-pad">
 				<div class="mb-5 flex items-baseline justify-between gap-3">
@@ -544,27 +724,16 @@ const backLabel = backHref
 									>
 										{dateOf(item).toISOString().slice(0, 10)}
 									</time>
-									{scope === "journal" && (
-										<span class="flat-badge justify-self-end">
-											{item.collection === "things" ? "Thing" : "Link"}
-										</span>
-									)}
 									<span class="flat-index-title">
 										{"link" in item.data ? item.data.link.title : item.data.title}
 									</span>
-									{"description" in item.data && item.data.description && scope !== "journal" && (
+									{"description" in item.data && item.data.description && (
 										<p class="flat-index-desc">{item.data.description}</p>
 									)}
 								</a>
 							</li>
 						))}
 					</ul>
-				)}
-				{scope === "journal" && (
-					<nav class="choice-list mt-6" aria-label="Notebook archives">
-						<a href="/things/">Things</a>
-						<a href="/links/">Links</a>
-					</nav>
 				)}
 			</div>
 		)
