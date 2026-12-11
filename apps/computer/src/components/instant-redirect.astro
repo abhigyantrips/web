@@ -1,0 +1,31 @@
+---
+import { ClientRouter } from "astro:transitions";
+import InterfaceHead from "@abhi/reader/components/interface-head";
+
+interface Props {
+	to: string;
+}
+
+const { to } = Astro.props;
+const canonical = new URL(to, Astro.site);
+const redirectScript = `window.location.replace(${JSON.stringify(to)} + window.location.search + window.location.hash);`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<InterfaceHead interface="computer" />
+		<ClientRouter fallback="swap" />
+		<meta name="abhi-redirect" content={to} />
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={canonical} />
+		<title>Redirecting…</title>
+		<meta http-equiv="refresh" content={`0;url=${to}`} />
+		<script is:inline set:html={redirectScript} />
+	</head>
+	<body>
+		<p><a href={to}>Continue to {to}</a></p>
+	</body>
+</html>

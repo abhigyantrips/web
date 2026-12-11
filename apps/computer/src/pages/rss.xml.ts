@@ -17,14 +17,14 @@ export async function GET() {
 				description: link.body,
 				pubDate: link.data.date,
 				categories: ["link"],
-				link: `/links/${link.id}/`,
+				link: `/tinkering/${link.id}/`,
 			})),
 			...things.map((thing) => ({
 				title: thing.data.title,
 				description: thing.data.description,
 				pubDate: thing.data.date,
 				categories: ["thing"],
-				link: `/things/${thing.id}/`,
+				link: `/tinkering/${thing.id}/`,
 			})),
 		].sort((a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0)),
 	});

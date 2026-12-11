@@ -86,19 +86,23 @@ function initializeLauncherSearch() {
 				for (const entry of matches.slice(0, 50)) {
 					const anchor = document.createElement("a");
 					anchor.className = "search-result";
-					anchor.href =
-						entry.app === "journal"
-							? entry.url
-							: new URL(entry.url).pathname.replace(/\/?$/, "/") + new URL(entry.url).hash;
+					const href = entry.url.startsWith("/")
+						? entry.url
+						: new URL(entry.url).pathname.replace(/\/?$/, "/") + new URL(entry.url).hash;
+					const noteSubtab =
+						entry.app === "notes" ? (href.startsWith("/blog/") ? "blog" : "tinkering") : null;
+					anchor.href = href;
 					anchor.dataset.contentApp = entry.app;
-					anchor.dataset.appAccent = entry.app;
+					anchor.dataset.appAccent = noteSubtab ?? entry.app;
 					anchor.dataset.contentTitle = entry.title;
 					const meta = document.createElement("span");
 					meta.className = "flex items-center gap-2 text-xs text-neutral-600";
 					const app = applications.find((app) => app.id === entry.app)!;
 					const appLabel = document.createElement("span");
 					appLabel.className = "search-result-app";
-					appLabel.textContent = app.title;
+					appLabel.textContent = noteSubtab
+						? `${app.title} · ${noteSubtab === "blog" ? "Blog" : "Tinkering"}`
+						: app.title;
 					const dateLabel = document.createElement("span");
 					dateLabel.textContent = `· ${new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 					meta.append(appLabel, dateLabel);
@@ -178,6 +182,19 @@ document.addEventListener("astro:before-preparation", (event) => {
 	preparation.loader = async () => {
 		try {
 			await load();
+			const redirectTarget =
+				preparation.newDocument
+					?.querySelector<HTMLMetaElement>('meta[name="abhi-redirect"]')
+					?.getAttribute("content") ?? null;
+			if (redirectTarget) {
+				const redirected = new URL(redirectTarget, preparation.to.origin);
+				if (redirected.origin === preparation.to.origin) {
+					redirected.search = preparation.to.search;
+					redirected.hash = preparation.to.hash;
+					preparation.to = redirected;
+					await load();
+				}
+			}
 		} catch (error) {
 			clear();
 			throw error;

@@ -1,0 +1,92 @@
+---
+import Container from "@/components/container.astro";
+import TagGroups from "@/components/tag-groups.astro";
+import { mdxComponents } from "@/lib/mdx";
+import { formatBlogDate, formatReadingTime } from "@abhi/reader/utils";
+import { getEntries, render, type CollectionEntry } from "astro:content";
+import "@/styles/prose.css";
+
+interface Props {
+	entry: CollectionEntry<"blog"> | CollectionEntry<"things"> | CollectionEntry<"links">;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const isBlog = entry.collection === "blog";
+const isThing = entry.collection === "things";
+const isLink = entry.collection === "links";
+
+const title = isLink ? entry.data.link.title : entry.data.title;
+const description = !isLink ? entry.data.description : undefined;
+const bookmarkUrl = isLink ? entry.data.link.url : undefined;
+const date = formatBlogDate(entry.data.date);
+const dateIso = entry.data.date.toISOString();
+const readingTime = formatReadingTime(entry.body ?? "");
+const url = isBlog ? `/blog/${entry.id}/` : `/tinkering/${entry.id}/`;
+
+const blogTags = isBlog ? await getEntries(entry.data.tags ?? []) : [];
+const tech = !isBlog ? await getEntries<"tech">(entry.data.tech ?? []) : [];
+const fields = !isBlog ? await getEntries<"fields">(entry.data.fields ?? []) : [];
+---
+
+<div class="p-4 sm:p-6 md:p-8">
+	<Container size="md">
+		<div class="h-entry flex flex-col pt-2 sm:pt-4">
+			<div class="flex flex-col gap-2">
+				<div class="flex items-center gap-2 text-sm text-(--color-text-muted) uppercase">
+					<time class="dt-published" datetime={dateIso}>{date}</time>
+					<span aria-hidden="true">·</span>
+					<span>{readingTime}</span>
+				</div>
+				<h1 class="p-name text-3xl font-semibold">{title}</h1>
+				{description && <p class="p-summary text-(--color-text-muted)">{description}</p>}
+				{
+					bookmarkUrl && (
+						<a
+							class="u-bookmark-of inline-flex w-fit max-w-full items-center gap-1.5 text-sm break-all text-(--color-text-muted)"
+							href={bookmarkUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span>{bookmarkUrl}</span>
+							<span aria-hidden="true">↗</span>
+						</a>
+					)
+				}
+				<a class="u-url hidden" href={url}>{title}</a>
+				<span class="p-author h-card hidden">
+					<a class="p-name u-url" href="https://abhi.computer/" rel="author">Abhigyan Trips</a>
+				</span>
+			</div>
+			<hr class="my-6 border-t-2 border-(--color-line)" />
+			{
+				!isBlog && (
+					<TagGroups
+						groups={[
+							{ label: "Tech", entries: tech, hrefPrefix: "/tech" },
+							{ label: "Fields", entries: fields, hrefPrefix: "/fields" },
+						]}
+					/>
+				)
+			}
+			<article class="e-content prose-content">
+				{isThing ? <Content components={mdxComponents} /> : <Content />}
+				{
+					isBlog && blogTags.length > 0 && (
+						<div class="not-prose mt-6 flex flex-wrap items-center justify-start gap-2 tracking-wider">
+							{blogTags.map((tag) => (
+								<abbr
+									title={tag.data.description}
+									class="p-category cursor-help border border-(--color-line) bg-(--color-surface-subtle) px-2.5 py-1 text-sm text-(--color-text)/80 no-underline transition-colors duration-150"
+								>
+									#{tag.id}
+								</abbr>
+							))}
+						</div>
+					)
+				}
+			</article>
+		</div>
+	</Container>
+</div>

@@ -1,0 +1,36 @@
+---
+import { isPublished } from "@abhi/reader/publication";
+import ComputerLayout from "@/layouts/computer-layout.astro";
+import NotesPost from "@/components/notes-post.astro";
+import NotesShell from "@/components/notes-shell.astro";
+import { toPlainExcerpt } from "@/lib/notes";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+export async function getStaticPaths() {
+	const [things, links] = await Promise.all([
+		getCollection("things", isPublished),
+		getCollection("links"),
+	]);
+	return [
+		...things.map((entry) => ({ params: { id: entry.id }, props: { entry } })),
+		...links.map((entry) => ({ params: { id: entry.id }, props: { entry } })),
+	];
+}
+
+interface Props {
+	entry: CollectionEntry<"things"> | CollectionEntry<"links">;
+}
+
+const { entry } = Astro.props;
+const title = entry.collection === "links" ? entry.data.link.title : entry.data.title;
+const description =
+	entry.collection === "links"
+		? toPlainExcerpt(entry.body) || `A link saved by Abhigyan Trips: ${entry.data.link.title}.`
+		: entry.data.description;
+---
+
+<ComputerLayout appId="notes" title={`${title} · Notes`} description={description}>
+	<NotesShell activeTab="tinkering" activeHref={`/tinkering/${entry.id}/`}>
+		<NotesPost entry={entry} />
+	</NotesShell>
+</ComputerLayout>

@@ -1,10 +1,8 @@
 ---
-import ComputerLayout from "@/layouts/computer-layout.astro";
-import Container from "@/components/container.astro";
-import { render } from "astro:content";
-import { getCollection } from "astro:content";
-
-import "@/styles/prose.css";
+import ReadingLayout from "@/layouts/reading-layout.astro";
+import TagGroups from "@/components/tag-groups.astro";
+import { formatBlogDate, formatReadingTime } from "@abhi/reader/utils";
+import { getCollection, getEntries, render } from "astro:content";
 
 export async function getStaticPaths() {
 	const links = await getCollection("links");
@@ -17,16 +15,8 @@ export async function getStaticPaths() {
 
 const { link } = Astro.props;
 const { Content } = await render(link);
-
-const displayDate = link.data.date.toLocaleString("en-DB", {
-	day: "numeric",
-	month: "long",
-	year: "numeric",
-});
-const displayTime = link.data.date.toLocaleString("en-DB", {
-	hour: "2-digit",
-	minute: "2-digit",
-});
+const tech = await getEntries<"tech">(link.data.tech || []);
+const fields = await getEntries<"fields">(link.data.fields || []);
 
 function toDescription(body: string | undefined) {
 	const text = (body ?? "")
@@ -42,63 +32,26 @@ function toDescription(body: string | undefined) {
 }
 ---
 
-<ComputerLayout
-	appId="journal"
-	title={`${link.data.link.title} | Abhigyan's Links`}
-	description={toDescription(link.body) ||
-		`A link saved by Abhigyan Trips: ${link.data.link.title}.`}
+<ReadingLayout
+	activeTab="tinkering"
+	post={{
+		title: link.data.link.title,
+		metaDescription:
+			toDescription(link.body) || `A link saved by Abhigyan Trips: ${link.data.link.title}.`,
+		bookmarkUrl: link.data.link.url,
+		date: formatBlogDate(link.data.date),
+		dateIso: link.data.date.toISOString(),
+		readingTime: formatReadingTime(link.body ?? ""),
+		url: `/tinkering/${link.id}/`,
+	}}
 >
-	<div class="p-4 sm:p-6 md:p-8">
-		<Container size="md">
-			<article
-				id={link.id}
-				class="link-entry h-entry mt-4 flex min-w-0 flex-col gap-4 border border-neutral-200 bg-(--color-surface-subtle) p-4 sm:p-6"
-			>
-				<div class="flex min-w-0 flex-wrap items-start justify-between gap-4">
-					<a
-						class="p-author h-card flex min-w-0 items-center gap-3 pr-4 no-underline!"
-						href="https://abhi.now"
-						rel="author"
-					>
-						<img
-							class="u-photo size-11 shrink-0 border border-neutral-200 object-cover"
-							src="https://abhi.now/headshot.png"
-							alt=""
-							width="44"
-							height="44"
-							loading="lazy"
-							decoding="async"
-						/>
-						<span class="flex min-w-0 flex-col leading-tight">
-							<span class="p-name truncate font-semibold">Abhigyan Trips</span>
-							<span class="text-xs text-neutral-600">abhi.now</span>
-						</span>
-					</a>
-
-					<time
-						class="dt-published flex shrink-0 flex-col items-end pt-1 text-right text-xs text-neutral-600 tabular-nums"
-						datetime={link.data.date.toISOString()}
-					>
-						<span>{displayDate}</span>
-						<span>{displayTime}</span>
-					</time>
-				</div>
-
-				<div class="flex min-w-0 flex-col gap-1 border-t border-neutral-200 pt-4">
-					<h1 class="p-name text-lg font-bold break-words">{link.data.link.title}</h1>
-					<a class="u-bookmark-of text-xs break-all text-neutral-600" href={link.data.link.url}>
-						{link.data.link.url}
-					</a>
-				</div>
-
-				<div class="e-content prose-content prose-sm min-w-0 md:prose-base">
-					<Content />
-				</div>
-
-				<a class="u-url hidden" href={`/links/${link.id}/`}>
-					{link.data.link.title}
-				</a>
-			</article>
-		</Container>
-	</div>
-</ComputerLayout>
+	<TagGroups
+		groups={[
+			{ label: "Tech", entries: tech, hrefPrefix: "/tech" },
+			{ label: "Fields", entries: fields, hrefPrefix: "/fields" },
+		]}
+	/>
+	<article class="e-content prose-content">
+		<Content />
+	</article>
+</ReadingLayout>

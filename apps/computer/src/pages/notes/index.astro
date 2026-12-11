@@ -1,0 +1,18 @@
+---
+import InstantRedirect from "@/components/instant-redirect.astro";
+import ComputerLayout from "@/layouts/computer-layout.astro";
+import NotesShell from "@/components/notes-shell.astro";
+import { getLatestBlogEntry } from "@/lib/notes";
+
+const latest = await getLatestBlogEntry();
+---
+
+{
+	latest ? (
+		<InstantRedirect to={`/blog/${latest.id}/`} />
+	) : (
+		<ComputerLayout appId="notes" title="Notes — Blog">
+			<NotesShell activeTab="blog" />
+		</ComputerLayout>
+	)
+}
