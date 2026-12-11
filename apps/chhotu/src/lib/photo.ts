@@ -1,9 +1,9 @@
 import { decode as decodePng } from "fast-png";
 import { imageSize } from "image-size";
 import jpeg from "jpeg-js";
-import { AppError } from "./errors";
+import { AppError } from "./errors.ts";
 
-import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES } from "./publish-limits";
+import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES } from "./publish-limits.ts";
 
 export function validatePhoto(value: unknown): { contents: string; extension: "jpg" | "png" } {
 	if (!value || typeof value !== "object") throw new AppError(400, "choose a JPEG or PNG photo.");

@@ -9,7 +9,7 @@ export const prerender = true;
 			<h1 class="text-3xl font-semibold">is it really you?</h1>
 			<p class="mt-3 text-(--color-text-muted)">i have minor trust issues.</p>
 		</div>
-		<a href="/auth/login" class="button button-primary">sign into github</a>
+		<a href="/auth/login" id="login-link" class="button button-primary">sign into github</a>
 		<p
 			id="login-message"
 			class="max-w-sm text-center text-sm text-(--color-text-muted)"
@@ -22,13 +22,19 @@ export const prerender = true;
 		>
 	</main>
 	<script>
+		const params = new URLSearchParams(location.search);
+		const next = params.get("next");
+		if (next === "/events" || next === "/snippets") {
+			const link = document.querySelector<HTMLAnchorElement>("#login-link");
+			if (link) link.href = `/auth/login?next=${encodeURIComponent(next)}`;
+		}
 		const messages: Record<string, string> = {
 			cancelled: "sign-in was cancelled. give it another go when you’re ready.",
 			expired: "that sign-in expired. try again.",
 			failed: "GitHub sign-in couldn’t finish. please try again.",
 			setup: "GitHub sign-in needs its one-time setup. see the README in Chhotu.",
 		};
-		const error = new URLSearchParams(location.search).get("error");
+		const error = params.get("error");
 		if (error && messages[error]) {
 			const message = document.querySelector<HTMLParagraphElement>("#login-message")!;
 			message.textContent = messages[error];
