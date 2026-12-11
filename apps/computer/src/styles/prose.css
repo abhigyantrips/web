@@ -1,8 +1,6 @@
 /* Reader typography is owned by Computer, independently of its desktop shell. */
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
-@source "../../../../content";
-@utility prose-content {
+@reference "./global.css";
+.prose-content {
 	@apply prose max-w-none text-justify text-(--color-text) marker:text-(--color-text)/75 lg:prose-lg dark:prose-invert;
 	@apply prose-blockquote:border-l-4 prose-blockquote:border-(--color-text) prose-blockquote:text-(--color-text)/75 prose-blockquote:[&>p]:first-of-type:before:content-none prose-blockquote:[&>p]:last-of-type:after:content-none;
 	@apply prose-a:text-(--color-text) prose-a:decoration-(--color-text-muted) prose-a:decoration-1 prose-a:underline-offset-3 prose-a:hover:bg-(--color-text) prose-a:hover:text-(--color-bg) prose-a:hover:decoration-transparent prose-a:*:hover:text-(--color-bg) prose-strong:text-(--color-text) prose-em:text-(--color-text);

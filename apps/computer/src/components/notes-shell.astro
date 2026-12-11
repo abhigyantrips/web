@@ -1,0 +1,122 @@
+---
+import { getBlogSidebarItems, getTinkeringSidebarItems, groupNotesByMonth } from "@/lib/notes";
+
+interface Props {
+	activeTab: "blog" | "tinkering";
+	activeHref?: string;
+}
+
+const { activeTab, activeHref } = Astro.props;
+
+const items = activeTab === "blog" ? await getBlogSidebarItems() : await getTinkeringSidebarItems();
+const groups = groupNotesByMonth(items);
+const tabLabel = activeTab === "blog" ? "Blog" : "Tinkering";
+---
+
+<div class="notes-shell" data-notes-tab={activeTab} data-active-post={activeHref ?? ""}>
+	<div class="notes-tabs-sticky">
+		<div class="notes-tabs-tray">
+			<nav class="notes-tabs" aria-label="Notes folders">
+				<a
+					href="/blog/"
+					class="notes-folder-tab"
+					data-tab="blog"
+					data-app-accent="blog"
+					data-active={activeTab === "blog" ? "true" : undefined}
+					aria-current={activeTab === "blog" ? "page" : undefined}
+					data-astro-prefetch="viewport"
+				>
+					<span class="notes-folder-tab-label">Blog</span>
+				</a>
+				<a
+					href="/tinkering/"
+					class="notes-folder-tab"
+					data-tab="tinkering"
+					data-app-accent="tinkering"
+					data-active={activeTab === "tinkering" ? "true" : undefined}
+					aria-current={activeTab === "tinkering" ? "page" : undefined}
+					data-astro-prefetch="viewport"
+				>
+					<span class="notes-folder-tab-label">Tinkering</span>
+				</a>
+			</nav>
+		</div>
+		<div class="notes-folder-lip" data-app-accent={activeTab} aria-hidden="true"></div>
+	</div>
+	<div class="notes-split">
+		<aside
+			class="notes-sidebar"
+			transition:persist={`notes-sidebar-${activeTab}`}
+			aria-label={`${tabLabel} posts`}
+		>
+			<header class="notes-sidebar-header">
+				<span class="notes-sidebar-heading">{tabLabel}</span>
+				<span class="notes-sidebar-count">
+					{items.length}
+					{items.length === 1 ? "note" : "notes"}
+				</span>
+			</header>
+			{
+				groups.map((group) => (
+					<section aria-labelledby={`sidebar-month-${activeTab}-${group.key}`}>
+						<h3 id={`sidebar-month-${activeTab}-${group.key}`} class="notes-sidebar-month">
+							{group.label}
+						</h3>
+						<ul class="notes-sidebar-list">
+							{group.items.map((item) => (
+								<li>
+									<a
+										class="notes-sidebar-item"
+										href={item.href}
+										data-app-accent={activeTab}
+										data-astro-prefetch="viewport"
+										aria-current={activeHref === item.href ? "page" : undefined}
+									>
+										<span class="notes-sidebar-title">{item.title}</span>
+										<div class="notes-sidebar-preview">
+											<time class="notes-sidebar-date" datetime={item.date.toISOString()}>
+												{item.date.toLocaleDateString("en-GB", {
+													day: "numeric",
+													month: "short",
+												})}
+											</time>
+											{item.excerpt && <span class="notes-sidebar-excerpt">{item.excerpt}</span>}
+										</div>
+									</a>
+								</li>
+							))}
+						</ul>
+					</section>
+				))
+			}
+		</aside>
+		<div class="notes-reader" data-application-scroll>
+			<slot />
+		</div>
+	</div>
+</div>
+
+<script>
+	function syncNotesSidebar() {
+		const shell = document.querySelector<HTMLElement>(".notes-shell");
+		const sidebar = shell?.querySelector<HTMLElement>(".notes-sidebar");
+		if (!shell || !sidebar) return;
+		const activeHref = shell.dataset.activePost || "";
+		let activeLink: HTMLAnchorElement | null = null;
+		for (const link of sidebar.querySelectorAll<HTMLAnchorElement>(".notes-sidebar-item")) {
+			const match = activeHref !== "" && link.getAttribute("href") === activeHref;
+			if (match) {
+				link.setAttribute("aria-current", "page");
+				activeLink = link;
+			} else {
+				link.removeAttribute("aria-current");
+			}
+		}
+		if (activeLink && !sidebar.dataset.scrolledOnce) {
+			sidebar.dataset.scrolledOnce = "true";
+			activeLink.scrollIntoView({ block: "nearest" });
+		}
+	}
+	document.addEventListener("astro:page-load", syncNotesSidebar);
+	syncNotesSidebar();
+</script>

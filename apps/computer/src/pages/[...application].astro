@@ -3,12 +3,16 @@ import InterfaceChoices from "@abhi/reader/components/interface-choices";
 import { isPublished } from "@abhi/reader/publication";
 import ComputerLayout from "@/layouts/computer-layout.astro";
 import { getContentPages } from "@/lib/content-pages";
+import { getLatestBlogEntry } from "@/lib/notes";
 import type { ApplicationId } from "@/data/applications";
 import { getCollection, render } from "astro:content";
 import ComputerIcon from "@/components/computer-icon.astro";
+import InstantRedirect from "@/components/instant-redirect.astro";
+import NotesPost from "@/components/notes-post.astro";
+import NotesShell from "@/components/notes-shell.astro";
 import Snippets from "@/components/snippets.astro";
 import WeeknoteCalendar from "@/components/weeknote-calendar.astro";
-import NowReading from "@/components/now-reading.astro";
+import WeeknotePost from "@/components/weeknote-post.astro";
 import "@/styles/prose.css";
 export async function getStaticPaths() {
 	return [
@@ -47,100 +51,129 @@ entries.sort(
 				: a.data.startDate.getTime())
 );
 const Content =
-	entry && entry.collection !== "snippetCollections" ? (await render(entry)).Content : null;
+	entry && entry.collection !== "snippetCollections" && entry.collection !== "blog"
+		? (await render(entry)).Content
+		: null;
+const blogPost = entry?.collection === "blog" ? entry : null;
+const latestBlog = app === "blog" && !entry ? await getLatestBlogEntry() : null;
+const layoutAppId: ApplicationId = (app === "blog" ? "notes" : app) as ApplicationId;
+const pageTitle =
+	app === "blog"
+		? blogPost
+			? `${blogPost.data.title} · Notes`
+			: "Notes — Blog"
+		: entry?.collection === "weeknotes"
+			? `${entry.data.title} · Weeknotes`
+			: undefined;
+const pageDescription =
+	app === "blog"
+		? blogPost?.data.description
+		: entry?.collection === "weeknotes"
+			? entry.data.description
+			: undefined;
 ---
 
-<ComputerLayout appId={app as ApplicationId}>
-	{
-		app === "settings" ? (
-			<div class="mx-auto max-w-3xl p-4 sm:p-6 md:p-8">
-				<h1 class="mb-2 text-2xl font-semibold tracking-tight">Settings</h1>
-				<p class="mb-6 text-sm text-neutral-600">Choose how this site adapts to your device.</p>
-				<section class="border-t border-neutral-200 pt-6">
-					<h2 class="mb-2 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
-						Reading Interface
-					</h2>
-					<InterfaceChoices interface="computer" />
-				</section>
-			</div>
-		) : app === "weeknotes" && !entry ? (
-			<WeeknoteCalendar
-				entries={await getCollection("weeknotes")}
-				events={await getCollection("events")}
-			/>
-		) : (
-			<>
-				{app !== "snippets" && (
-					<div class="browser-bar flex items-center justify-between gap-3 text-xs">
-						<>
-							<span data-native-url class="truncate text-neutral-600">
-								{canonical}
-							</span>
-							<a
-								data-native-open
-								class="browser-bar-open"
-								href={canonical}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<span>Open</span>
-								<ComputerIcon name="external" class="size-3.5" />
-							</a>
-						</>
-					</div>
-				)}
-				{app === "snippets" ? (
-					<Snippets
-						collection={entry?.collection === "snippetCollections" ? entry : undefined}
-						directory={path === "/snippets/folders"}
-					/>
-				) : entry && (entry.collection === "blog" || entry.collection === "weeknotes") ? (
-					<NowReading entry={entry}>{Content && <Content />}</NowReading>
+{
+	latestBlog ? (
+		<InstantRedirect to={`/blog/${latestBlog.id}/`} />
+	) : (
+		<ComputerLayout appId={layoutAppId} title={pageTitle} description={pageDescription}>
+			{app === "settings" ? (
+				<div class="mx-auto max-w-3xl p-4 sm:p-6 md:p-8">
+					<h1 class="mb-2 text-2xl font-semibold tracking-tight">Settings</h1>
+					<p class="mb-6 text-sm text-neutral-600">Choose how this site adapts to your device.</p>
+					<section class="border-t border-neutral-200 pt-6">
+						<h2 class="mb-2 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
+							Reading Interface
+						</h2>
+						<InterfaceChoices interface="computer" />
+					</section>
+				</div>
+			) : app === "blog" ? (
+				<NotesShell activeTab="blog" activeHref={blogPost ? `/blog/${blogPost.id}/` : undefined}>
+					{blogPost && <NotesPost entry={blogPost} />}
+				</NotesShell>
+			) : app === "weeknotes" ? (
+				entry && entry.collection === "weeknotes" ? (
+					<WeeknotePost entry={entry}>{Content && <Content />}</WeeknotePost>
 				) : (
-					<div class="now-content mx-auto max-w-4xl p-4 sm:p-6 md:p-10" data-now-content={app}>
-						<h1 class="mb-6 text-2xl font-semibold tracking-tight capitalize sm:text-3xl">
-							{entry ? ("name" in entry.data ? entry.data.name : entry.data.title) : app}
-						</h1>
-						{Content && (
-							<article class="prose-content">
-								<Content />
-							</article>
-						)}
-						{collection && !entry && (
-							<ul class="border-t border-neutral-200">
-								{entries.map((post) => {
-									const entryDate =
-										"date" in post.data
-											? post.data.date
-											: "fromDate" in post.data
-												? post.data.fromDate
-												: post.data.startDate;
-									return (
-										<li>
-											<a
-												class="flat-index-row grid grid-cols-1 items-baseline gap-1 px-3 py-3.5 sm:grid-cols-[6.5rem_1fr] sm:gap-4"
-												href={`/${app}/${post.id}/`}
-												data-app-accent={app}
-											>
-												<time
-													class="font-mono text-xs text-neutral-600 tabular-nums"
-													datetime={entryDate.toISOString()}
+					<WeeknoteCalendar
+						entries={await getCollection("weeknotes")}
+						events={await getCollection("events")}
+					/>
+				)
+			) : (
+				<>
+					{app !== "snippets" && (
+						<div class="browser-bar flex items-center justify-between gap-3 text-xs">
+							<>
+								<span data-native-url class="truncate text-neutral-600">
+									{canonical}
+								</span>
+								<a
+									data-native-open
+									class="browser-bar-open"
+									href={canonical}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<span>Open</span>
+									<ComputerIcon name="external" class="size-3.5" />
+								</a>
+							</>
+						</div>
+					)}
+					{app === "snippets" ? (
+						<Snippets
+							collection={entry?.collection === "snippetCollections" ? entry : undefined}
+							directory={path === "/snippets/folders"}
+						/>
+					) : (
+						<div class="now-content mx-auto max-w-4xl p-4 sm:p-6 md:p-10" data-now-content={app}>
+							<h1 class="mb-6 text-2xl font-semibold tracking-tight capitalize sm:text-3xl">
+								{entry ? ("name" in entry.data ? entry.data.name : entry.data.title) : app}
+							</h1>
+							{Content && (
+								<article class="prose-content">
+									<Content />
+								</article>
+							)}
+							{collection && !entry && (
+								<ul class="border-t border-neutral-200">
+									{entries.map((post) => {
+										const entryDate =
+											"date" in post.data
+												? post.data.date
+												: "fromDate" in post.data
+													? post.data.fromDate
+													: post.data.startDate;
+										return (
+											<li>
+												<a
+													class="flat-index-row grid grid-cols-1 items-baseline gap-1 px-3 py-3.5 sm:grid-cols-[6.5rem_1fr] sm:gap-4"
+													href={`/${app}/${post.id}/`}
+													data-app-accent={app}
 												>
-													{entryDate.toISOString().slice(0, 10)}
-												</time>
-												<span class="font-medium">{post.data.title}</span>
-											</a>
-										</li>
-									);
-								})}
-							</ul>
-						)}
-					</div>
-				)}
-			</>
-		)
-	}
-</ComputerLayout>
+													<time
+														class="font-mono text-xs text-neutral-600 tabular-nums"
+														datetime={entryDate.toISOString()}
+													>
+														{entryDate.toISOString().slice(0, 10)}
+													</time>
+													<span class="font-medium">{post.data.title}</span>
+												</a>
+											</li>
+										);
+									})}
+								</ul>
+							)}
+						</div>
+					)}
+				</>
+			)}
+		</ComputerLayout>
+	)
+}
 
 <script>
 	function updateNativeAddress() {

@@ -34,7 +34,9 @@ html[data-theme="dark"] .computer {
 .computer [data-app-accent="whoami"] {
 	--app-accent: #0d7477;
 }
-.computer [data-app-accent="journal"] {
+.computer [data-app-accent="notes"],
+.computer [data-app-accent="journal"],
+.computer [data-app-accent="tinkering"] {
 	--app-accent: #3f7a38;
 }
 .computer [data-app-accent="blog"] {
@@ -62,7 +64,9 @@ html[data-theme="dark"] .computer {
 html[data-theme="dark"] .computer [data-app-accent="whoami"] {
 	--app-accent: #68c2b9;
 }
-html[data-theme="dark"] .computer [data-app-accent="journal"] {
+html[data-theme="dark"] .computer [data-app-accent="notes"],
+html[data-theme="dark"] .computer [data-app-accent="journal"],
+html[data-theme="dark"] .computer [data-app-accent="tinkering"] {
 	--app-accent: #a3c962;
 }
 html[data-theme="dark"] .computer [data-app-accent="blog"] {
@@ -294,13 +298,13 @@ html[data-theme="dark"]
 .computer .window-header h2:focus {
 	outline: none;
 }
-.computer .window-header .computer-icon {
+.computer .window-header h2 .computer-icon {
 	color: var(--app-accent, var(--ink));
 }
-.computer .window-header .computer-icon [opacity="0.2"] {
+.computer .window-header h2 .computer-icon [opacity="0.2"] {
 	opacity: 0.24;
 }
-html[data-theme="dark"] .computer .window-header .computer-icon [opacity="0.2"] {
+html[data-theme="dark"] .computer .window-header h2 .computer-icon [opacity="0.2"] {
 	opacity: 0.28;
 }
 
@@ -665,6 +669,271 @@ html[data-theme="dark"]
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--muted);
+}
+
+/* Notes app colored trapezoidal file-folder tabs + email-client split layout */
+.computer [data-application-content]:has(.notes-shell) {
+	overflow: hidden;
+}
+.computer .notes-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+.computer .notes-tabs-sticky {
+	position: relative;
+	flex-shrink: 0;
+	z-index: 10;
+	background-color: var(--paper);
+}
+.computer .notes-tabs-tray {
+	padding: 0.5rem clamp(0.75rem, 2cqi, 1.25rem) 0;
+	background-color: color-mix(in srgb, var(--ink) 5%, var(--surface-subtle));
+}
+html[data-theme="dark"] .computer .notes-tabs-tray {
+	background-color: color-mix(in srgb, #000000 26%, var(--paper));
+}
+.computer .notes-tabs {
+	display: flex;
+	align-items: flex-end;
+}
+.computer .notes-folder-tab {
+	--tab-slant: 0.9rem;
+	--tab-bg: color-mix(in srgb, var(--ink) 7%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--ink) 28%, var(--paper));
+	--tab-top: color-mix(in srgb, var(--ink) 38%, var(--paper));
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 2.125rem;
+	margin-top: 0.1875rem;
+	padding: 3px calc(var(--tab-slant) + 0.85rem) 0;
+	background-color: transparent;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	transition: color var(--motion-fast) var(--motion-ease);
+}
+.computer .notes-folder-tab + .notes-folder-tab {
+	margin-left: -0.45rem;
+}
+.computer .notes-folder-tab > * {
+	position: relative;
+	z-index: 2;
+}
+.computer .notes-folder-tab::before,
+.computer .notes-folder-tab::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		box-shadow var(--motion-fast) var(--motion-ease);
+}
+.computer .notes-folder-tab::before {
+	z-index: 0;
+	background-color: var(--tab-border);
+	clip-path: polygon(var(--tab-slant) 0, calc(100% - var(--tab-slant)) 0, 100% 100%, 0 100%);
+}
+.computer .notes-folder-tab::after {
+	z-index: 1;
+	background-color: var(--tab-bg);
+	box-shadow:
+		inset 0 3px 0 var(--tab-top),
+		inset 0 -2px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+	clip-path: polygon(
+		calc(var(--tab-slant) + 0.85px) 1px,
+		calc(100% - var(--tab-slant) - 0.85px) 1px,
+		calc(100% - 1.25px) 100%,
+		1.25px 100%
+	);
+}
+html[data-theme="dark"] .computer .notes-folder-tab::after {
+	box-shadow:
+		inset 0 3px 0 var(--tab-top),
+		inset 0 -2px 0 color-mix(in srgb, #000000 35%, transparent);
+}
+.computer .notes-folder-tab:is(:hover, :focus-visible) {
+	background-color: transparent;
+}
+.computer .notes-folder-tab-label {
+	display: inline-block;
+	line-height: 1;
+}
+.computer .notes-folder-tab:not([data-active="true"]):is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--app-accent) 58%, var(--border));
+	--tab-top: var(--app-accent);
+	color: var(--ink);
+}
+html[data-theme="dark"]
+	.computer
+	.notes-folder-tab:not([data-active="true"]):is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+}
+.computer .notes-folder-tab[data-active="true"] {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	--tab-border: color-mix(in srgb, var(--app-accent) 60%, var(--border));
+	--tab-top: var(--app-accent);
+	z-index: 3;
+	height: 2.3125rem;
+	margin-top: 0;
+	margin-bottom: -1px;
+	padding: 3px calc(var(--tab-slant) + 0.85rem) 1px;
+	color: var(--ink);
+}
+.computer .notes-folder-tab[data-active="true"]::after {
+	box-shadow: inset 0 3px 0 var(--tab-top);
+}
+html[data-theme="dark"] .computer .notes-folder-tab[data-active="true"] {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+	color: var(--ink);
+}
+.computer .notes-folder-tab[data-active="true"]:is(:hover, :focus-visible) {
+	--tab-bg: color-mix(in srgb, var(--app-accent) 24%, var(--paper));
+	color: var(--ink);
+}
+.computer .notes-folder-lip {
+	position: relative;
+	z-index: 2;
+	height: 0.375rem;
+	background-color: color-mix(in srgb, var(--app-accent) 19%, var(--paper));
+	border-top: 1px solid color-mix(in srgb, var(--app-accent) 60%, var(--border));
+	border-bottom: 1px solid color-mix(in srgb, var(--app-accent) 34%, var(--line));
+}
+html[data-theme="dark"] .computer .notes-folder-lip {
+	background-color: color-mix(in srgb, var(--app-accent) 21%, var(--paper));
+}
+
+/* Split-pane email-client layout inside Notes */
+.computer .notes-split {
+	display: grid;
+	grid-template-columns: clamp(16.5rem, 27cqi, 21.5rem) minmax(0, 1fr);
+	flex: 1;
+	min-height: 0;
+}
+.computer .notes-sidebar {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+	border-right: 1px solid var(--line);
+	background-color: var(--surface-subtle);
+}
+.computer .notes-sidebar-header {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--line);
+	background-color: var(--surface-subtle);
+}
+.computer .notes-sidebar-heading {
+	margin: 0;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ink);
+}
+.computer .notes-sidebar-count {
+	font-size: 0.7rem;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.computer .notes-sidebar-month {
+	margin: 0;
+	padding: 0.5rem 1rem 0.35rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+	background-color: color-mix(in srgb, var(--ink) 3%, var(--surface-subtle));
+	font-size: 0.675rem;
+	font-weight: 600;
+	letter-spacing: 0.11em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.computer .notes-sidebar-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.computer .notes-sidebar-item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding: 0.75rem 0.875rem 0.75rem 0.875rem;
+	border-bottom: 1px solid var(--line);
+	border-left: 3px solid transparent;
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	transition:
+		background-color var(--motion-fast) var(--motion-ease),
+		border-color var(--motion-fast) var(--motion-ease);
+}
+.computer .notes-sidebar-item:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--app-accent) 8%, var(--paper));
+	border-left-color: color-mix(in srgb, var(--app-accent) 45%, transparent);
+	color: var(--ink);
+}
+.computer .notes-sidebar-item[aria-current="page"] {
+	background-color: color-mix(in srgb, var(--app-accent) 14%, var(--paper));
+	border-left-color: var(--app-accent);
+	color: var(--ink);
+}
+.computer .notes-sidebar-title {
+	font-size: 0.84rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--ink);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.computer .notes-sidebar-preview {
+	display: flex;
+	align-items: baseline;
+	gap: 0.45rem;
+	font-size: 0.74rem;
+	line-height: 1.4;
+	color: var(--muted);
+}
+.computer .notes-sidebar-date {
+	flex-shrink: 0;
+	color: var(--ink);
+	opacity: 0.72;
+	font-variant-numeric: tabular-nums;
+}
+.computer .notes-sidebar-excerpt {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.computer .notes-reader {
+	min-height: 0;
+	overflow-y: auto;
+	background-color: var(--paper);
+}
+@container app-pane (max-width: 44rem) {
+	.computer .notes-split {
+		grid-template-columns: 1fr;
+		grid-template-rows: minmax(11rem, 34%) minmax(0, 1fr);
+	}
+	.computer .notes-sidebar {
+		border-right: 0;
+		border-bottom: 1px solid var(--line);
+	}
 }
 
 /* Flatten @abhi/reader InterfaceChoices inside Computer Settings */

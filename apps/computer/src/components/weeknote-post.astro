@@ -1,0 +1,115 @@
+---
+import Container from "@/components/container.astro";
+import { getMonthColor } from "@/lib/month-colors";
+import { formatReadingTime } from "@abhi/reader/utils";
+import type { CollectionEntry } from "astro:content";
+import "@/styles/prose.css";
+
+interface Props {
+	entry: CollectionEntry<"weeknotes">;
+}
+
+const { entry } = Astro.props;
+const [key, ...rest] = entry.data.title.split(" ");
+const monthColor = getMonthColor(entry.data.fromDate);
+const readingTime = formatReadingTime(entry.body ?? "");
+const postUrl = `/weeknotes/${entry.id}/`;
+---
+
+<div class="weeknote-post">
+	<div class="weeknote-back-sticky">
+		<a class="weeknote-back-link" href="/weeknotes/" data-app-accent="weeknotes">
+			<span aria-hidden="true">←</span>
+			<span>Back to Calendar</span>
+		</a>
+	</div>
+	<div class="p-4 sm:p-6 md:p-8">
+		<Container size="md">
+			<div
+				class="h-entry flex flex-col pt-2 sm:pt-4"
+				style={`--month-color-light: ${monthColor.light}; --month-color-dark: ${monthColor.dark};`}
+			>
+				<div class="flex flex-col gap-2">
+					<div class="flex items-center gap-2 text-sm text-(--color-text-muted) uppercase">
+						<span class="weeknote-key font-semibold" aria-hidden="true">{key}</span>
+						<span aria-hidden="true">·</span>
+						<span>{readingTime}</span>
+					</div>
+					<h1 class="p-name text-3xl font-semibold">
+						<span class="hidden">{key}</span>
+						{rest.join(" ")}
+					</h1>
+					{
+						entry.data.description && (
+							<p class="p-summary text-(--color-text-muted)">{entry.data.description}</p>
+						)
+					}
+					<time class="dt-start hidden" datetime={entry.data.fromDate.toISOString()}>
+						{entry.data.fromDate.toDateString()}
+					</time>
+					<time class="dt-end hidden" datetime={entry.data.toDate.toISOString()}>
+						{entry.data.toDate.toDateString()}
+					</time>
+					<a class="u-url hidden" href={postUrl}>{entry.data.title}</a>
+					<span class="p-author h-card hidden">
+						<a class="p-name u-url" href="https://abhi.computer/" rel="author">Abhigyan Trips</a>
+					</span>
+				</div>
+				<hr class="my-6 border-t-2 border-(--color-line)" />
+				<article class="e-content prose-content">
+					<slot />
+				</article>
+			</div>
+		</Container>
+	</div>
+</div>
+
+<style>
+	.weeknote-post {
+		position: relative;
+	}
+	.weeknote-back-sticky {
+		position: sticky;
+		top: 0.75rem;
+		z-index: 9;
+		display: flex;
+		justify-content: flex-end;
+		padding: 0.75rem clamp(0.75rem, 2cqi, 1.25rem) 0;
+		margin-bottom: -2.25rem;
+		pointer-events: none;
+	}
+	.weeknote-back-link {
+		pointer-events: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.375rem 0.75rem;
+		border: 1px solid color-mix(in srgb, var(--app-accent) 44%, var(--border));
+		border-radius: 0;
+		background-color: color-mix(in srgb, var(--paper) 94%, var(--surface-subtle));
+		color: var(--ink);
+		font-size: 0.75rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background-color var(--motion-fast) var(--motion-ease),
+			border-color var(--motion-fast) var(--motion-ease),
+			color var(--motion-fast) var(--motion-ease);
+	}
+	.weeknote-back-link:is(:hover, :focus-visible) {
+		border-color: var(--app-accent);
+		background-color: color-mix(in srgb, var(--app-accent) 16%, var(--paper));
+		color: var(--ink);
+	}
+	@container app-pane (max-width: 68rem) {
+		.weeknote-back-sticky {
+			margin-bottom: 0;
+		}
+	}
+	.weeknote-key {
+		color: var(--month-color-light);
+	}
+	:global(.dark) .weeknote-key {
+		color: var(--month-color-dark);
+	}
+</style>

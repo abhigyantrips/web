@@ -15,16 +15,16 @@ function storage() {
 test("switching and minimizing preserve location, scroll and filters; close resets the session", () => {
 	const saved = storage();
 	const desktop = createDesktopState(saved);
-	desktop.visit("blog", "/blog/an-article/");
-	desktop.remember("blog", "/blog/an-article/", 630, []);
+	desktop.visit("notes", "/blog/an-article/");
+	desktop.remember("notes", "/blog/an-article/", 630, []);
 	desktop.visit("weeknotes", "/weeknotes/#month=2026-09");
 	desktop.remember("weeknotes", "/weeknotes/#month=2026-09", 120, [true, false]);
 	desktop.minimize("weeknotes");
 	assert.equal(desktop.state.activeApp, null);
 	assert.equal(desktop.state.sessions.weeknotes?.status, "minimized");
 	const restored = createDesktopState(saved);
-	assert.equal(restored.state.sessions.blog?.href, "/blog/an-article/");
-	assert.equal(restored.state.sessions.blog?.scrollByHref["/blog/an-article/"], 630);
+	assert.equal(restored.state.sessions.notes?.href, "/blog/an-article/");
+	assert.equal(restored.state.sessions.notes?.scrollByHref["/blog/an-article/"], 630);
 	assert.deepEqual(restored.state.sessions.weeknotes?.checksByHref["/weeknotes/#month=2026-09"], [
 		true,
 		false,
@@ -44,39 +44,49 @@ test("unavailable storage and corrupt data do not prevent opening apps", () => {
 			throw Error();
 		},
 	});
-	blocked.visit("journal", "/journal/");
-	assert.equal(blocked.state.activeApp, "journal");
+	blocked.visit("notes", "/notes/");
+	assert.equal(blocked.state.activeApp, "notes");
 	assert.deepEqual(createDesktopState({ getItem: () => "{", setItem() {} }).state.sessions, {});
 });
 
 test("stored locations cannot redirect outside an app, and invalid offsets are discarded", () => {
 	for (const href of [
-		"https://evil.test/blog/",
-		"//evil.test/blog/",
-		"/blog/../../settings/",
-		"/blog/../settings/",
+		"https://evil.test/notes/",
+		"//evil.test/notes/",
+		"/notes/../../settings/",
+		"/notes/../settings/",
 		"/weeknotes/",
-		"/blog\\..\\settings/",
+		"/notes\\..\\settings/",
 	])
-		assert.equal(belongsToApp(href, "blog"), false, href);
+		assert.equal(belongsToApp(href, "notes"), false, href);
 	const desktop = createDesktopState({
 		getItem: () =>
 			JSON.stringify({
-				blog: {
-					href: "/blog/",
-					scrollByHref: { "/blog/": -4, "/blog/a/": "bad", "/settings/": 100 },
+				notes: {
+					href: "/notes/",
+					scrollByHref: { "/notes/": -4, "/blog/a/": "bad", "/settings/": 100 },
 				},
 			}),
 		setItem() {},
 	});
-	assert.deepEqual(desktop.state.sessions.blog?.scrollByHref, { "/blog/": 0 });
+	assert.deepEqual(desktop.state.sessions.notes?.scrollByHref, { "/notes/": 0 });
 });
 
-test("journal sessions include its article and taxonomy routes", () => {
-	for (const href of ["/things/a-post/", "/links/", "/tech/astro/", "/fields/web/"]) {
-		assert.equal(belongsToApp(href, "journal"), true);
+test("notes sessions include blog, tinkering, article, and taxonomy routes", () => {
+	for (const href of [
+		"/notes/",
+		"/tinkering/",
+		"/tinkering/a-post/",
+		"/blog/",
+		"/blog/an-article/",
+		"/things/a-post/",
+		"/links/",
+		"/tech/astro/",
+		"/fields/web/",
+	]) {
+		assert.equal(belongsToApp(href, "notes"), true, href);
 	}
 	const desktop = createDesktopState();
-	desktop.visit("journal", "/things/a-post/");
-	assert.equal(desktop.state.sessions.journal?.href, "/things/a-post/");
+	desktop.visit("notes", "/tinkering/a-post/");
+	assert.equal(desktop.state.sessions.notes?.href, "/tinkering/a-post/");
 });

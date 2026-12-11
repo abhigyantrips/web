@@ -27,7 +27,9 @@ export function initializeDesktopShell() {
 	let actionVersion = 0;
 	let lastApp: string | undefined;
 	const href = () => location.pathname + location.search + location.hash;
-	const content = () => document.querySelector<HTMLElement>("[data-application-content]");
+	const content = () =>
+		document.querySelector<HTMLElement>("[data-application-scroll]") ??
+		document.querySelector<HTMLElement>("[data-application-content]");
 
 	function remember() {
 		const id = document.body.dataset.app;
