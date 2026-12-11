@@ -552,10 +552,10 @@ const backLabel = backHref
 					</div>
 				) : (
 					<div class="app-content-pad">
-						<div class="mb-5 flex items-baseline justify-between gap-3">
-							<h1 class="text-xl font-semibold tracking-tight">{title}</h1>
-							<span class="text-xs text-neutral-600 tabular-nums">
-								{list.length} {list.length === 1 ? "note" : "notes"}
+						<div class="mb-4 flex items-baseline">
+							<h1 class="sr-only">{title}</h1>
+							<span class="text-xs font-semibold tracking-wider text-neutral-600 uppercase tabular-nums">
+								{`${list.length} ${list.length === 1 ? "note" : "notes"}`}
 							</span>
 						</div>
 						{noteGroups.length > 0 && (
@@ -572,18 +572,14 @@ const backLabel = backHref
 											{group.items.map((item) => (
 												<li>
 													<a class="notes-row" href={item.href} data-app-accent={notesTab}>
+														<time class="notes-row-date" datetime={item.date.toISOString()}>
+															{item.date.toLocaleDateString("en-GB", {
+																day: "numeric",
+																month: "long",
+															})}
+														</time>
 														<span class="notes-row-title">{item.title}</span>
-														<div class="notes-row-preview">
-															<time class="notes-row-date" datetime={item.date.toISOString()}>
-																{item.date.toLocaleDateString("en-GB", {
-																	day: "numeric",
-																	month: "short",
-																})}
-															</time>
-															{item.excerpt && (
-																<span class="notes-row-excerpt">{item.excerpt}</span>
-															)}
-														</div>
+														{item.excerpt && <span class="notes-row-excerpt">{item.excerpt}</span>}
 														<div class="notes-row-footer">
 															<span>{item.readingTime}</span>
 															{item.pills.map((pill) => (

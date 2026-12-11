@@ -15,9 +15,9 @@ export const applications = [
 	},
 	{
 		id: "weeknotes",
-		description: "Weekly notes on work, life, and everything in between.",
+		description: "Weeknotes and attended events on a calendar.",
 		path: "/weeknotes/",
-		title: "Weeknotes",
+		title: "Calendar",
 		topLink: true,
 		url: "https://abhi.now/weeknotes",
 	},

@@ -984,27 +984,22 @@ html[data-theme="dark"] .mobile .notes-folder-lip {
 	background-color: color-mix(in srgb, var(--app-accent) 9%, var(--paper));
 	color: var(--ink);
 }
+.mobile .notes-row-date {
+	font-size: 0.72rem;
+	line-height: 1.25;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
 .mobile .notes-row-title {
 	font-size: 0.9375rem;
 	font-weight: 600;
 	line-height: 1.35;
 	color: var(--ink);
 }
-.mobile .notes-row-preview {
-	display: flex;
-	align-items: baseline;
-	gap: 0.5rem;
+.mobile .notes-row-excerpt {
 	font-size: 0.78rem;
 	line-height: 1.45;
 	color: var(--muted);
-}
-.mobile .notes-row-date {
-	flex-shrink: 0;
-	color: var(--ink);
-	opacity: 0.75;
-	font-variant-numeric: tabular-nums;
-}
-.mobile .notes-row-excerpt {
 	overflow: hidden;
 	display: -webkit-box;
 	-webkit-line-clamp: 1;

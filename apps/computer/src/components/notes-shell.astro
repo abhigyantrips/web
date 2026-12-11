@@ -50,10 +50,8 @@ const tabLabel = activeTab === "blog" ? "Blog" : "Tinkering";
 			aria-label={`${tabLabel} posts`}
 		>
 			<header class="notes-sidebar-header">
-				<span class="notes-sidebar-heading">{tabLabel}</span>
 				<span class="notes-sidebar-count">
-					{items.length}
-					{items.length === 1 ? "note" : "notes"}
+					{`${items.length} ${items.length === 1 ? "note" : "notes"}`}
 				</span>
 			</header>
 			{
@@ -72,16 +70,14 @@ const tabLabel = activeTab === "blog" ? "Blog" : "Tinkering";
 										data-astro-prefetch="viewport"
 										aria-current={activeHref === item.href ? "page" : undefined}
 									>
+										<time class="notes-sidebar-date" datetime={item.date.toISOString()}>
+											{item.date.toLocaleDateString("en-GB", {
+												day: "numeric",
+												month: "long",
+											})}
+										</time>
 										<span class="notes-sidebar-title">{item.title}</span>
-										<div class="notes-sidebar-preview">
-											<time class="notes-sidebar-date" datetime={item.date.toISOString()}>
-												{item.date.toLocaleDateString("en-GB", {
-													day: "numeric",
-													month: "short",
-												})}
-											</time>
-											{item.excerpt && <span class="notes-sidebar-excerpt">{item.excerpt}</span>}
-										</div>
+										{item.excerpt && <span class="notes-sidebar-excerpt">{item.excerpt}</span>}
 									</a>
 								</li>
 							))}
@@ -90,7 +86,7 @@ const tabLabel = activeTab === "blog" ? "Blog" : "Tinkering";
 				))
 			}
 		</aside>
-		<div class="notes-reader" data-application-scroll>
+		<div class="notes-reader" data-app-accent={activeTab} data-application-scroll>
 			<slot />
 		</div>
 	</div>

@@ -7,6 +7,7 @@
 	@apply prose-headings:font-semibold prose-headings:tracking-wide prose-headings:text-(--color-text);
 	@apply prose-hr:my-8 prose-hr:border-t-2 prose-hr:border-(--color-text-muted)/20;
 	@apply prose-img:rounded-none prose-img:border prose-img:border-(--color-line) prose-img:sm:mx-auto prose-img:sm:w-4/5;
+	@apply prose-pre:rounded-none prose-pre:border prose-pre:border-(--color-line);
 	@apply prose-figcaption:text-(--color-text-muted) prose-figcaption:italic prose-figcaption:sm:mx-auto prose-figcaption:sm:max-w-md prose-figcaption:sm:text-center;
 
 	.footnotes {
@@ -54,7 +55,7 @@
 	content: none !important;
 }
 
-.now-content .prose code {
+.now-content .prose :not(pre) > code {
 	font-size: 0.85em !important;
 	font-weight: 500;
 	padding: 0.15em 0.4em;
@@ -62,6 +63,13 @@
 	border-radius: 0;
 	background-color: var(--color-surface-subtle);
 	color: inherit;
+}
+
+/* Shiki dual theme support */
+html[data-theme="dark"] .astro-code,
+html[data-theme="dark"] .astro-code span {
+	color: var(--shiki-dark) !important;
+	background-color: var(--shiki-dark-bg) !important;
 }
 
 @media print {
