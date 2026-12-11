@@ -8,6 +8,8 @@
 	--muted: var(--color-text-muted);
 	--danger: #c2412d;
 	--danger-ink: #fffaed;
+	--start-accent: #55622e;
+	--start-ink: #fffaed;
 	--shell-inset: clamp(0.5rem, 1.25vw, 1rem);
 	--shell-gap: clamp(0.5rem, 1.25vw, 1rem);
 	--taskbar-size: 4rem;
@@ -28,6 +30,8 @@
 html[data-theme="dark"] .computer {
 	--danger: #fb6f54;
 	--danger-ink: #1d2021;
+	--start-accent: #4f592c;
+	--start-ink: #ebdbb2;
 }
 
 /* Signature flat accent palette per application (light + dark tuned). */
@@ -173,17 +177,26 @@ html[data-theme="dark"] .computer [data-app-accent="experiments"] {
 	display: flex;
 	height: var(--taskbar-size);
 	border-bottom: 1px solid var(--line);
-	background-color: var(--paper);
-	color: var(--ink);
+	background-color: var(--start-accent);
+	color: var(--start-ink);
 }
 .computer .start-mark {
 	background-color: currentColor;
 	mask: url("/favicon.svg") center / contain no-repeat;
 }
-.computer #start[aria-expanded="false"]:hover {
-	background-color: var(--hover);
+.computer #start[aria-expanded="false"]:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--start-accent) 84%, #000000);
+	color: var(--start-ink);
 }
-.computer #start[aria-expanded="true"] {
+html[data-theme="dark"] .computer #start[aria-expanded="false"]:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--start-accent) 88%, var(--ink));
+	color: var(--start-ink);
+}
+.computer #start[aria-expanded="false"]:focus-visible {
+	outline-color: var(--start-ink);
+}
+.computer #start[aria-expanded="true"],
+.computer #start[aria-expanded="true"]:is(:hover, :focus-visible) {
 	background-color: var(--ink);
 	color: var(--paper);
 	border-color: var(--ink);
@@ -832,22 +845,17 @@ html[data-theme="dark"] .computer .notes-folder-lip {
 	z-index: 3;
 	display: flex;
 	align-items: baseline;
-	justify-content: space-between;
+	justify-content: flex-start;
 	gap: 0.5rem;
 	padding: 0.75rem 1rem;
 	border-bottom: 1px solid var(--line);
 	background-color: var(--surface-subtle);
 }
-.computer .notes-sidebar-heading {
-	margin: 0;
+.computer .notes-sidebar-count {
 	font-size: 0.75rem;
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--ink);
-}
-.computer .notes-sidebar-count {
-	font-size: 0.7rem;
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
 }
@@ -891,6 +899,12 @@ html[data-theme="dark"] .computer .notes-folder-lip {
 	border-left-color: var(--app-accent);
 	color: var(--ink);
 }
+.computer .notes-sidebar-date {
+	font-size: 0.7rem;
+	line-height: 1.25;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
 .computer .notes-sidebar-title {
 	font-size: 0.84rem;
 	font-weight: 600;
@@ -901,21 +915,10 @@ html[data-theme="dark"] .computer .notes-folder-lip {
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
-.computer .notes-sidebar-preview {
-	display: flex;
-	align-items: baseline;
-	gap: 0.45rem;
+.computer .notes-sidebar-excerpt {
 	font-size: 0.74rem;
 	line-height: 1.4;
 	color: var(--muted);
-}
-.computer .notes-sidebar-date {
-	flex-shrink: 0;
-	color: var(--ink);
-	opacity: 0.72;
-	font-variant-numeric: tabular-nums;
-}
-.computer .notes-sidebar-excerpt {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
