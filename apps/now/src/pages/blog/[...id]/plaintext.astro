@@ -133,11 +133,7 @@ const pageTitle = `${post.data.title.toLowerCase()} (plaintext) | ${SITE.TITLE}`
 		--pt-bg: var(--color-bg);
 		--pt-text: var(--color-text);
 		--pt-muted: var(--color-text-muted);
-		--pt-border: #bdae93;
-	}
-
-	:root.dark {
-		--pt-border: #504945;
+		--pt-border: color-mix(in srgb, var(--color-text-muted) 50%, transparent);
 	}
 
 	*,
