@@ -23,7 +23,7 @@ export const POST: APIRoute = async (context) => {
 				await reader.cancel();
 				throw new AppError(
 					413,
-					"this upload is too large. use a photo up to 10 MiB and Markdown up to 100 KB."
+					"this upload is too large. use up to 4 photos (10 MiB each, 20 MiB total) and Markdown up to 100 KB."
 				);
 			}
 			chunks.push(value);

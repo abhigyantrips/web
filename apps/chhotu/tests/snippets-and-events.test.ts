@@ -22,28 +22,24 @@ function makeSnippetsSnapshot(): SnippetsSnapshot {
 		collections: [
 			{
 				folder: "mine",
-				type: "text",
 				name: "my own words",
 				description: "words",
 				permalink: "thoughts",
 			},
 			{
 				folder: "quotes",
-				type: "text",
 				name: "saved quotes",
 				description: "quotes",
 				permalink: "quotes",
 			},
 			{
 				folder: "signs",
-				type: "photos",
 				name: "there will be signs",
 				description: "signs",
 				permalink: "signs",
 			},
 			{
 				folder: "frames",
-				type: "photos",
 				name: "frames",
 				description: "other photos",
 				permalink: "frames",
@@ -53,17 +49,37 @@ function makeSnippetsSnapshot(): SnippetsSnapshot {
 			{
 				epoch: 1768006980,
 				collection: "mine",
-				type: "text",
 				body: "hello world",
+				attachments: [],
 			},
 			{
 				epoch: 1795271040,
 				collection: "signs",
-				type: "photos",
 				body: "no honking",
-				imagePath: "./images/1795271040.jpg",
-				imageFile: "1795271040.jpg",
-				imageAlt: 'A "No Honking" sign',
+				attachments: [
+					{
+						path: "./images/1795271040.jpg",
+						file: "1795271040.jpg",
+						alt: 'A "No Honking" sign',
+					},
+				],
+			},
+			{
+				epoch: 1795271500,
+				collection: "signs",
+				body: "two signs",
+				attachments: [
+					{
+						path: "./images/1795271500-1.jpg",
+						file: "1795271500-1.jpg",
+						alt: "First sign",
+					},
+					{
+						path: "./images/1795271500-2.jpg",
+						file: "1795271500-2.jpg",
+						alt: "Second sign",
+					},
+				],
 			},
 		],
 		files: new Set([
@@ -76,12 +92,23 @@ function makeSnippetsSnapshot(): SnippetsSnapshot {
 			"content/snippets/signs/_collection.json",
 			"content/snippets/signs/1795271040.md",
 			"content/snippets/signs/images/1795271040.jpg",
+			"content/snippets/signs/1795271500.md",
+			"content/snippets/signs/images/1795271500-1.jpg",
+			"content/snippets/signs/images/1795271500-2.jpg",
 			"content/snippets/frames",
 			"content/snippets/frames/_collection.json",
 		]),
-		imageOids: new Map([["content/snippets/signs/images/1795271040.jpg", "b".repeat(40)]]),
+		imageOids: new Map([
+			["content/snippets/signs/images/1795271040.jpg", "b".repeat(40)],
+			["content/snippets/signs/images/1795271500-1.jpg", "c".repeat(40)],
+			["content/snippets/signs/images/1795271500-2.jpg", "d".repeat(40)],
+		]),
 	};
 }
+
+// 1x1 transparent PNG
+const TINY_PNG_BASE64 =
+	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 function makeEventsSnapshot(): EventsSnapshot {
 	return {
@@ -102,30 +129,46 @@ function makeEventsSnapshot(): EventsSnapshot {
 	};
 }
 
-test("parseSnippetMarkdown parses plain text and YAML frontmatter formats", () => {
-	assert.deepEqual(parseSnippetMarkdown("just words\n"), { body: "just words" });
+test("parseSnippetMarkdown parses plain text and attachments YAML frontmatter", () => {
+	assert.deepEqual(parseSnippetMarkdown("just words\n"), { attachments: [], body: "just words" });
 
 	const unquoted = `---
-image: ./images/1795271040.jpg
-imageAlt: A "No Honking" sign on the footpath.
+attachments:
+  - src: ./images/1795271040.jpg
+    alt: A "No Honking" sign on the footpath.
 ---
 
 i don't think people were happy about this one.
 `;
 	assert.deepEqual(parseSnippetMarkdown(unquoted), {
-		image: "./images/1795271040.jpg",
-		imageAlt: 'A "No Honking" sign on the footpath.',
+		attachments: [
+			{
+				src: "./images/1795271040.jpg",
+				alt: 'A "No Honking" sign on the footpath.',
+			},
+		],
 		body: "i don't think people were happy about this one.",
 	});
 
-	const quoted = `---
-image: "./images/1795271040.png"
-imageAlt: "line 1\\nline 2 \\"quoted\\""
+	const multiQuoted = `---
+attachments:
+  - src: "./images/1795271040-1.png"
+    alt: "line 1\\nline 2 \\"quoted\\""
+  - src: './images/1795271040-2.jpg'
+    alt: 'it''s another photo'
 ---
 `;
-	assert.deepEqual(parseSnippetMarkdown(quoted), {
-		image: "./images/1795271040.png",
-		imageAlt: 'line 1\nline 2 "quoted"',
+	assert.deepEqual(parseSnippetMarkdown(multiQuoted), {
+		attachments: [
+			{
+				src: "./images/1795271040-1.png",
+				alt: 'line 1\nline 2 "quoted"',
+			},
+			{
+				src: "./images/1795271040-2.jpg",
+				alt: "it's another photo",
+			},
+		],
 		body: "",
 	});
 });
@@ -213,7 +256,7 @@ test("buildSnippetChanges edits a photo snippet in-place without re-uploading ph
 			collection: "signs",
 			original: { collection: "signs", epoch: 1795271040 },
 			body: "updated caption",
-			imageAlt: "Updated alt description",
+			attachments: [{ existingFile: "1795271040.jpg", alt: "Updated alt description" }],
 			expectedHead: HEAD,
 			requestId: REQUEST_ID,
 		},
@@ -223,37 +266,80 @@ test("buildSnippetChanges edits a photo snippet in-place without re-uploading ph
 	assert.equal(additions.length, 1);
 	assert.equal(additions[0].path, "content/snippets/signs/1795271040.md");
 	const md = decodeBase64(additions[0].contents);
-	assert.match(md, /image: "\.\/images\/1795271040\.jpg"/);
-	assert.match(md, /imageAlt: "Updated alt description"/);
+	assert.match(
+		md,
+		/attachments:\n  - src: "\.\/images\/1795271040\.jpg"\n    alt: "Updated alt description"/
+	);
 	assert.match(md, /\n\nupdated caption\n$/);
 });
 
-test("buildSnippetChanges moves a photo snippet and copies its existing image blob", () => {
+test("buildSnippetChanges allows attaching multiple photos in any collection", () => {
+	const snapshot = makeSnippetsSnapshot();
+	const { additions, deletions } = buildSnippetChanges(
+		{
+			epoch: 1795273000,
+			collection: "mine",
+			body: "notes with photos",
+			attachments: [
+				{ base64: TINY_PNG_BASE64, alt: "First photo" },
+				{ base64: TINY_PNG_BASE64, alt: "Second photo" },
+			],
+			expectedHead: HEAD,
+			requestId: REQUEST_ID,
+		},
+		snapshot
+	);
+	assert.equal(deletions.length, 0);
+	assert.deepEqual(
+		additions.map((a) => a.path),
+		[
+			"content/snippets/mine/images/1795273000-1.png",
+			"content/snippets/mine/images/1795273000-2.png",
+			"content/snippets/mine/1795273000.md",
+		]
+	);
+	const md = decodeBase64(additions[2].contents);
+	assert.match(md, /src: "\.\/images\/1795273000-1\.png"/);
+	assert.match(md, /src: "\.\/images\/1795273000-2\.png"/);
+});
+
+test("buildSnippetChanges moves a multi-photo snippet and copies kept image blobs", () => {
 	const snapshot = makeSnippetsSnapshot();
 	const { additions, deletions } = buildSnippetChanges(
 		{
 			epoch: 1795272000,
 			collection: "frames",
-			original: { collection: "signs", epoch: 1795271040 },
+			original: { collection: "signs", epoch: 1795271500 },
 			body: "",
-			imageAlt: "Moved photo alt",
+			attachments: [
+				{ existingFile: "1795271500-2.jpg", alt: "Reordered second" },
+				{ existingFile: "1795271500-1.jpg", alt: "Reordered first" },
+			],
 			expectedHead: HEAD,
 			requestId: REQUEST_ID,
 		},
 		snapshot,
-		"ZmFrZS1pbWFnZQ=="
+		new Map([
+			["1795271500-1.jpg", "ZmFrZS0x"],
+			["1795271500-2.jpg", "ZmFrZS0y"],
+		])
 	);
 	assert.deepEqual(
 		additions.map((a) => a.path),
-		["content/snippets/frames/images/1795272000.jpg", "content/snippets/frames/1795272000.md"]
+		[
+			"content/snippets/frames/images/1795272000-1.jpg",
+			"content/snippets/frames/images/1795272000-2.jpg",
+			"content/snippets/frames/1795272000.md",
+		]
 	);
 	assert.deepEqual(deletions, [
-		{ path: "content/snippets/signs/images/1795271040.jpg" },
-		{ path: "content/snippets/signs/1795271040.md" },
+		{ path: "content/snippets/signs/images/1795271500-1.jpg" },
+		{ path: "content/snippets/signs/images/1795271500-2.jpg" },
+		{ path: "content/snippets/signs/1795271500.md" },
 	]);
 });
 
-test("buildSnippetChanges removes old image when moving photo snippet to text collection", () => {
+test("buildSnippetChanges deletes removed images when converting photo snippet to text-only", () => {
 	const snapshot = makeSnippetsSnapshot();
 	const { additions, deletions } = buildSnippetChanges(
 		{
@@ -261,6 +347,7 @@ test("buildSnippetChanges removes old image when moving photo snippet to text co
 			collection: "mine",
 			original: { collection: "signs", epoch: 1795271040 },
 			body: "converted to text",
+			attachments: [],
 			expectedHead: HEAD,
 			requestId: REQUEST_ID,
 		},
@@ -270,10 +357,48 @@ test("buildSnippetChanges removes old image when moving photo snippet to text co
 		additions.map((a) => a.path),
 		["content/snippets/mine/1795271040.md"]
 	);
+	assert.equal(decodeBase64(additions[0].contents), "converted to text\n");
 	assert.deepEqual(deletions, [
 		{ path: "content/snippets/signs/images/1795271040.jpg" },
 		{ path: "content/snippets/signs/1795271040.md" },
 	]);
+});
+
+test("buildSnippetChanges rejects >4 attachments and empty snippets", () => {
+	const snapshot = makeSnippetsSnapshot();
+	assert.throws(
+		() =>
+			buildSnippetChanges(
+				{
+					epoch: 1795274000,
+					collection: "mine",
+					body: "   ",
+					attachments: [],
+					expectedHead: HEAD,
+					requestId: REQUEST_ID,
+				},
+				snapshot
+			),
+		/write something or attach at least one photo/
+	);
+	assert.throws(
+		() =>
+			buildSnippetChanges(
+				{
+					epoch: 1795274000,
+					collection: "mine",
+					body: "too many",
+					attachments: Array.from({ length: 5 }, (_, i) => ({
+						base64: TINY_PNG_BASE64,
+						alt: `Photo ${i + 1}`,
+					})),
+					expectedHead: HEAD,
+					requestId: REQUEST_ID,
+				},
+				snapshot
+			),
+		/at most 4 photos/
+	);
 });
 
 test("event validation and buildEventChanges create, edit, rename, and reject conflicts", () => {

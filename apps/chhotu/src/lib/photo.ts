@@ -5,7 +5,11 @@ import { AppError } from "./errors.ts";
 
 import { MAX_IMAGE_BASE64, MAX_IMAGE_BYTES } from "./publish-limits.ts";
 
-export function validatePhoto(value: unknown): { contents: string; extension: "jpg" | "png" } {
+export function validatePhoto(value: unknown): {
+	contents: string;
+	extension: "jpg" | "png";
+	byteLength: number;
+} {
 	if (!value || typeof value !== "object") throw new AppError(400, "choose a JPEG or PNG photo.");
 	const { base64 } = value as { base64?: unknown };
 	if (typeof base64 !== "string" || !base64 || base64.length > MAX_IMAGE_BASE64)
@@ -32,7 +36,7 @@ export function validatePhoto(value: unknown): { contents: string; extension: "j
 			});
 		else decodePng(bytes, { checkCrc: true });
 		// Encode binary directly; TextEncoder would corrupt bytes above 0x7f.
-		return { contents: btoa(binary), extension: type };
+		return { contents: btoa(binary), extension: type, byteLength: bytes.length };
 	} catch {
 		throw new AppError(400, "choose a valid JPEG or PNG photo of at most 4 megapixels.");
 	}

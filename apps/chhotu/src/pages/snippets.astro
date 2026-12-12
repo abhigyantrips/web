@@ -138,12 +138,6 @@ export const prerender = true;
 					<legend class="px-2 text-(--color-accent)">a new home for your posts</legend>
 					<div class="flex flex-col gap-4">
 						<div>
-							<label for="collection-type" class="field-label">type</label>
-							<select id="collection-type" class="field"
-								><option value="text">Text</option><option value="photos">Photos</option></select
-							>
-						</div>
-						<div>
 							<label for="collection-name" class="field-label">name</label><input
 								id="collection-name"
 								class="field"
@@ -194,27 +188,24 @@ export const prerender = true;
 					/>
 					<p id="timezone" class="mt-2 text-sm text-(--color-text-muted)"></p>
 				</div>
-				<fieldset id="photo-fields" hidden disabled class="flex flex-col gap-4">
-					<legend class="field-label">one photo</legend>
+				<fieldset id="attachments-fields" class="flex flex-col gap-4">
+					<legend class="field-label">
+						photos <span id="attachments-count" class="text-(--color-text-muted)"
+							>(optional · up to 4)</span
+						>
+					</legend>
 					<input
 						id="photo"
 						type="file"
 						accept="image/jpeg,image/png"
+						multiple
 						class="field"
 						aria-describedby="photo-help"
 					/>
 					<p id="photo-help" class="text-sm text-(--color-text-muted)">
-						JPEG or PNG · up to 10 MiB and 4 megapixels. Your photo keeps its shape.
+						JPEG or PNG · up to 4 photos (10 MiB and 4 megapixels each, 20 MiB total).
 					</p>
-					<img id="photo-preview" class="block h-auto w-full rounded-lg" alt="" hidden />
-					<p id="photo-filename" class="text-sm text-(--color-text-muted)"></p>
-					<label for="image-alt" class="field-label">image description</label>
-					<textarea
-						id="image-alt"
-						class="field"
-						rows="3"
-						maxlength="4000"
-						placeholder="describe what’s in the photo for someone who can’t see it."></textarea>
+					<div id="attachments-list" class="flex flex-col gap-3"></div>
 				</fieldset>
 				<div>
 					<div class="mb-3 flex items-center justify-between gap-4">
@@ -321,6 +312,57 @@ export const prerender = true;
 </style>
 
 <style>
+	#attachments-list :global(.attachment-card) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 0.875rem;
+		border-radius: 0.5rem;
+		border: 1px solid rgb(168 153 132 / 0.3);
+		background: rgb(235 219 178 / 0.04);
+	}
+	#attachments-list :global(.attachment-header) {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	#attachments-list :global(.attachment-thumb) {
+		width: 4.5rem;
+		height: 3.5rem;
+		flex-shrink: 0;
+		border-radius: 0.375rem;
+		object-fit: cover;
+		background: rgb(0 0 0 / 0.25);
+	}
+	#attachments-list :global(.attachment-meta) {
+		flex: 1;
+		min-width: 0;
+		font-size: 0.875rem;
+		color: var(--color-text-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#attachments-list :global(.attachment-actions) {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		flex-shrink: 0;
+	}
+	#attachments-list :global(.attachment-btn) {
+		padding: 0.25rem 0.5rem;
+		border-radius: 0.375rem;
+		border: 1px solid rgb(168 153 132 / 0.3);
+		font-size: 0.8125rem;
+		color: var(--color-text-muted);
+	}
+	#attachments-list :global(.attachment-btn:hover:not(:disabled)) {
+		color: var(--color-text);
+		border-color: var(--color-text);
+	}
+	#attachments-list :global(.attachment-btn:disabled) {
+		opacity: 0.35;
+	}
 	#preview.photo-post {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -332,6 +374,7 @@ export const prerender = true;
 	}
 	#preview :global(.photo-caption),
 	#preview :global(.photo-media),
+	#preview :global(.photo-bento),
 	#preview :global(.photo-footer) {
 		min-width: 0;
 	}
@@ -353,6 +396,30 @@ export const prerender = true;
 		max-width: none;
 		margin: 0;
 		border-radius: 0;
+	}
+	#preview :global(.photo-bento) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	#preview :global(.photo-bento-item) {
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border-radius: 0.375rem;
+		background: rgb(0 0 0 / 0.25);
+	}
+	#preview :global(.photo-bento[data-count="3"] .photo-bento-item:first-child) {
+		grid-row: span 2;
+		aspect-ratio: auto;
+	}
+	#preview :global(.photo-bento-image) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		margin: 0;
+		border-radius: 0;
+		object-fit: cover;
 	}
 	#preview :global(.photo-footer) {
 		display: flex;
@@ -393,12 +460,12 @@ export const prerender = true;
 			grid-area: footer;
 			align-self: end;
 		}
-		#preview.photo-post:not([data-split]) :global(.photo-media) {
+		#preview.photo-post[data-single]:not([data-split]) :global(.photo-media) {
 			justify-self: center;
 			width: fit-content;
 			max-width: 100%;
 		}
-		#preview.photo-post:not([data-split]) :global(.photo-image) {
+		#preview.photo-post[data-single]:not([data-split]) :global(.photo-image) {
 			max-height: 28rem;
 			width: auto;
 			max-width: 100%;
