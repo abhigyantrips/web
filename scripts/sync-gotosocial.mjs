@@ -9,7 +9,8 @@
 import { execFileSync } from "node:child_process";
 import { openAsBlob } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join, normalize, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = "content/snippets";
 const SITE = "https://abhi.now";
@@ -19,6 +20,7 @@ const DRY_RUN = process.env.DRY_RUN === "true";
 // Ignore snippets published before this workflow was deployed (2026-12-09T11:19:21Z).
 const SINCE = Number(process.env.GTS_SINCE) || 1796815161;
 const SNIPPET_ID = /^\d{10}$/;
+const SNIPPET_ASSET_ID = /^(\d{10})(?:-[\w-]+)?$/;
 const MEDIA_TYPES = {
 	".jpg": "image/jpeg",
 	".jpeg": "image/jpeg",
@@ -31,20 +33,60 @@ const MARKER = new RegExp(
 );
 
 function parseScalar(value) {
-	if (value.startsWith('"')) return JSON.parse(value);
-	if (value.startsWith("'")) return value.slice(1, -1).replaceAll("''", "'");
-	return value.trim();
+	const trimmed = value.trim();
+	if (trimmed.startsWith('"')) return JSON.parse(trimmed);
+	if (trimmed.startsWith("'")) return trimmed.slice(1, -1).replaceAll("''", "'");
+	return trimmed;
 }
 
-function parseSnippet(source) {
-	const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-	const data = {};
-	for (const line of frontmatter?.[1].split(/\r?\n/) ?? []) {
-		const field = line.match(/^(\w+):\s*(.*)$/);
-		if (!field) throw new Error(`Unsupported snippet frontmatter: ${line}`);
-		data[field[1]] = parseScalar(field[2]);
+export function parseSnippet(source) {
+	const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+	const attachments = [];
+	if (frontmatter) {
+		let inAttachments = false;
+		let current = null;
+		const flush = () => {
+			if (!current) return;
+			if (!current.src || !current.alt) {
+				throw new Error(`Incomplete snippet attachment frontmatter: ${JSON.stringify(current)}`);
+			}
+			attachments.push(current);
+			current = null;
+		};
+		for (const line of frontmatter[1].split(/\r?\n/)) {
+			if (!line.trim() || /^\s*#/.test(line)) continue;
+			if (/^attachments:\s*(?:\[\s*\])?\s*$/.test(line)) {
+				flush();
+				inAttachments = !line.includes("[]");
+				continue;
+			}
+			if (inAttachments) {
+				const itemStart = line.match(/^\s+-\s*(?:(\w+):\s*(.*))?$/);
+				if (itemStart) {
+					flush();
+					current = {};
+					if (itemStart[1]) {
+						if (itemStart[1] !== "src" && itemStart[1] !== "alt") {
+							throw new Error(`Unsupported snippet attachment field: ${line}`);
+						}
+						current[itemStart[1]] = parseScalar(itemStart[2] ?? "");
+					}
+					continue;
+				}
+				const nested = line.match(/^\s+(\w+):\s*(.*)$/);
+				if (nested && current) {
+					if (nested[1] !== "src" && nested[1] !== "alt") {
+						throw new Error(`Unsupported snippet attachment field: ${line}`);
+					}
+					current[nested[1]] = parseScalar(nested[2]);
+					continue;
+				}
+			}
+			throw new Error(`Unsupported snippet frontmatter: ${line}`);
+		}
+		flush();
 	}
-	return { data, body: source.slice(frontmatter?.[0].length ?? 0).trim() };
+	return { data: { attachments }, body: source.slice(frontmatter?.[0].length ?? 0).trim() };
 }
 
 async function readSnippets() {
@@ -69,11 +111,22 @@ function git(...args) {
 
 function changedIds(base, head, snippets) {
 	const ids = new Set();
+	const assetOwners = new Map();
+	for (const snippet of snippets.values()) {
+		for (const attachment of snippet.data.attachments) {
+			const assetPath = normalize(join(snippet.dir, attachment.src));
+			assetOwners.set(assetPath, [...(assetOwners.get(assetPath) ?? []), snippet.id]);
+		}
+	}
 	const paths = git("diff", "--name-only", "--no-renames", base, head, "--", ROOT).split("\n");
 	for (const path of paths) {
-		const id = basename(path, extname(path));
-		if (SNIPPET_ID.test(id)) {
-			ids.add(id);
+		if (!path) continue;
+		const normalizedPath = normalize(path);
+		for (const ownerId of assetOwners.get(normalizedPath) ?? []) ids.add(ownerId);
+		const stem = basename(path, extname(path));
+		const assetMatch = stem.match(SNIPPET_ASSET_ID);
+		if (assetMatch) {
+			ids.add(assetMatch[1]);
 		} else if (basename(path) === "_collection.json") {
 			// Renamed collections change every post's footer link.
 			let before;
@@ -165,12 +218,12 @@ async function waitForMedia(id) {
 	throw new Error(`Timed out waiting for media ${id} to finish processing`);
 }
 
-async function uploadImage({ dir, data }) {
-	const imagePath = join(dir, data.image);
+async function uploadAttachment(dir, attachment) {
+	const imagePath = join(dir, attachment.src);
 	const type = MEDIA_TYPES[extname(imagePath).toLowerCase()];
 	const form = new FormData();
 	form.set("file", await openAsBlob(imagePath, type ? { type } : undefined), basename(imagePath));
-	form.set("description", data.imageAlt);
+	form.set("description", attachment.alt);
 	const { status, data: media } = await request("POST", "/api/v2/media", form);
 	if (status === 202 || !media.url) await waitForMedia(media.id);
 	return media.id;
@@ -186,14 +239,11 @@ function splitExisting(existing = []) {
 async function needsUpdate(snippet, status) {
 	const source = await api("GET", `/api/v1/statuses/${status.id}/source`);
 	if ((source.text ?? "").trim() !== statusText(snippet)) return true;
-	const attachments = status.media_attachments ?? [];
-	const hasImage = Boolean(snippet.data.image);
-	if (attachments.length !== (hasImage ? 1 : 0)) return true;
-	if (
-		hasImage &&
-		(attachments[0].description ?? "").trim() !== (snippet.data.imageAlt ?? "").trim()
-	) {
-		return true;
+	const remote = status.media_attachments ?? [];
+	const local = snippet.data.attachments;
+	if (remote.length !== local.length) return true;
+	for (let index = 0; index < local.length; index++) {
+		if ((remote[index].description ?? "").trim() !== local[index].alt.trim()) return true;
 	}
 	return false;
 }
@@ -203,11 +253,15 @@ async function upsert(snippet, existing = []) {
 	console.log(`${current ? "edit" : "create"} #${snippet.id}`);
 	for (const duplicate of duplicates) await remove(snippet.id, duplicate);
 	if (DRY_RUN) return;
+	const mediaIds = [];
+	for (const attachment of snippet.data.attachments) {
+		mediaIds.push(await uploadAttachment(snippet.dir, attachment));
+	}
 	const status = {
 		status: statusText(snippet),
 		content_type: "text/markdown",
 		language: "en",
-		media_ids: snippet.data.image ? [await uploadImage(snippet)] : [],
+		media_ids: mediaIds,
 	};
 	if (current) {
 		await api("PUT", `/api/v1/statuses/${current.id}`, status);
@@ -221,38 +275,44 @@ async function remove(id, status) {
 	if (!DRY_RUN) await api("DELETE", `/api/v1/statuses/${status.id}`);
 }
 
-if (!TOKEN) throw new Error("GTS_TOKEN is required");
+async function main() {
+	if (!TOKEN) throw new Error("GTS_TOKEN is required");
 
-const args = process.argv.slice(2);
-const snippets = await readSnippets();
-const statuses = await mirroredStatuses();
+	const args = process.argv.slice(2);
+	const snippets = await readSnippets();
+	const statuses = await mirroredStatuses();
 
-if (args[0] === "--all") {
-	for (const id of [...snippets.keys()].sort()) {
-		const snippet = snippets.get(id);
-		const existing = statuses.get(id);
-		if (!existing) {
-			await upsert(snippet);
-		} else {
-			const { current, duplicates } = splitExisting(existing);
-			if (await needsUpdate(snippet, current)) {
-				await upsert(snippet, existing);
+	if (args[0] === "--all") {
+		for (const id of [...snippets.keys()].sort()) {
+			const snippet = snippets.get(id);
+			const existing = statuses.get(id);
+			if (!existing) {
+				await upsert(snippet);
 			} else {
-				for (const duplicate of duplicates) await remove(id, duplicate);
+				const { current, duplicates } = splitExisting(existing);
+				if (await needsUpdate(snippet, current)) {
+					await upsert(snippet, existing);
+				} else {
+					for (const duplicate of duplicates) await remove(id, duplicate);
+				}
 			}
 		}
-	}
-	for (const [id, posts] of statuses) {
-		if (!snippets.has(id)) for (const status of posts) await remove(id, status);
-	}
-} else if (args.length === 2) {
-	for (const id of [...changedIds(args[0], args[1], snippets)].sort()) {
-		if (snippets.has(id)) {
-			await upsert(snippets.get(id), statuses.get(id));
-		} else {
-			for (const status of statuses.get(id) ?? []) await remove(id, status);
+		for (const [id, posts] of statuses) {
+			if (!snippets.has(id)) for (const status of posts) await remove(id, status);
 		}
+	} else if (args.length === 2) {
+		for (const id of [...changedIds(args[0], args[1], snippets)].sort()) {
+			if (snippets.has(id)) {
+				await upsert(snippets.get(id), statuses.get(id));
+			} else {
+				for (const status of statuses.get(id) ?? []) await remove(id, status);
+			}
+		}
+	} else {
+		throw new Error("Usage: sync-gotosocial.mjs <base> <head> | --all");
 	}
-} else {
-	throw new Error("Usage: sync-gotosocial.mjs <base> <head> | --all");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+	await main();
 }
