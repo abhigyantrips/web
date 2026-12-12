@@ -196,10 +196,11 @@ const entries = await Promise.all(
 						</header>
 						<div class="snippets-post-main">
 							<div class="e-content snippets-post-body prose-content">
-								{post.data.type === "photos" && (
+								<Content />
+								{post.data.attachments.length === 1 && (
 									<Image
-										src={post.data.image}
-										alt={post.data.imageAlt}
+										src={post.data.attachments[0].src}
+										alt={post.data.attachments[0].alt}
 										widths={[320, 480, 640, 960]}
 										sizes="calc(100vw - 28px)"
 										loading="lazy"
@@ -207,7 +208,26 @@ const entries = await Promise.all(
 										class="u-photo snippets-photo"
 									/>
 								)}
-								<Content />
+								{post.data.attachments.length > 1 && (
+									<div
+										class="snippets-photo-grid"
+										data-count={String(post.data.attachments.length)}
+									>
+										{post.data.attachments.map((attachment) => (
+											<div class="snippets-photo-tile">
+												<Image
+													src={attachment.src}
+													alt={attachment.alt}
+													widths={[320, 480, 640, 960]}
+													sizes="calc(50vw - 18px)"
+													loading="lazy"
+													decoding="async"
+													class="u-photo"
+												/>
+											</div>
+										))}
+									</div>
+								)}
 							</div>
 							<footer class="snippets-post-footer">
 								<a

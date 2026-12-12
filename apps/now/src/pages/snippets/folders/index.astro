@@ -43,7 +43,6 @@ for (const { post } of feed) {
 		{
 			collections.map((collection) => {
 				const count = counts.get(collection.id) ?? 0;
-				const noun = collection.data.type === "photos" ? "photo" : "sticky note";
 				return (
 					<a
 						class="group flex flex-col gap-0.5 rounded-2xl bg-(--color-text)/10 p-4 hover:scale-105"
@@ -51,8 +50,7 @@ for (const { post } of feed) {
 					>
 						<span>{collection.data.name}</span>
 						<span class="mb-1 text-sm text-(--color-text-muted)">
-							{count} {noun}
-							{count === 1 ? "" : "s"}
+							{count} {count === 1 ? "snippet" : "snippets"}
 						</span>
 						<span class="line-clamp-2 text-sm text-(--color-text-muted)">
 							{collection.data.description}

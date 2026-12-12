@@ -22,15 +22,19 @@ export async function renderEntryHtml<C extends CollectionKey>(
 	const html = await renderer.renderToString(Content);
 	if (entry.collection === "snippets") {
 		const snippet = entry as CollectionEntry<"snippets">;
-		if (snippet.data.type === "photos") {
-			const image = await renderer.renderToString(Image, {
-				props: {
-					src: snippet.data.image,
-					alt: snippet.data.imageAlt,
-					width: Math.min(960, snippet.data.image.width),
-				},
-			});
-			return image + html;
+		if (snippet.data.attachments.length > 0) {
+			const images = await Promise.all(
+				snippet.data.attachments.map((attachment) =>
+					renderer.renderToString(Image, {
+						props: {
+							src: attachment.src,
+							alt: attachment.alt,
+							width: Math.min(960, attachment.src.width),
+						},
+					})
+				)
+			);
+			return html + images.join("");
 		}
 	}
 	return html;

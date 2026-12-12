@@ -23,14 +23,14 @@ const entries = await Promise.all(
 		return { post, collection, Content, date, publishedDate, publishedTime };
 	})
 );
-const hasPhotos = entries.some(({ post }) => post.data.type === "photos");
+const hasPhotos = entries.some(({ post }) => post.data.attachments.length > 0);
 ---
 
 <div class="h-feed flex flex-col gap-4">
 	<span class="p-name sr-only">{name}</span>
 	{
 		entries.map(({ post, collection, Content, date, publishedDate, publishedTime }) =>
-			post.data.type === "photos" ? (
+			post.data.attachments.length > 0 ? (
 				<PhotoSnippet
 					id={post.id}
 					data={post.data}
