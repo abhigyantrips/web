@@ -4,28 +4,28 @@ import PageLayout from "@now/layouts/page-layout.astro";
 ---
 
 <PageLayout route="/snippets">
-	<div class="-mt-5 mb-6 flex justify-end gap-2">
-		<a
-			href="/snippets/folders"
-			class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
-		>
-			<span
-				class="btn-icon size-4.25 shrink-0"
-				style="--icon-url: url(/icons/folder-empty.svg)"
-				aria-hidden="true"></span>
-			View All Folders
-		</a>
-		<a
-			href="/snippets/feed.xml"
-			class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
-		>
-			<span
-				class="btn-icon size-4 shrink-0"
-				style="--icon-url: url(/icons/rss.svg)"
-				aria-hidden="true"></span>
-			Follow RSS Feed
-		</a>
-	</div>
+	<a
+		slot="actions"
+		href="/snippets/folders"
+		class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+	>
+		<span
+			class="btn-icon size-4.25 shrink-0"
+			style="--icon-url: url(/icons/folder-empty.svg)"
+			aria-hidden="true"></span>
+		<span><span class="hidden sm:inline">View </span>All Folders</span>
+	</a>
+	<a
+		slot="actions"
+		href="/snippets/feed.xml"
+		class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+	>
+		<span
+			class="btn-icon size-4 shrink-0"
+			style="--icon-url: url(/icons/rss.svg)"
+			aria-hidden="true"></span>
+		<span><span class="hidden sm:inline">Follow </span>RSS Feed</span>
+	</a>
 	<SnippetFeed />
 </PageLayout>
 

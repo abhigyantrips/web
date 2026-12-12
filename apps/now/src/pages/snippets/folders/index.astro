@@ -17,28 +17,28 @@ for (const { post } of feed) {
 	description="all the different collections of snippets."
 	icon="/icons/folder-empty.svg"
 >
-	<div class="-mt-5 mb-6 flex justify-end gap-2">
-		<a
-			href="/snippets"
-			class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
-		>
-			<span
-				class="btn-icon size-4 shrink-0"
-				style="--icon-url: url(/icons/file-list.svg)"
-				aria-hidden="true"></span>
-			View Latest Snippets
-		</a>
-		<a
-			href="/snippets/feed.xml"
-			class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
-		>
-			<span
-				class="btn-icon size-4 shrink-0"
-				style="--icon-url: url(/icons/rss.svg)"
-				aria-hidden="true"></span>
-			Follow RSS Feed
-		</a>
-	</div>
+	<a
+		slot="actions"
+		href="/snippets"
+		class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+	>
+		<span
+			class="btn-icon size-4 shrink-0"
+			style="--icon-url: url(/icons/file-list.svg)"
+			aria-hidden="true"></span>
+		<span><span class="hidden sm:inline">View </span>Latest Snippets</span>
+	</a>
+	<a
+		slot="actions"
+		href="/snippets/feed.xml"
+		class="feed-action-btn inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+	>
+		<span
+			class="btn-icon size-4 shrink-0"
+			style="--icon-url: url(/icons/rss.svg)"
+			aria-hidden="true"></span>
+		<span><span class="hidden sm:inline">Follow </span>RSS Feed</span>
+	</a>
 	<div class="grid grid-flow-row grid-cols-1 items-baseline gap-4 md:grid-cols-2">
 		{
 			collections.map((collection) => {
