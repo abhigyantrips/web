@@ -3,8 +3,13 @@ import { marked } from "marked";
 import { OWNER, REPO } from "../lib/config";
 import { readDraft, storeDraft } from "../lib/draft-store";
 import { epochFromLocal, localDateTime, slugify } from "../lib/editor-utils";
-import type { Collection, ExistingSnippet, PublishedCommit } from "../lib/github";
-import { MAX_IMAGE_BYTES } from "../lib/publish-limits";
+import type {
+	Collection,
+	ExistingSnippet,
+	PublishAttachmentInput,
+	PublishedCommit,
+} from "../lib/github";
+import { MAX_ATTACHMENTS, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES } from "../lib/publish-limits";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>("snippet-form");
@@ -15,9 +20,9 @@ const newFields = $<HTMLFieldSetElement>("new-collection");
 const name = $<HTMLInputElement>("collection-name");
 const permalink = $<HTMLInputElement>("collection-permalink");
 const description = $<HTMLTextAreaElement>("collection-description-input");
-const collectionType = $<HTMLSelectElement>("collection-type");
 const photoInput = $<HTMLInputElement>("photo");
-const imageAlt = $<HTMLTextAreaElement>("image-alt");
+const attachmentsList = $("attachments-list");
+const attachmentsCount = $("attachments-count");
 const publish = $<HTMLButtonElement>("publish");
 const preview = $("preview");
 const errorBox = $("publish-error");
@@ -43,6 +48,16 @@ const DRAFT_KEY = "chhotu:snippet-draft:v1";
 const COLLECTIONS_KEY = "chhotu:collections:v1";
 const SNIPPETS_KEY = "chhotu:snippets:v1";
 
+type EditorAttachment = {
+	id: string;
+	file?: File;
+	existingFile?: string;
+	previewUrl: string;
+	name: string;
+	alt: string;
+	orientation: "portrait" | "landscape";
+};
+
 let authenticated = false;
 let busy = false;
 let loadingList = false;
@@ -51,18 +66,20 @@ let collections: Collection[] = [];
 let snippets: ExistingSnippet[] = [];
 let selectedFilter = "all";
 let editing: ExistingSnippet | null = null;
-let selectedImage: File | null = null;
-let imageUrl = "";
-let existingImageUrl = "";
-let imageOrientation: "portrait" | "landscape" = "portrait";
+let attachments: EditorAttachment[] = [];
 let requestId: string = crypto.randomUUID();
 let slugEdited = false;
 let previousCollection = "";
 
+type DraftAttachment = {
+	file: File;
+	alt: string;
+};
+
 type Draft = {
 	selectedCollection?: Collection;
 	savedAt?: number;
-	type?: string;
+	attachments?: DraftAttachment[];
 	image?: File | null;
 	imageAlt?: string;
 	collection: string;
@@ -75,36 +92,125 @@ type Draft = {
 	slugEdited: boolean;
 };
 
-function isPhoto() {
-	return (
-		(collection.value === "__new__"
-			? collectionType.value
-			: collections.find((c) => c.folder === collection.value)?.type) === "photos"
-	);
+function clearAttachments() {
+	for (const item of attachments) {
+		if (item.file && item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+	}
+	attachments = [];
 }
-function hasKeptExistingPhoto() {
-	return Boolean(editing && existingImageUrl && isPhoto());
+
+function updateBodyRequirement() {
+	const hasMedia = attachments.length > 0;
+	body.required = !hasMedia;
+	body.placeholder = hasMedia ? "an optional Markdown caption…" : "what’s on your mind?";
+	$("body-label").textContent = hasMedia ? "caption (optional)" : "what?";
 }
-function activeImageSrc() {
-	return imageUrl || (hasKeptExistingPhoto() ? existingImageUrl : "");
-}
-function showImage() {
-	if (imageUrl) URL.revokeObjectURL(imageUrl);
-	imageUrl = selectedImage ? URL.createObjectURL(selectedImage) : "";
-	imageOrientation = "portrait";
-	const src = activeImageSrc();
-	const image = $<HTMLImageElement>("photo-preview");
-	image.hidden = !src;
-	if (src) image.src = src;
-	else image.removeAttribute("src");
-	image.alt = imageAlt.value;
-	$("photo-filename").textContent =
-		selectedImage?.name ??
-		(hasKeptExistingPhoto() && editing?.imageFile ? `current: ${editing.imageFile}` : "");
-	$("photo-help").textContent = hasKeptExistingPhoto()
-		? "choose a new JPEG or PNG to replace the current photo, or leave empty to keep it."
-		: "JPEG or PNG · up to 10 MiB and 4 megapixels. Your photo keeps its shape.";
-	photoInput.required = isPhoto() && !selectedImage && !hasKeptExistingPhoto();
+
+function renderAttachments() {
+	attachmentsCount.textContent = attachments.length
+		? `(${attachments.length} of ${MAX_ATTACHMENTS})`
+		: `(optional · up to ${MAX_ATTACHMENTS})`;
+	photoInput.disabled = attachments.length >= MAX_ATTACHMENTS;
+	attachmentsList.replaceChildren();
+	const fragment = document.createDocumentFragment();
+	attachments.forEach((item, index) => {
+		const card = document.createElement("div");
+		card.className = "attachment-card";
+
+		const header = document.createElement("div");
+		header.className = "attachment-header";
+
+		const thumb = document.createElement("img");
+		thumb.className = "attachment-thumb";
+		thumb.src = item.previewUrl;
+		thumb.alt = item.alt;
+		thumb.addEventListener(
+			"load",
+			() => {
+				if (thumb.naturalWidth && thumb.naturalHeight) {
+					item.orientation = thumb.naturalWidth > thumb.naturalHeight ? "landscape" : "portrait";
+					if (!preview.hidden) renderPreview();
+				}
+			},
+			{ once: true }
+		);
+
+		const meta = document.createElement("span");
+		meta.className = "attachment-meta";
+		meta.textContent = item.existingFile ? `current: ${item.name}` : item.name;
+		meta.title = item.name;
+
+		const actions = document.createElement("div");
+		actions.className = "attachment-actions";
+
+		const upBtn = document.createElement("button");
+		upBtn.type = "button";
+		upBtn.className = "attachment-btn";
+		upBtn.textContent = "↑";
+		upBtn.ariaLabel = `move photo ${index + 1} up`;
+		upBtn.disabled = index === 0;
+		upBtn.addEventListener("click", () => {
+			if (index === 0) return;
+			[attachments[index - 1], attachments[index]] = [attachments[index], attachments[index - 1]];
+			renderAttachments();
+			changed();
+		});
+
+		const downBtn = document.createElement("button");
+		downBtn.type = "button";
+		downBtn.className = "attachment-btn";
+		downBtn.textContent = "↓";
+		downBtn.ariaLabel = `move photo ${index + 1} down`;
+		downBtn.disabled = index === attachments.length - 1;
+		downBtn.addEventListener("click", () => {
+			if (index >= attachments.length - 1) return;
+			[attachments[index + 1], attachments[index]] = [attachments[index], attachments[index + 1]];
+			renderAttachments();
+			changed();
+		});
+
+		const removeBtn = document.createElement("button");
+		removeBtn.type = "button";
+		removeBtn.className = "attachment-btn";
+		removeBtn.textContent = "remove";
+		removeBtn.ariaLabel = `remove photo ${index + 1}`;
+		removeBtn.addEventListener("click", () => {
+			if (item.file && item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+			attachments.splice(index, 1);
+			renderAttachments();
+			changed();
+		});
+
+		actions.append(upBtn, downBtn, removeBtn);
+		header.append(thumb, meta, actions);
+
+		const altLabel = document.createElement("label");
+		const altId = `attachment-alt-${item.id}`;
+		altLabel.htmlFor = altId;
+		altLabel.className = "field-label";
+		altLabel.textContent =
+			`image description ${attachments.length > 1 ? `#${index + 1}` : ""}`.trim();
+
+		const altInput = document.createElement("textarea");
+		altInput.id = altId;
+		altInput.className = "field";
+		altInput.rows = 2;
+		altInput.maxLength = 4000;
+		altInput.required = true;
+		altInput.placeholder = "describe what’s in the photo for someone who can’t see it.";
+		altInput.value = item.alt;
+		altInput.addEventListener("input", () => {
+			item.alt = altInput.value;
+			thumb.alt = item.alt;
+			changed();
+		});
+
+		card.append(header, altLabel, altInput);
+		fragment.append(card);
+	});
+	attachmentsList.append(fragment);
+	updateBodyRequirement();
+	if (!preview.hidden) renderPreview();
 }
 function readLocal<T>(key: string): T | null {
 	try {
@@ -133,9 +239,9 @@ function draft(): Draft {
 	return {
 		selectedCollection: collections.find((c) => c.folder === collection.value),
 		savedAt: Date.now(),
-		type: collectionType.value,
-		image: selectedImage,
-		imageAlt: imageAlt.value,
+		attachments: attachments
+			.filter((item): item is EditorAttachment & { file: File } => item.file instanceof Blob)
+			.map((item) => ({ file: item.file, alt: item.alt })),
 		collection: collection.value,
 		body: body.value,
 		datetime: datetime.value,
@@ -153,14 +259,16 @@ function hasMeaningfulDraft(value: Draft | null | undefined) {
 		value.name?.trim() ||
 		value.description?.trim() ||
 		value.imageAlt?.trim() ||
-		value.image instanceof Blob
+		value.image instanceof Blob ||
+		(Array.isArray(value.attachments) && value.attachments.length > 0)
 	);
 }
 async function saveDraft() {
 	if (editing) return;
 	const value = draft();
 	// Text-only fallback also migrates the original localStorage drafts.
-	const localSaved = !selectedImage && writeLocal(DRAFT_KEY, value);
+	const hasFiles = (value.attachments?.length ?? 0) > 0;
+	const localSaved = !hasFiles && writeLocal(DRAFT_KEY, value);
 	try {
 		await storeDraft(value, "snippet");
 		removeLocal(DRAFT_KEY);
@@ -180,10 +288,9 @@ async function clearSavedDraft() {
 			"published or cleared, but device storage could not be cleared. an old draft may reappear."
 		);
 	}
-	selectedImage = null;
+	clearAttachments();
 	photoInput.value = "";
-	imageAlt.value = "";
-	showImage();
+	renderAttachments();
 }
 function showError(message: string, link?: string) {
 	errorBox.replaceChildren(document.createTextNode(message));
@@ -246,14 +353,7 @@ function updateNewFields() {
 	$("collection-description").textContent = isNew
 		? "created together with your snippet."
 		: (collections.find((c) => c.folder === collection.value)?.description ?? "");
-	const photos = isPhoto();
-	const fields = $<HTMLFieldSetElement>("photo-fields");
-	fields.hidden = fields.disabled = !photos;
-	imageAlt.required = photos;
-	showImage();
-	body.required = !photos;
-	body.placeholder = photos ? "an optional Markdown caption…" : "what’s on your mind?";
-	$("body-label").textContent = photos ? "caption (optional)" : "what?";
+	updateBodyRequirement();
 	if (!preview.hidden) renderPreview();
 }
 function fillCollections(selected = collection.value) {
@@ -294,20 +394,21 @@ function renderPreview() {
 		],
 		FORBID_ATTR: ["style", "id", "name"],
 	});
-	const photo = isPhoto();
-	const src = activeImageSrc();
+	const hasMedia = attachments.length > 0;
+	const isSingle = attachments.length === 1;
 	const hasCaption = Boolean(body.value.trim());
-	if (!photo && !hasCaption) {
+	if (!hasMedia && !hasCaption) {
 		const p = document.createElement("p");
 		p.className = "text-(--color-text-muted)";
 		p.textContent = "your words will appear here.";
 		preview.append(p);
 	}
-	preview.classList.toggle("photo-post", photo);
-	preview.toggleAttribute("data-split", photo && hasCaption && Boolean(src));
-	if (photo) preview.dataset.orientation = imageOrientation;
+	preview.classList.toggle("photo-post", hasMedia);
+	preview.toggleAttribute("data-single", isSingle);
+	preview.toggleAttribute("data-split", isSingle && hasCaption);
+	if (isSingle) preview.dataset.orientation = attachments[0].orientation;
 	else delete preview.dataset.orientation;
-	if (photo) {
+	if (hasMedia) {
 		const captionNodes = Array.from(preview.childNodes);
 		preview.replaceChildren();
 		if (hasCaption) {
@@ -316,23 +417,39 @@ function renderPreview() {
 			caption.append(...captionNodes);
 			preview.append(caption);
 		}
-		if (src) {
+		if (isSingle) {
+			const item = attachments[0];
 			const media = document.createElement("div");
 			media.className = "photo-media";
 			const image = document.createElement("img");
-			image.src = src;
-			image.alt = imageAlt.value;
+			image.src = item.previewUrl;
+			image.alt = item.alt;
 			image.className = "photo-image";
 			const syncOrientation = () => {
 				if (!image.naturalWidth || !image.naturalHeight) return;
-				imageOrientation = image.naturalWidth > image.naturalHeight ? "landscape" : "portrait";
-				if (preview.classList.contains("photo-post"))
-					preview.dataset.orientation = imageOrientation;
+				item.orientation = image.naturalWidth > image.naturalHeight ? "landscape" : "portrait";
+				if (preview.classList.contains("photo-post") && attachments.length === 1)
+					preview.dataset.orientation = item.orientation;
 			};
 			image.addEventListener("load", syncOrientation, { once: true });
 			media.append(image);
 			preview.append(media);
 			if (image.complete) syncOrientation();
+		} else {
+			const bento = document.createElement("div");
+			bento.className = "photo-bento";
+			bento.dataset.count = String(attachments.length);
+			for (const item of attachments) {
+				const cell = document.createElement("div");
+				cell.className = "photo-bento-item";
+				const image = document.createElement("img");
+				image.src = item.previewUrl;
+				image.alt = item.alt;
+				image.className = "photo-bento-image";
+				cell.append(image);
+				bento.append(cell);
+			}
+			preview.append(bento);
 		}
 		const footer = document.createElement("footer");
 		footer.className = "photo-footer";
@@ -412,7 +529,7 @@ function renderSnippetsList() {
 		const colName = colByFolder.get(s.collection)?.name.toLowerCase() ?? "";
 		return (
 			s.body.toLowerCase().includes(query) ||
-			(s.imageAlt?.toLowerCase().includes(query) ?? false) ||
+			s.attachments.some((a) => a.alt.toLowerCase().includes(query)) ||
 			String(s.epoch).includes(query) ||
 			colName.includes(query) ||
 			s.collection.toLowerCase().includes(query)
@@ -453,13 +570,14 @@ function renderSnippetsList() {
 		const meta = document.createElement("div");
 		meta.className = "item-card-meta";
 
+		const hasPhotos = snippet.attachments.length > 0;
 		const leftMeta = document.createElement("span");
 		leftMeta.className = "inline-flex items-center gap-1.5";
 		const folderIcon = document.createElement("span");
 		folderIcon.className = "icon size-4";
 		folderIcon.style.setProperty(
 			"--icon-url",
-			snippet.type === "photos" ? "url(/icons/photo.svg)" : "url(/icons/folder-empty.svg)"
+			hasPhotos ? "url(/icons/photo.svg)" : "url(/icons/folder-empty.svg)"
 		);
 		folderIcon.setAttribute("aria-hidden", "true");
 		leftMeta.append(folderIcon, document.createTextNode(col?.name ?? snippet.collection));
@@ -476,8 +594,10 @@ function renderSnippetsList() {
 		excerpt.className = "item-card-excerpt";
 		if (snippet.body.trim()) {
 			excerpt.textContent = snippet.body.trim();
-		} else if (snippet.imageAlt) {
-			excerpt.textContent = `[photo] ${snippet.imageAlt}`;
+		} else if (hasPhotos) {
+			const label =
+				snippet.attachments.length === 1 ? "photo" : `${snippet.attachments.length} photos`;
+			excerpt.textContent = `[${label}] ${snippet.attachments[0].alt}`;
 		} else {
 			excerpt.textContent = "(empty snippet)";
 		}
@@ -486,8 +606,8 @@ function renderSnippetsList() {
 		footer.className = "item-card-meta mt-1";
 		const hint = document.createElement("span");
 		hint.textContent =
-			snippet.type === "photos" && snippet.imageAlt && snippet.body.trim()
-				? `photo: ${snippet.imageAlt}`
+			hasPhotos && snippet.body.trim()
+				? `${snippet.attachments.length === 1 ? "photo" : `${snippet.attachments.length} photos`}: ${snippet.attachments[0].alt}`
 				: "";
 		hint.className = "truncate max-w-[75%]";
 		const cue = document.createElement("span");
@@ -516,23 +636,43 @@ async function restoreSavedNewDraft() {
 		collections.push(saved.selectedCollection);
 	fillCollections(saved?.collection ?? "");
 	datetime.value = localDateTime();
-	selectedImage = null;
+	clearAttachments();
 	photoInput.value = "";
-	imageAlt.value = "";
 	body.value = "";
 	name.value = "";
 	permalink.value = "";
 	description.value = "";
-	collectionType.value = "text";
 	slugEdited = false;
 	requestId = crypto.randomUUID();
 	draftStatus.textContent = "Markdown welcome.";
 
 	let hadDraft = false;
 	if (saved && typeof saved.body === "string") {
-		collectionType.value = saved.type === "photos" ? "photos" : "text";
-		selectedImage = saved.image instanceof Blob ? (saved.image as File) : null;
-		imageAlt.value = saved.imageAlt ?? "";
+		if (Array.isArray(saved.attachments)) {
+			for (const item of saved.attachments.slice(0, MAX_ATTACHMENTS)) {
+				if (item?.file instanceof Blob) {
+					const file = item.file as File;
+					attachments.push({
+						id: crypto.randomUUID(),
+						file,
+						previewUrl: URL.createObjectURL(file),
+						name: file.name || "photo",
+						alt: typeof item.alt === "string" ? item.alt : "",
+						orientation: "portrait",
+					});
+				}
+			}
+		} else if (saved.image instanceof Blob) {
+			const file = saved.image as File;
+			attachments.push({
+				id: crypto.randomUUID(),
+				file,
+				previewUrl: URL.createObjectURL(file),
+				name: file.name || "photo",
+				alt: saved.imageAlt ?? "",
+				orientation: "portrait",
+			});
+		}
 		body.value = saved.body;
 		datetime.value = saved.datetime || localDateTime();
 		name.value = saved.name ?? "";
@@ -545,6 +685,7 @@ async function restoreSavedNewDraft() {
 		if (hadDraft) draftStatus.textContent = "picked up where you left off.";
 	}
 	previousCollection = collection.value === "__new__" ? "" : collection.value;
+	renderAttachments();
 	updateNewFields();
 	updateDetails();
 	return hadDraft;
@@ -552,17 +693,23 @@ async function restoreSavedNewDraft() {
 async function startEdit(snippet: ExistingSnippet) {
 	if (!editing) await saveDraft();
 	editing = snippet;
-	selectedImage = null;
+	clearAttachments();
 	photoInput.value = "";
-	existingImageUrl =
-		snippet.type === "photos" && snippet.imageFile
-			? `/api/snippets/image?collection=${encodeURIComponent(snippet.collection)}&file=${encodeURIComponent(snippet.imageFile)}`
-			: "";
+	for (const item of snippet.attachments) {
+		if (!item.file) continue;
+		attachments.push({
+			id: crypto.randomUUID(),
+			existingFile: item.file,
+			previewUrl: `/api/snippets/image?collection=${encodeURIComponent(snippet.collection)}&file=${encodeURIComponent(item.file)}`,
+			name: item.file,
+			alt: item.alt,
+			orientation: "portrait",
+		});
+	}
 	fillCollections(snippet.collection);
 	previousCollection = snippet.collection;
 	datetime.value = localDateTime(new Date(snippet.epoch * 1000));
 	body.value = snippet.body;
-	imageAlt.value = snippet.imageAlt ?? "";
 	name.value = "";
 	permalink.value = "";
 	description.value = "";
@@ -572,6 +719,7 @@ async function startEdit(snippet: ExistingSnippet) {
 	success.hidden = true;
 	draftStatus.textContent = "editing existing snippet — click save changes to commit.";
 	switchView(false);
+	renderAttachments();
 	updateNewFields();
 	updateDetails();
 	updateState();
@@ -580,7 +728,7 @@ async function startEdit(snippet: ExistingSnippet) {
 }
 async function exitEdit(target: "existing" | "editor") {
 	editing = null;
-	existingImageUrl = "";
+	clearAttachments();
 	errorBox.hidden = true;
 	switchView(false);
 	await restoreSavedNewDraft();
@@ -696,13 +844,18 @@ if (Array.isArray(cachedCols))
 	);
 const cachedSnippets = readLocal<ExistingSnippet[]>(SNIPPETS_KEY);
 if (Array.isArray(cachedSnippets))
-	snippets = cachedSnippets.filter(
-		(s) =>
-			s &&
-			typeof s.epoch === "number" &&
-			typeof s.collection === "string" &&
-			typeof s.body === "string"
-	);
+	snippets = cachedSnippets
+		.filter(
+			(s) =>
+				s &&
+				typeof s.epoch === "number" &&
+				typeof s.collection === "string" &&
+				typeof s.body === "string"
+		)
+		.map((s) => ({
+			...s,
+			attachments: Array.isArray(s.attachments) ? s.attachments : [],
+		}));
 
 async function initialize() {
 	form.inert = true;
@@ -734,22 +887,53 @@ $("cancel-edit-top").addEventListener("click", () => {
 	void exitEdit("existing");
 });
 photoInput.addEventListener("change", () => {
-	const file = photoInput.files?.[0];
-	if (!file) return;
-	if (!["image/jpeg", "image/png"].includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-		photoInput.value = "";
-		showError("choose a JPEG or PNG photo no larger than 10 MiB.");
+	const files = Array.from(photoInput.files ?? []);
+	photoInput.value = "";
+	if (!files.length) return;
+	const remaining = MAX_ATTACHMENTS - attachments.length;
+	if (remaining <= 0) {
+		showError(`you can attach up to ${MAX_ATTACHMENTS} photos.`);
 		return;
 	}
-	selectedImage = file;
-	showImage();
-	changed();
+	let totalBytes = attachments.reduce((sum, item) => sum + (item.file?.size ?? 0), 0);
+	let added = 0;
+	for (const file of files) {
+		if (attachments.length >= MAX_ATTACHMENTS) {
+			showError(`only the first ${MAX_ATTACHMENTS} photos were kept.`);
+			break;
+		}
+		if (!["image/jpeg", "image/png"].includes(file.type) || file.size > MAX_IMAGE_BYTES) {
+			showError("choose JPEG or PNG photos no larger than 10 MiB each.");
+			continue;
+		}
+		if (totalBytes + file.size > MAX_TOTAL_IMAGE_BYTES) {
+			showError("total newly attached photos cannot exceed 20 MiB.");
+			break;
+		}
+		totalBytes += file.size;
+		attachments.push({
+			id: crypto.randomUUID(),
+			file,
+			previewUrl: URL.createObjectURL(file),
+			name: file.name || "photo",
+			alt: "",
+			orientation: "portrait",
+		});
+		added++;
+	}
+	if (added > 0) {
+		renderAttachments();
+		changed();
+	}
 });
 form.addEventListener("input", (event) => {
-	if (event.target !== photoInput) changed();
+	if (event.target === photoInput) return;
+	if (event.target instanceof HTMLElement && event.target.closest("#attachments-list")) return;
+	changed();
 });
 form.addEventListener("change", (event) => {
 	if (event.target === photoInput) return;
+	if (event.target instanceof HTMLElement && event.target.closest("#attachments-list")) return;
 	updateNewFields();
 	changed();
 });
@@ -789,14 +973,19 @@ body.addEventListener("invalid", () => switchView(false));
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
 	if (busy || !authenticated || !head || !navigator.onLine) return;
-	if (!isPhoto() && !body.value.trim()) {
+	if (!body.value.trim() && attachments.length === 0) {
 		switchView(false);
 		body.focus();
-		showError("write a little something first.");
+		showError("write a little something or attach at least one photo.");
 		return;
 	}
-	if (isPhoto() && ((!selectedImage && !hasKeptExistingPhoto()) || !imageAlt.value.trim())) {
-		showError("choose a photo and describe what’s in it.");
+	if (attachments.some((item) => !item.alt.trim())) {
+		showError("describe every attached photo before publishing.");
+		return;
+	}
+	const totalNewBytes = attachments.reduce((sum, item) => sum + (item.file?.size ?? 0), 0);
+	if (totalNewBytes > MAX_TOTAL_IMAGE_BYTES) {
+		showError("total newly attached photos cannot exceed 20 MiB.");
 		return;
 	}
 	const epoch = epochFromLocal(datetime.value);
@@ -826,7 +1015,6 @@ form.addEventListener("submit", async (event) => {
 						name: name.value,
 						description: description.value,
 						permalink: permalink.value,
-						type: collectionType.value,
 					},
 				}
 			: {}),
@@ -838,15 +1026,20 @@ form.addEventListener("submit", async (event) => {
 	errorBox.hidden = true;
 	try {
 		if (!wasEditing) await saveDraft();
-		if (isPhoto()) {
-			payload.imageAlt = imageAlt.value;
-			if (selectedImage) {
-				const bytes = new Uint8Array(await selectedImage.arrayBuffer());
-				let binary = "";
-				for (let i = 0; i < bytes.length; i += 8192)
-					binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-				payload.image = { base64: btoa(binary) };
+		if (attachments.length > 0) {
+			const encoded: PublishAttachmentInput[] = [];
+			for (const item of attachments) {
+				if (item.existingFile) {
+					encoded.push({ existingFile: item.existingFile, alt: item.alt });
+				} else if (item.file) {
+					const bytes = new Uint8Array(await item.file.arrayBuffer());
+					let binary = "";
+					for (let i = 0; i < bytes.length; i += 8192)
+						binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+					encoded.push({ base64: btoa(binary), alt: item.alt });
+				}
 			}
+			payload.attachments = encoded;
 		}
 		const session = await sessionStatus();
 		if (!session.authenticated)
@@ -897,7 +1090,7 @@ form.addEventListener("submit", async (event) => {
 
 		if (wasEditing) {
 			editing = null;
-			existingImageUrl = "";
+			clearAttachments();
 			await restoreSavedNewDraft();
 			setPanel("existing");
 		} else {
@@ -993,13 +1186,13 @@ window.addEventListener("online", () => {
 });
 window.addEventListener("offline", updateState);
 window.addEventListener("pagehide", () => {
-	if (!editing && (body.value || name.value || selectedImage)) void saveDraft();
+	if (!editing && (body.value || name.value || attachments.length > 0)) void saveDraft();
 });
 document.addEventListener("visibilitychange", () => {
 	if (
 		!editing &&
 		document.visibilityState === "hidden" &&
-		(body.value || name.value || selectedImage)
+		(body.value || name.value || attachments.length > 0)
 	)
 		void saveDraft();
 });

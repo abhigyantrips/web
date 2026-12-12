@@ -2,24 +2,24 @@ import { BRANCH, CONTENT_ROOT, OWNER, REPO, SLUG } from "./config.ts";
 import { parseSnippetMarkdown } from "./editor-utils.ts";
 import { AppError } from "./errors.ts";
 import { validatePhoto } from "./photo.ts";
-
-export type CollectionType = "text" | "photos";
+import { MAX_ATTACHMENTS, MAX_TOTAL_IMAGE_BYTES } from "./publish-limits.ts";
 
 export interface Collection {
-	type: CollectionType;
 	folder: string;
 	name: string;
 	description: string;
 	permalink: string;
 }
+export interface ExistingAttachment {
+	path: string;
+	file?: string;
+	alt: string;
+}
 export interface ExistingSnippet {
 	epoch: number;
 	collection: string;
-	type: CollectionType;
 	body: string;
-	imagePath?: string;
-	imageFile?: string;
-	imageAlt?: string;
+	attachments: ExistingAttachment[];
 }
 export interface Snapshot {
 	head: string;
@@ -30,14 +30,16 @@ export interface SnippetsSnapshot extends Snapshot {
 	snippets: ExistingSnippet[];
 	imageOids: Map<string, string>;
 }
+export type PublishAttachmentInput =
+	| { existingFile: string; alt: string }
+	| { base64: string; alt: string };
 export interface PublishInput {
 	epoch: number;
 	body: string;
 	collection: string;
 	original?: { collection: string; epoch: number };
-	newCollection?: { name: string; description: string; permalink: string; type?: CollectionType };
-	image?: { base64: string };
-	imageAlt?: string;
+	newCollection?: { name: string; description: string; permalink: string };
+	attachments?: PublishAttachmentInput[];
 	expectedHead: string;
 	requestId: string;
 }
@@ -209,8 +211,7 @@ export async function getSnippetsSnapshot(token: string): Promise<SnippetsSnapsh
 					typeof data.description !== "string" ||
 					!data.description.trim() ||
 					typeof data.permalink !== "string" ||
-					!SLUG.test(data.permalink) ||
-					(data.type !== undefined && data.type !== "text" && data.type !== "photos")
+					!SLUG.test(data.permalink)
 				)
 					throw new AppError(
 						502,
@@ -218,7 +219,6 @@ export async function getSnippetsSnapshot(token: string): Promise<SnippetsSnapsh
 					);
 				collections.push({
 					folder: entry.name,
-					type: (data.type ?? "text") as CollectionType,
 					name: data.name,
 					description: data.description,
 					permalink: data.permalink,
@@ -253,15 +253,18 @@ export async function getSnippetsSnapshot(token: string): Promise<SnippetsSnapsh
 		const col = collectionMap.get(raw.folder);
 		if (!col) continue;
 		const parsed = parseSnippetMarkdown(raw.text);
-		const imageFile = extractImageFile(parsed.image);
 		snippets.push({
 			epoch: raw.epoch,
 			collection: raw.folder,
-			type: col.type,
 			body: parsed.body,
-			...(parsed.image ? { imagePath: parsed.image } : {}),
-			...(imageFile ? { imageFile } : {}),
-			...(parsed.imageAlt !== undefined ? { imageAlt: parsed.imageAlt } : {}),
+			attachments: parsed.attachments.map((attachment) => {
+				const file = extractImageFile(attachment.src);
+				return {
+					path: attachment.src,
+					...(file ? { file } : {}),
+					alt: attachment.alt,
+				};
+			}),
 		});
 	}
 
@@ -355,17 +358,63 @@ export function validatePublish(value: unknown): PublishInput {
 			!SLUG.test(c.permalink) ||
 			c.permalink.length > 80 ||
 			input.collection !== c.permalink ||
-			(c.type !== undefined && c.type !== "text" && c.type !== "photos") ||
 			c.name.trim().startsWith("@")
 		)
 			throw new AppError(400, "give your collection a name, description, and lowercase permalink.");
 	}
+	if (input.attachments !== undefined) {
+		if (!Array.isArray(input.attachments) || input.attachments.length > MAX_ATTACHMENTS)
+			throw new AppError(400, `attach at most ${MAX_ATTACHMENTS} photos.`);
+		const seenExisting = new Set<string>();
+		for (const item of input.attachments) {
+			if (!item || typeof item !== "object") throw new AppError(400, "invalid photo attachment.");
+			if (
+				typeof item.alt !== "string" ||
+				!item.alt.trim() ||
+				item.alt.length > 4000 ||
+				item.alt.includes("\0")
+			)
+				throw new AppError(
+					400,
+					"describe every photo with nonempty alt text (at most 4,000 characters)."
+				);
+			const hasExisting = "existingFile" in item && item.existingFile !== undefined;
+			const hasBase64 = "base64" in item && item.base64 !== undefined;
+			if (hasExisting === hasBase64) throw new AppError(400, "invalid photo attachment.");
+			if (hasExisting) {
+				if (typeof item.existingFile !== "string" || !SAFE_IMAGE_FILE.test(item.existingFile))
+					throw new AppError(400, "invalid existing photo reference.");
+				if (seenExisting.has(item.existingFile))
+					throw new AppError(400, "duplicate existing photo attachment.");
+				seenExisting.add(item.existingFile);
+			}
+		}
+	}
 	return input;
+}
+function allocateImageFilename(
+	collection: string,
+	epoch: number,
+	extension: string,
+	totalAttachments: number,
+	blockedPaths: Set<string>
+): { filename: string; path: string } {
+	const candidates: string[] = [];
+	if (totalAttachments === 1) candidates.push(`${epoch}.${extension}`);
+	for (let index = 1; index <= 99; index++) candidates.push(`${epoch}-${index}.${extension}`);
+	for (const filename of candidates) {
+		const path = `${CONTENT_ROOT}/${collection}/images/${filename}`;
+		if (!blockedPaths.has(path)) {
+			blockedPaths.add(path);
+			return { filename, path };
+		}
+	}
+	throw new AppError(409, "an image already uses this timestamp.");
 }
 export function buildSnippetChanges(
 	input: PublishInput,
 	snapshot: SnippetsSnapshot,
-	existingImageBase64?: string
+	existingImageBlobs: Map<string, string> = new Map()
 ): { additions: FileAddition[]; deletions: FileDeletion[] } {
 	validatePublish(input);
 	const additions: FileAddition[] = [];
@@ -377,16 +426,22 @@ export function buildSnippetChanges(
 	const newMdPath = `${CONTENT_ROOT}/${input.collection}/${input.epoch}.md`;
 
 	let oldSnippet: ExistingSnippet | undefined;
-	let oldImageRepoPath: string | undefined;
+	const oldImageByFile = new Map<string, { path: string; repoPath: string }>();
 	if (isEdit) {
 		oldSnippet = snapshot.snippets.find(
 			(s) => s.collection === input.original!.collection && s.epoch === input.original!.epoch
 		);
 		if (!oldMdPath || !snapshot.files.has(oldMdPath) || !oldSnippet)
 			throw new AppError(409, "that snippet no longer exists. the list has been refreshed.");
-		if (oldSnippet.imageFile) {
-			const candidate = `${CONTENT_ROOT}/${input.original!.collection}/images/${oldSnippet.imageFile}`;
-			if (snapshot.files.has(candidate)) oldImageRepoPath = candidate;
+		for (const attachment of oldSnippet.attachments) {
+			if (!attachment.file) continue;
+			const repoPathCandidate = `${CONTENT_ROOT}/${input.original!.collection}/images/${attachment.file}`;
+			if (snapshot.files.has(repoPathCandidate)) {
+				oldImageByFile.set(attachment.file, {
+					path: attachment.path,
+					repoPath: repoPathCandidate,
+				});
+			}
 		}
 	}
 
@@ -416,81 +471,105 @@ export function buildSnippetChanges(
 				409,
 				"that collection or permalink already exists. choose it from the list or use another permalink."
 			);
-		const { name, description, permalink, type = "text" } = input.newCollection;
+		const { name, description, permalink } = input.newCollection;
 		additions.push({
 			path: `${CONTENT_ROOT}/${input.collection}/_collection.json`,
 			contents: toBase64(
-				JSON.stringify(
-					{ name: name.trim(), description: description.trim(), permalink, type },
-					null,
-					2
-				) + "\n"
+				JSON.stringify({ name: name.trim(), description: description.trim(), permalink }, null, 2) +
+					"\n"
 			),
 		});
 	} else if (!snapshot.collections.some((c) => c.folder === input.collection))
 		throw new AppError(400, "that collection no longer exists. refresh and choose another.");
 
-	// Existing collections always use metadata from the fresh server snapshot.
-	const type =
-		input.newCollection?.type ??
-		(input.newCollection
-			? "text"
-			: snapshot.collections.find((c) => c.folder === input.collection)!.type);
-
+	const attachmentsInput = input.attachments ?? [];
 	const trimmedBody = input.body.trim();
-	let markdown = trimmedBody ? `${trimmedBody}\n` : "";
+	if (!trimmedBody && attachmentsInput.length === 0)
+		throw new AppError(400, "write something or attach at least one photo.");
 
-	if (type === "photos") {
-		if (
-			typeof input.imageAlt !== "string" ||
-			!input.imageAlt.trim() ||
-			input.imageAlt.length > 4000 ||
-			input.imageAlt.includes("\0")
-		)
-			throw new AppError(
-				400,
-				"describe the photo with nonempty alt text (at most 4,000 characters)."
-			);
+	const sameLocation =
+		isEdit &&
+		input.collection === input.original!.collection &&
+		input.epoch === input.original!.epoch;
+	const oldRepoPaths = new Set([...oldImageByFile.values()].map((item) => item.repoPath));
+	const keptInPlacePaths = new Set<string>();
+	for (const item of attachmentsInput) {
+		if ("existingFile" in item) {
+			const existing = oldImageByFile.get(item.existingFile);
+			if (!isEdit || !existing)
+				throw new AppError(400, "that existing photo no longer belongs to this snippet.");
+			if (sameLocation) keptInPlacePaths.add(existing.repoPath);
+		}
+	}
 
-		let frontmatterImage: string;
-		if (input.image !== undefined) {
-			const photo = validatePhoto(input.image);
-			const filename = `${input.epoch}.${photo.extension}`;
-			const path = `${CONTENT_ROOT}/${input.collection}/images/${filename}`;
-			if (snapshot.files.has(path) && path !== oldImageRepoPath)
-				throw new AppError(409, "an image already uses this timestamp.");
-			additions.push({ path, contents: photo.contents });
-			if (oldImageRepoPath && oldImageRepoPath !== path) deletions.push({ path: oldImageRepoPath });
-			frontmatterImage = `./images/${filename}`;
-		} else if (isEdit && oldSnippet?.imageFile && oldImageRepoPath) {
-			const sameLocation =
-				input.collection === input.original!.collection && input.epoch === input.original!.epoch;
+	// Block any path in the repo that is not being vacated by this edit, plus kept-in-place files.
+	const blockedPaths = new Set<string>();
+	for (const filePath of snapshot.files) {
+		if (!oldRepoPaths.has(filePath) || keptInPlacePaths.has(filePath)) {
+			blockedPaths.add(filePath);
+		}
+	}
+
+	const frontmatterAttachments: { src: string; alt: string }[] = [];
+	const addedPaths = new Set<string>();
+	let totalUploadedBytes = 0;
+
+	for (const item of attachmentsInput) {
+		if ("existingFile" in item) {
+			const existing = oldImageByFile.get(item.existingFile)!;
 			if (sameLocation) {
-				frontmatterImage = oldSnippet.imagePath ?? `./images/${oldSnippet.imageFile}`;
+				frontmatterAttachments.push({ src: existing.path, alt: item.alt.trim() });
 			} else {
-				if (!existingImageBase64)
-					throw new AppError(502, "couldn’t copy the existing photo to the new location.");
-				const extMatch = oldSnippet.imageFile.match(/\.(jpg|jpeg|png)$/i);
+				const blobBase64 = existingImageBlobs.get(item.existingFile);
+				if (!blobBase64)
+					throw new AppError(502, "couldn’t copy an existing photo to the new location.");
+				const extMatch = item.existingFile.match(/\.(jpg|jpeg|png)$/i);
 				const extension = extMatch ? extMatch[1].toLowerCase() : "jpg";
-				const filename = `${input.epoch}.${extension}`;
-				const path = `${CONTENT_ROOT}/${input.collection}/images/${filename}`;
-				if (snapshot.files.has(path) && path !== oldImageRepoPath)
-					throw new AppError(409, "an image already uses this timestamp.");
-				additions.push({ path, contents: existingImageBase64 });
-				deletions.push({ path: oldImageRepoPath });
-				frontmatterImage = `./images/${filename}`;
+				const { filename, path } = allocateImageFilename(
+					input.collection,
+					input.epoch,
+					extension,
+					attachmentsInput.length,
+					blockedPaths
+				);
+				additions.push({ path, contents: blobBase64 });
+				addedPaths.add(path);
+				frontmatterAttachments.push({ src: `./images/${filename}`, alt: item.alt.trim() });
 			}
 		} else {
-			throw new AppError(400, "choose a JPEG or PNG photo.");
+			const photo = validatePhoto({ base64: item.base64 });
+			totalUploadedBytes += photo.byteLength;
+			if (totalUploadedBytes > MAX_TOTAL_IMAGE_BYTES)
+				throw new AppError(413, "total photo upload size exceeds 20 MiB.");
+			const { filename, path } = allocateImageFilename(
+				input.collection,
+				input.epoch,
+				photo.extension,
+				attachmentsInput.length,
+				blockedPaths
+			);
+			additions.push({ path, contents: photo.contents });
+			addedPaths.add(path);
+			frontmatterAttachments.push({ src: `./images/${filename}`, alt: item.alt.trim() });
 		}
+	}
 
-		const header = `---\nimage: ${yamlScalar(frontmatterImage)}\nimageAlt: ${yamlScalar(input.imageAlt.trim())}\n---\n`;
+	for (const oldPath of oldRepoPaths) {
+		if (!keptInPlacePaths.has(oldPath) && !addedPaths.has(oldPath)) {
+			deletions.push({ path: oldPath });
+		}
+	}
+
+	let markdown = trimmedBody ? `${trimmedBody}\n` : "";
+	if (frontmatterAttachments.length > 0) {
+		const lines = ["---", "attachments:"];
+		for (const item of frontmatterAttachments) {
+			lines.push(`  - src: ${yamlScalar(item.src)}`);
+			lines.push(`    alt: ${yamlScalar(item.alt)}`);
+		}
+		lines.push("---", "");
+		const header = lines.join("\n");
 		markdown = markdown ? `${header}\n${markdown}` : header;
-	} else {
-		if (!trimmedBody) throw new AppError(400, "write something first.");
-		if (input.image !== undefined)
-			throw new AppError(400, "choose a photo collection to publish an image.");
-		if (oldImageRepoPath) deletions.push({ path: oldImageRepoPath });
 	}
 
 	additions.push({
@@ -578,32 +657,32 @@ export async function publishSnippet(token: string, input: PublishInput) {
 			"the repository changed. snippets have been refreshed; review and try again."
 		);
 
-	let existingImageBase64: string | undefined;
-	if (input.original && input.image === undefined) {
-		const orig = snapshot.snippets.find(
-			(s) => s.collection === input.original!.collection && s.epoch === input.original!.epoch
-		);
+	const existingImageBlobs = new Map<string, string>();
+	if (input.original && input.attachments?.length) {
 		const moved =
 			input.collection !== input.original.collection || input.epoch !== input.original.epoch;
-		const targetType =
-			input.newCollection?.type ??
-			(input.newCollection
-				? "text"
-				: snapshot.collections.find((c) => c.folder === input.collection)?.type);
-		if (orig?.imageFile && moved && targetType === "photos") {
-			const oldImagePath = `${CONTENT_ROOT}/${input.original.collection}/images/${orig.imageFile}`;
-			const oid = snapshot.imageOids.get(oldImagePath);
-			if (oid) {
+		if (moved) {
+			const orig = snapshot.snippets.find(
+				(s) => s.collection === input.original!.collection && s.epoch === input.original!.epoch
+			);
+			const origFiles = new Set(orig?.attachments.map((a) => a.file).filter(Boolean));
+			for (const item of input.attachments) {
+				if (!("existingFile" in item) || !origFiles.has(item.existingFile)) continue;
+				const oldImagePath = `${CONTENT_ROOT}/${input.original.collection}/images/${item.existingFile}`;
+				const oid = snapshot.imageOids.get(oldImagePath);
+				if (!oid) continue;
 				const blob = await github<{ encoding: string; content: string }>(
 					token,
 					`${repoPath}/git/blobs/${oid}`
 				);
-				if (blob.encoding === "base64") existingImageBase64 = blob.content.replace(/\s/g, "");
+				if (blob.encoding === "base64") {
+					existingImageBlobs.set(item.existingFile, blob.content.replace(/\s/g, ""));
+				}
 			}
 		}
 	}
 
-	const { additions, deletions } = buildSnippetChanges(input, snapshot, existingImageBase64);
+	const { additions, deletions } = buildSnippetChanges(input, snapshot, existingImageBlobs);
 	const headline = input.original
 		? `content(snippet): edit #${input.epoch}`
 		: `content(snippet): #${input.epoch}`;

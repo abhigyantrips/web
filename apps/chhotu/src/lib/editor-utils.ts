@@ -55,25 +55,56 @@ function parseYamlScalar(raw: string): string {
 	}
 	return trimmed;
 }
+export interface ParsedAttachment {
+	src: string;
+	alt: string;
+}
 export function parseSnippetMarkdown(source: string): {
-	image?: string;
-	imageAlt?: string;
+	attachments: ParsedAttachment[];
 	body: string;
 } {
 	const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-	if (!match) return { body: source.trim() };
-	let image: string | undefined;
-	let imageAlt: string | undefined;
-	for (const line of match[1].split(/\r?\n/)) {
-		const field = line.match(/^(\w+):\s*(.*)$/);
-		if (!field) continue;
-		const [, key, value] = field;
-		if (key === "image") image = parseYamlScalar(value);
-		else if (key === "imageAlt") imageAlt = parseYamlScalar(value);
+	if (!match) return { attachments: [], body: source.trim() };
+	const attachments: ParsedAttachment[] = [];
+	const lines = match[1].split(/\r?\n/);
+	let inAttachments = false;
+	let current: Partial<ParsedAttachment> | null = null;
+	const flush = () => {
+		if (current?.src !== undefined && current.alt !== undefined) {
+			attachments.push({ src: current.src, alt: current.alt });
+		}
+		current = null;
+	};
+	for (const line of lines) {
+		if (!line.trim() || /^\s*#/.test(line)) continue;
+		if (/^attachments:\s*(?:\[\s*\])?\s*$/.test(line)) {
+			flush();
+			inAttachments = !line.includes("[]");
+			continue;
+		}
+		if (!/^\s/.test(line)) {
+			flush();
+			inAttachments = false;
+			continue;
+		}
+		if (!inAttachments) continue;
+		const itemStart = line.match(/^\s+-\s*(?:(\w+):\s*(.*))?$/);
+		if (itemStart) {
+			flush();
+			current = {};
+			if (itemStart[1] === "src") current.src = parseYamlScalar(itemStart[2] ?? "");
+			else if (itemStart[1] === "alt") current.alt = parseYamlScalar(itemStart[2] ?? "");
+			continue;
+		}
+		const nested = line.match(/^\s+(\w+):\s*(.*)$/);
+		if (nested && current) {
+			if (nested[1] === "src") current.src = parseYamlScalar(nested[2]);
+			else if (nested[1] === "alt") current.alt = parseYamlScalar(nested[2]);
+		}
 	}
+	flush();
 	return {
-		...(image !== undefined ? { image } : {}),
-		...(imageAlt !== undefined ? { imageAlt } : {}),
+		attachments,
 		body: source.slice(match[0].length).trim(),
 	};
 }
