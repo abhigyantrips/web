@@ -1,4 +1,5 @@
 ---
+import ArrowBendUpRightBold from "phosphor-astro/ArrowBendUpRightBold.astro";
 import ArrowUpRight from "phosphor-astro/ArrowUpRight.astro";
 import AtomDuotone from "phosphor-astro/AtomDuotone.astro";
 import CalendarDotsDuotone from "phosphor-astro/CalendarDotsDuotone.astro";
@@ -39,6 +40,7 @@ const phosphorIcons = {
 	analytics: ChartBarDuotone,
 	fullscreen: CornersOutDuotone,
 	external: ArrowUpRight,
+	shortcut: ArrowBendUpRightBold,
 } as const;
 
 type IconName = keyof typeof phosphorIcons | keyof typeof cursorIcons;

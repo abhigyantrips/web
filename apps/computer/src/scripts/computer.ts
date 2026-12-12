@@ -3,7 +3,7 @@ import {
 	type TransitionBeforePreparationEvent,
 	type TransitionBeforeSwapEvent,
 } from "astro:transitions/client";
-import { applications, type ApplicationId } from "../data/applications";
+import { applications, launcherItems, type ApplicationId } from "../data/applications";
 import { initializeDesktopShell, validApplicationId as validId } from "./desktop-shell";
 
 // Launcher DOM, search state and its downloaded index survive content navigation.
@@ -14,8 +14,8 @@ function initializeLauncherSearch() {
 	const controller = new AbortController();
 	const cleanups: (() => void)[] = [];
 	const search = document.querySelector<HTMLInputElement>("#app-search");
-	function open(id: ApplicationId) {
-		void shell?.activate(id);
+	function open(id: ApplicationId, destinationHref?: string) {
+		void shell?.activate(id, destinationHref);
 	}
 	if (search) {
 		const resultSection = document.querySelector<HTMLElement>("#post-results")!;
@@ -132,10 +132,10 @@ function initializeLauncherSearch() {
 			event.preventDefault();
 			const query = normalizeSearch(search.value.trim());
 			const terms = query.split(/\s+/).filter(Boolean);
-			const match = applications.find((app) =>
-				terms.every((term) => normalizeSearch(app.title).includes(term))
+			const match = launcherItems.find((item) =>
+				terms.every((term) => normalizeSearch(item.title).includes(term))
 			);
-			if (match) open(match.id);
+			if (match) open(match.appId, match.shortcut ? match.path : undefined);
 			else {
 				clearTimeout(searchTimer);
 				const version = ++queryVersion;

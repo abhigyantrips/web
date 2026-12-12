@@ -443,38 +443,93 @@ html[data-theme="dark"] .computer .window-header h2 .computer-icon [opacity="0.2
 }
 
 .computer .application {
+	--tile-bg: var(--paper);
 	min-height: clamp(6.5rem, 16cqi, 8.75rem);
 	gap: clamp(0.5rem, 1.5cqi, 0.875rem);
 	padding: clamp(0.75rem, 2cqi, 1.25rem) 0.75rem;
 	border: 1px solid var(--line);
 	border-radius: 0;
-	background-color: var(--paper);
+	background-color: var(--tile-bg);
 	color: var(--ink);
+}
+.computer .application-icon-frame {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform var(--motion-fast) var(--motion-ease);
 }
 .computer .application-icon {
 	width: clamp(2.25rem, 6cqi, 3rem);
 	height: clamp(2.25rem, 6cqi, 3rem);
+}
+.computer .application-shortcut-badge {
+	position: absolute;
+	right: -0.35rem;
+	bottom: -0.25rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: clamp(1.25rem, 3cqi, 1.45rem);
+	height: clamp(1.25rem, 3cqi, 1.45rem);
+	color: var(--ink);
+	pointer-events: none;
+	transition: color var(--motion-fast) var(--motion-ease);
+}
+.computer .application-shortcut-squircle {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.computer .application-shortcut-halo {
+	fill: none;
+	stroke: var(--tile-bg);
+	stroke-width: 5.25;
+	transition: stroke var(--motion-fast) var(--motion-ease);
+}
+.computer .application-shortcut-shape {
+	fill: var(--paper);
+	stroke: currentColor;
+	stroke-width: 1.75;
+	transition:
+		fill var(--motion-fast) var(--motion-ease),
+		stroke var(--motion-fast) var(--motion-ease);
+}
+.computer .application-shortcut-arrow {
+	position: relative;
+	z-index: 1;
+	width: 46%;
+	height: 46%;
 }
 .computer .application-title {
 	font-size: 0.875rem;
 	line-height: 1.3;
 }
 .computer .application:is(:hover, :focus-visible) {
+	--tile-bg: color-mix(in srgb, var(--app-accent, var(--ink)) 8%, var(--paper));
 	border-color: var(--app-accent, var(--ink));
-	background-color: color-mix(in srgb, var(--app-accent, var(--ink)) 8%, var(--paper));
+	background-color: var(--tile-bg);
 	color: var(--ink);
 }
-.computer .application:is(:hover, :focus-visible) .computer-icon {
-	color: var(--app-accent, var(--ink));
+.computer .application:is(:hover, :focus-visible) .application-icon-frame {
 	transform: translateY(-2px);
 }
-.computer .application:is(:hover, :focus-visible) .computer-icon [opacity="0.2"] {
+.computer .application:is(:hover, :focus-visible) .application-icon,
+.computer .application:is(:hover, :focus-visible) .application-shortcut-badge {
+	color: var(--app-accent, var(--ink));
+}
+.computer .application:is(:hover, :focus-visible) .application-shortcut-shape {
+	fill: color-mix(in srgb, var(--app-accent, var(--ink)) 14%, var(--paper));
+}
+.computer .application:is(:hover, :focus-visible) .application-icon [opacity="0.2"] {
 	opacity: 0.24;
 }
 html[data-theme="dark"]
 	.computer
 	.application:is(:hover, :focus-visible)
-	.computer-icon
+	.application-icon
 	[opacity="0.2"] {
 	opacity: 0.28;
 }
