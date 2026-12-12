@@ -70,41 +70,40 @@ References: [Oxfmt language support](https://oxc.rs/docs/guide/usage/formatter/l
 ## Snippet collections
 
 Each folder in `../../content/snippets/` has an `_collection.json` containing
-`name`, `description`, `permalink`, and `type` (`"text"` or `"photos"`). Omitted
-`type` values default to `"text"`. The collection controls every post's type;
-individual posts do not need their own `type` field.
+`name`, `description`, and `permalink`. Any collection can mix text-only,
+single-image, and multi-image snippets.
 
 ```json
 {
   "name": "out-and-about",
   "description": "things i saw while being out in the world.",
-  "permalink": "out-and-about",
-  "type": "photos"
+  "permalink": "out-and-about"
 }
 ```
 
-Posts keep their unique 10-digit Unix timestamp filenames. Text posts are ordinary
-Markdown. In a photo collection, each post requires a local `image` and nonempty
-`imageAlt` in its frontmatter. Image paths are relative to the Markdown file;
-`imageAlt` describes the image for accessibility, independently of the caption.
-The Markdown body is the optional caption; don't repeat the main image in it.
+Posts keep their unique 10-digit Unix timestamp filenames. Every post must have
+either a non-empty Markdown body or 1–4 `attachments` in its frontmatter (or
+both). Each attachment specifies a relative local image `src` and nonempty
+`alt` description; don't repeat attached images in the Markdown body.
 
 ```md
 ---
-image: ./images/evening-walk.jpg
-imageAlt: Sunlight falling across trees beside a walking path.
+attachments:
+  - src: ./images/1795271040-1.jpg
+    alt: Sunlight falling across trees beside a walking path.
+  - src: ./images/1795271040-2.jpg
+    alt: Shadows stretching across the gravel bend ahead.
 ---
 
 I just remember my legs hurting from the exertion.
 It was an amazingly extroverted day.
 ```
 
-Photos preserve their aspect ratios and share the full feed card width with text
-snippets. On mobile they stack inset inside the card (`caption → photo → footer`);
-from the `md` breakpoint, captioned photos switch to a two-column split card
-(alternating the photo left and right among captioned photo posts) while
-captionless photos sit centered above the footer. The same presentation applies
-to the mixed feed and folder pages. The footer shows the timestamp, a folder link
-to the collection, and a permalink to the post. RSS includes the frontmatter
-image before the caption, and photo folders have photo previews in their social
-sharing images.
+Single-image posts preserve their aspect ratios: on mobile they stack inset
+inside the card (`caption → photo → footer`), and from the `md` breakpoint
+captioned single-image posts switch to a two-column split card (alternating the
+photo left and right among captioned single-image posts) while captionless
+single-image posts sit centered above the footer. Multi-image posts (2–4
+attachments) render a bento grid below the text, with prev/next navigation in
+the lightbox. The same presentation applies to the mixed feed and folder pages.
+RSS appends attached images after the rendered Markdown body.

@@ -5,7 +5,7 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
 	id: string;
-	data: Extract<CollectionEntry<"snippets">["data"], { type: "photos" }>;
+	data: CollectionEntry<"snippets">["data"];
 	collection: CollectionEntry<"snippetCollections">;
 	feedPath: string;
 	hasCaption: boolean;
@@ -13,22 +13,33 @@ interface Props {
 
 const { id, data, collection, feedPath, hasCaption } = Astro.props;
 const { publishedDate, publishedTime } = formatSnippetDate(data.date);
-const isLandscape = data.image.width > data.image.height;
-const imageSizes = hasCaption
+const attachments = data.attachments;
+const count = attachments.length;
+const isSingle = count === 1;
+const isLandscape = isSingle && attachments[0].src.width > attachments[0].src.height;
+const singleSizes = hasCaption
 	? isLandscape
 		? "(min-width: 768px) 16.5rem, calc(100vw - 5.5rem)"
 		: "(min-width: 768px) 13.5rem, calc(100vw - 5.5rem)"
 	: "(min-width: 768px) 42.5rem, calc(100vw - 5.5rem)";
-const lightboxImage = await getImage({
-	src: data.image,
-	width: Math.min(data.image.width, 1920),
-});
+const gridSizes = "(min-width: 768px) 22rem, calc(50vw - 3rem)";
+const resolvedAttachments = await Promise.all(
+	attachments.map(async (item) => ({
+		...item,
+		lightbox: await getImage({
+			src: item.src,
+			width: Math.min(item.src.width, 1920),
+		}),
+	}))
+);
 ---
 
 <article
 	id={id}
 	data-has-caption={hasCaption ? "true" : undefined}
-	data-orientation={isLandscape ? "landscape" : "portrait"}
+	data-media-layout={isSingle ? "single" : "grid"}
+	data-media-count={String(count)}
+	data-orientation={isSingle ? (isLandscape ? "landscape" : "portrait") : undefined}
 	class="photo-post h-entry min-w-0 scroll-mt-6 rounded-lg bg-(--color-text)/10 p-6"
 >
 	<span class="p-name sr-only">{collection.data.name} · #{id}</span>
@@ -49,32 +60,64 @@ const lightboxImage = await getImage({
 				</div>
 			)
 		}
-		<div class="photo-media overflow-hidden rounded-md bg-black/15 dark:bg-black/25">
-			<a
-				href={lightboxImage.src}
-				data-astro-reload
-				data-lightbox-trigger
-				data-lightbox-src={lightboxImage.src}
-				data-lightbox-alt={data.imageAlt}
-				aria-label={`View full-size photo: ${data.imageAlt}`}
-				class="group block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--color-text)"
-			>
-				<Image
-					src={data.image}
-					alt={data.imageAlt}
-					widths={[320, 480, 640, 960]}
-					sizes={imageSizes}
-					loading="lazy"
-					decoding="async"
-					class="u-photo block h-auto w-full transition-transform duration-200 group-hover:scale-[1.01]"
-				/>
-			</a>
-		</div>
+		{
+			isSingle ? (
+				<div class="photo-media overflow-hidden rounded-md bg-black/15 dark:bg-black/25">
+					<a
+						href={resolvedAttachments[0].lightbox.src}
+						data-astro-reload
+						data-lightbox-trigger
+						data-lightbox-group={id}
+						data-lightbox-src={resolvedAttachments[0].lightbox.src}
+						data-lightbox-alt={resolvedAttachments[0].alt}
+						aria-label={`View full-size photo: ${resolvedAttachments[0].alt}`}
+						class="group block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--color-text)"
+					>
+						<Image
+							src={resolvedAttachments[0].src}
+							alt={resolvedAttachments[0].alt}
+							widths={[320, 480, 640, 960]}
+							sizes={singleSizes}
+							loading="lazy"
+							decoding="async"
+							class="u-photo block h-auto w-full transition-transform duration-200 group-hover:scale-[1.01]"
+						/>
+					</a>
+				</div>
+			) : (
+				<div class="photo-bento" data-count={String(count)}>
+					{resolvedAttachments.map((item, index) => (
+						<div class="photo-bento-item overflow-hidden rounded-md bg-black/15 dark:bg-black/25">
+							<a
+								href={item.lightbox.src}
+								data-astro-reload
+								data-lightbox-trigger
+								data-lightbox-group={id}
+								data-lightbox-src={item.lightbox.src}
+								data-lightbox-alt={item.alt}
+								aria-label={`View photo ${index + 1} of ${count}: ${item.alt}`}
+								class="group block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--color-text)"
+							>
+								<Image
+									src={item.src}
+									alt={item.alt}
+									widths={[320, 480, 640, 960]}
+									sizes={gridSizes}
+									loading="lazy"
+									decoding="async"
+									class="u-photo block h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+								/>
+							</a>
+						</div>
+					))}
+				</div>
+			)
+		}
 	</div>
 	<footer
 		class:list={[
 			"photo-footer flex flex-col flex-wrap items-start justify-between gap-x-4 gap-y-2 text-sm text-(--color-text-muted)",
-			!hasCaption && "md:flex-row md:items-center",
+			(!isSingle || !hasCaption) && "md:flex-row md:items-center",
 		]}
 	>
 		<time class="dt-published text-left whitespace-nowrap" datetime={data.date.toISOString()}>
@@ -83,7 +126,7 @@ const lightboxImage = await getImage({
 		<div
 			class:list={[
 				"flex flex-wrap items-center justify-start gap-x-2 gap-y-1",
-				!hasCaption && "md:ml-auto md:justify-end",
+				(!isSingle || !hasCaption) && "md:ml-auto md:justify-end",
 			]}
 		>
 			<a
@@ -126,8 +169,24 @@ const lightboxImage = await getImage({
 
 	.photo-caption,
 	.photo-media,
+	.photo-bento,
 	.photo-footer {
 		min-width: 0;
+	}
+
+	.photo-bento {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+
+	.photo-bento-item {
+		aspect-ratio: 4 / 3;
+	}
+
+	.photo-bento[data-count="3"] .photo-bento-item:first-child {
+		grid-row: span 2;
+		aspect-ratio: auto;
 	}
 
 	.footer-icon {
@@ -137,7 +196,7 @@ const lightboxImage = await getImage({
 	}
 
 	@media (min-width: 768px) {
-		.photo-post[data-has-caption] {
+		.photo-post[data-media-layout="single"][data-has-caption] {
 			grid-template-columns: var(--photo-col) minmax(0, 1fr);
 			grid-template-rows: 1fr auto;
 			grid-template-areas:
@@ -147,35 +206,37 @@ const lightboxImage = await getImage({
 			row-gap: 1rem;
 		}
 
-		.photo-post[data-has-caption]:nth-child(even of .photo-post[data-has-caption]) {
+		.photo-post[data-media-layout="single"][data-has-caption]:nth-child(
+				even of .photo-post[data-media-layout="single"][data-has-caption]
+			) {
 			grid-template-columns: minmax(0, 1fr) var(--photo-col);
 			grid-template-areas:
 				"caption media"
 				"footer media";
 		}
 
-		.photo-post[data-has-caption] .photo-caption {
+		.photo-post[data-media-layout="single"][data-has-caption] .photo-caption {
 			grid-area: caption;
 			align-self: start;
 		}
 
-		.photo-post[data-has-caption] .photo-media {
+		.photo-post[data-media-layout="single"][data-has-caption] .photo-media {
 			grid-area: media;
 			align-self: start;
 		}
 
-		.photo-post[data-has-caption] .photo-footer {
+		.photo-post[data-media-layout="single"][data-has-caption] .photo-footer {
 			grid-area: footer;
 			align-self: end;
 		}
 
-		.photo-post:not([data-has-caption]) .photo-media {
+		.photo-post[data-media-layout="single"]:not([data-has-caption]) .photo-media {
 			justify-self: center;
 			width: fit-content;
 			max-width: 100%;
 		}
 
-		.photo-post:not([data-has-caption]) .photo-media img {
+		.photo-post[data-media-layout="single"]:not([data-has-caption]) .photo-media img {
 			max-height: 28rem;
 			width: auto;
 			max-width: 100%;
