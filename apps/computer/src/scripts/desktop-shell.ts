@@ -198,10 +198,13 @@ export function initializeDesktopShell() {
 				"Couldn’t open that page. Please try again.";
 		}
 	}
-	async function activate(id: ApplicationId) {
+	async function activate(id: ApplicationId, destinationHref?: string) {
 		++actionVersion;
 		remember();
-		const destination = state.sessions[id]?.href ?? applications.find((app) => app.id === id)!.path;
+		const destination =
+			destinationHref ??
+			state.sessions[id]?.href ??
+			applications.find((app) => app.id === id)!.path;
 		void setLauncher(false, false);
 		hideTooltip();
 		// Already active: avoid a fetch and preserve the live DOM.
@@ -270,7 +273,7 @@ export function initializeDesktopShell() {
 			else if (target.hasAttribute("data-minimize")) void dismiss("minimize");
 			else {
 				const id = target.dataset.taskbar ?? target.dataset.launch;
-				if (validApplicationId(id)) void activate(id);
+				if (validApplicationId(id)) void activate(id, target.dataset.launchHref);
 			}
 		},
 		{ capture: true, signal }

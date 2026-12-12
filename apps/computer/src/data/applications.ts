@@ -51,3 +51,52 @@ export const applications = [
 ] as const;
 
 export type ApplicationId = (typeof applications)[number]["id"];
+
+export interface LauncherItem {
+	id: string;
+	appId: ApplicationId;
+	icon: ApplicationId | "blog" | "tinkering";
+	accent: ApplicationId | "blog" | "tinkering";
+	title: string;
+	description: string;
+	path: string;
+	shortcut?: boolean;
+}
+
+export const launcherShortcuts = [
+	{
+		id: "blog",
+		appId: "notes",
+		icon: "blog",
+		accent: "blog",
+		title: "Blog",
+		description: "Long-form essays and writing in Notes.",
+		path: "/blog/",
+		shortcut: true,
+	},
+	{
+		id: "tinkering",
+		appId: "notes",
+		icon: "tinkering",
+		accent: "tinkering",
+		title: "Tinkering",
+		description: "Tinkering journal, links, and discoveries in Notes.",
+		path: "/tinkering/",
+		shortcut: true,
+	},
+] as const satisfies readonly LauncherItem[];
+
+export const launcherItems: readonly LauncherItem[] = applications.flatMap(
+	(app): LauncherItem[] => {
+		const item: LauncherItem = {
+			id: app.id,
+			appId: app.id,
+			icon: app.id,
+			accent: app.id,
+			title: app.title,
+			description: app.description,
+			path: app.path,
+		};
+		return app.id === "notes" ? [item, ...launcherShortcuts] : [item];
+	}
+);

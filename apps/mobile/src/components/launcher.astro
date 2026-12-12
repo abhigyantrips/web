@@ -1,6 +1,6 @@
 ---
 import MobileIcon from "@/components/mobile-icon.astro";
-import { applications } from "@/data/applications";
+import { launcherItems } from "@/data/applications";
 ---
 
 <dialog
@@ -26,15 +26,42 @@ import { applications } from "@/data/applications";
 		</div>
 		<nav class="application-grid" aria-label="Applications">
 			{
-				applications.map((app) => (
+				launcherItems.map((item) => (
 					<a
 						class="application"
-						href={app.path}
-						data-search={`${app.title} ${app.description}`}
-						data-app-accent={app.id}
+						href={item.path}
+						data-search={`${item.title} ${item.description}`}
+						data-search-title={item.title}
+						data-shortcut={item.shortcut ? "true" : undefined}
+						data-app-accent={item.accent}
 					>
-						<MobileIcon name={app.id} class="application-icon" />
-						<span class="application-title">{app.title}</span>
+						<span class="application-icon-frame">
+							<MobileIcon name={item.icon} class="application-icon" />
+							{item.shortcut && (
+								<span class="application-shortcut-badge" aria-hidden="true">
+									<svg
+										class="application-shortcut-squircle"
+										viewBox="0 0 28 28"
+										aria-hidden="true"
+										focusable="false"
+									>
+										<path
+											class="application-shortcut-halo"
+											d="M14 3C23.68 3 25 4.32 25 14C25 23.68 23.68 25 14 25C4.32 25 3 23.68 3 14C3 4.32 4.32 3 14 3Z"
+										/>
+										<path
+											class="application-shortcut-shape"
+											d="M14 3C23.68 3 25 4.32 25 14C25 23.68 23.68 25 14 25C4.32 25 3 23.68 3 14C3 4.32 4.32 3 14 3Z"
+										/>
+									</svg>
+									<MobileIcon name="shortcut" class="application-shortcut-arrow" />
+								</span>
+							)}
+						</span>
+						<span class="application-title">
+							{item.title}
+							{item.shortcut && <span class="sr-only"> (Notes shortcut)</span>}
+						</span>
 					</a>
 				))
 			}

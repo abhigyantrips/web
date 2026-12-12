@@ -237,9 +237,16 @@ function bindLauncherSearch() {
 	search.addEventListener("keydown", async (event) => {
 		if (event.key !== "Enter" || event.isComposing) return;
 		event.preventDefault();
-		const visibleApp = document.querySelector<HTMLAnchorElement>(
-			"#launcher [data-search]:not([hidden])"
+		const terms = normalizeSearch(search.value.trim()).split(/\s+/).filter(Boolean);
+		const matchingApps = Array.from(
+			document.querySelectorAll<HTMLAnchorElement>("#launcher [data-search]")
+		).filter((tile) =>
+			terms.every((term) => normalizeSearch(tile.dataset.search ?? "").includes(term))
 		);
+		const visibleApp =
+			matchingApps.find((tile) =>
+				terms.every((term) => normalizeSearch(tile.dataset.searchTitle ?? "").includes(term))
+			) ?? matchingApps[0];
 		if (visibleApp) {
 			visibleApp.click();
 			return;
@@ -289,7 +296,7 @@ function bindShellOnce() {
 				return;
 			}
 
-			if (target.closest("[data-dock-app]") && launcherOpen) {
+			if (target.closest("[data-dock-app], #launcher a") && launcherOpen) {
 				void setLauncher(false);
 			}
 
