@@ -194,7 +194,6 @@ const projects = defineCollection({
 const snippetsBase = "../../content/snippets";
 
 const snippetCollectionSchema = z.object({
-	type: z.enum(["text", "photos"]).default("text"),
 	name: z.string().trim().min(1),
 	description: z.string().trim().min(1),
 	permalink: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -251,10 +250,10 @@ function snippetCollectionsLoader() {
 	});
 	const originalLoad = loader.load;
 	loader.load = async (context) => {
-		// Glob skips unchanged files, even when an older schema stripped fields.
+		// Glob skips unchanged files, even when an older schema stripped or retained fields.
 		// Reparse cached metadata that no longer satisfies the current schema.
 		for (const entry of context.store.values()) {
-			if (!snippetCollectionSchema.safeParse(entry.data).success || !entry.data.type) {
+			if (!snippetCollectionSchema.safeParse(entry.data).success || "type" in entry.data) {
 				context.store.delete(entry.id);
 			}
 		}
@@ -264,45 +263,31 @@ function snippetCollectionsLoader() {
 }
 
 function snippetsLoader(): Loader {
-	let stopWatching: (() => void) | undefined;
 	const loader = globWithParser({
 		base: snippetsBase,
 		pattern: "**/*.md",
 		generateId: ({ entry }) => basename(entry, ".md"),
-		parser: async (entry) => {
-			const metadata = snippetCollectionSchema.parse(
-				JSON.parse(await readFile(join(dirname(entry.filePath!), "_collection.json"), "utf8"))
-			);
-			return {
-				...entry,
-				data: {
-					...entry.data,
-					type: metadata.type,
-					collection: basename(dirname(entry.filePath!)),
-					date: new Date(Number(entry.id) * 1000).toISOString(),
-				},
-			};
-		},
+		parser: async (entry) => ({
+			...entry,
+			data: {
+				...entry.data,
+				collection: basename(dirname(entry.filePath!)),
+				date: new Date(Number(entry.id) * 1000).toISOString(),
+			},
+		}),
 	});
 	const originalLoad = loader.load;
 	loader.load = async (context) => {
-		stopWatching?.();
 		const directory = fileURLToPath(new URL(snippetsBase, context.config.root));
 		const files = await validateSnippetTree(directory);
-		const types = new Map<string, string>();
-		for (const folder of new Set([...files.values()].map((file) => dirname(file)))) {
-			const metadata = snippetCollectionSchema.parse(
-				JSON.parse(await readFile(join(directory, folder, "_collection.json"), "utf8"))
-			);
-			types.set(folder, metadata.type);
-		}
-		// Folder moves and collection type changes keep the Markdown body digest.
+		// Folder moves and schema migrations keep the Markdown body digest.
 		// Reparse those entries before glob's cache check.
 		for (const entry of context.store.values()) {
 			const file = files.get(entry.id);
 			if (
 				file &&
-				(entry.data.type !== types.get(dirname(file)) ||
+				("type" in entry.data ||
+					!Array.isArray(entry.data.attachments) ||
 					(entry.filePath &&
 						resolve(fileURLToPath(context.config.root), entry.filePath) !== join(directory, file)))
 			) {
@@ -310,36 +295,13 @@ function snippetsLoader(): Loader {
 			}
 		}
 		await originalLoad(context);
-		const watcher = context.watcher;
-		if (watcher) {
-			const onMetadataChange = async (changedPath: string) => {
-				if (
-					basename(changedPath) !== "_collection.json" ||
-					dirname(dirname(changedPath)) !== directory
-				) {
-					return;
-				}
-				try {
-					const metadata = snippetCollectionSchema.parse(
-						JSON.parse(await readFile(changedPath, "utf8"))
-					);
-					const folder = basename(dirname(changedPath));
-					for (const entry of context.store.values()) {
-						if (
-							entry.filePath &&
-							basename(dirname(entry.filePath)) === folder &&
-							entry.data.type !== metadata.type
-						) {
-							context.store.delete(entry.id);
-							watcher.emit("change", resolve(fileURLToPath(context.config.root), entry.filePath));
-						}
-					}
-				} catch (error) {
-					context.logger.error(`Cannot update snippet collection ${changedPath}: ${error}`);
-				}
-			};
-			watcher.on("change", onMetadataChange);
-			stopWatching = () => watcher.off("change", onMetadataChange);
+		for (const entry of context.store.values()) {
+			const attachments = Array.isArray(entry.data.attachments) ? entry.data.attachments : [];
+			if (!entry.body?.trim() && attachments.length === 0) {
+				throw new Error(
+					`Snippet ${entry.filePath ?? entry.id} must have either body text or at least one attachment`
+				);
+			}
 		}
 	};
 	return loader;
@@ -352,21 +314,20 @@ const snippetCollections = defineCollection({
 
 const snippets = defineCollection({
 	loader: snippetsLoader(),
-	schema: ({ image }) => {
-		const common = {
+	schema: ({ image }) =>
+		z.object({
 			collection: reference("snippetCollections"),
 			date: z.coerce.date(),
-		};
-		return z.discriminatedUnion("type", [
-			z.object({ ...common, type: z.literal("text") }),
-			z.object({
-				...common,
-				type: z.literal("photos"),
-				image: image(),
-				imageAlt: z.string().trim().min(1),
-			}),
-		]);
-	},
+			attachments: z
+				.array(
+					z.object({
+						src: image(),
+						alt: z.string().trim().min(1),
+					})
+				)
+				.max(4)
+				.default([]),
+		}),
 });
 
 const tags = defineCollection({
