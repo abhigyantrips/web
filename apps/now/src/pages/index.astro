@@ -39,14 +39,14 @@ import "@now/styles/global.css";
 			</div>
 		</main>
 		<footer
-			class="absolute right-0 bottom-0 left-0 flex items-center justify-between gap-2 p-8 lg:p-4"
+			class="absolute right-0 bottom-0 left-0 flex items-center justify-between gap-2 p-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:p-4"
 		>
-			<div class="hidden lg:block">
+			<div class="hidden lg:block lg:justify-self-start">
 				<HCard />
 			</div>
 
 			<!-- Social icons -->
-			<div class="flex gap-5">
+			<div class="flex gap-5 lg:justify-self-center">
 				{
 					SOCIALS.map((SOCIAL) => (
 						<a
@@ -63,7 +63,7 @@ import "@now/styles/global.css";
 			<!-- Theme toggle -->
 			<button
 				id="theme-toggle"
-				class="theme-toggle flex size-10 cursor-pointer items-center justify-center rounded-full bg-(--color-text) text-(--color-bg) hover:scale-110"
+				class="theme-toggle flex size-10 cursor-pointer items-center justify-center rounded-full bg-(--color-text) text-(--color-bg) hover:scale-110 lg:justify-self-end"
 				aria-label="Toggle Theme"
 			>
 				<span class="sun-icon size-5" style="--icon-url: url(/icons/sunny.svg);"></span>
