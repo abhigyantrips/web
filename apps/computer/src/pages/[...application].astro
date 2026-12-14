@@ -28,14 +28,7 @@ export async function getStaticPaths() {
 }
 const { path, app, entry } = Astro.props;
 const canonical = `https://abhi.now${path}`;
-const collection =
-	app === "blog"
-		? "blog"
-		: app === "weeknotes"
-			? "weeknotes"
-			: app === "projects"
-				? "projects"
-				: null;
+const collection = app === "blog" ? "blog" : app === "projects" ? "projects" : null;
 const entries = !entry && collection ? await getCollection(collection, isPublished) : [];
 entries.sort(
 	(a, b) =>
@@ -56,7 +49,14 @@ const Content =
 		: null;
 const blogPost = entry?.collection === "blog" ? entry : null;
 const latestBlog = app === "blog" && !entry ? await getLatestBlogEntry() : null;
-const layoutAppId: ApplicationId = (app === "blog" ? "notes" : app) as ApplicationId;
+const redirectTo = latestBlog
+	? `/blog/${latestBlog.id}/`
+	: app === "weeknotes" && !entry
+		? "/calendar/"
+		: null;
+const layoutAppId: ApplicationId = (
+	app === "blog" ? "notes" : app === "weeknotes" ? "calendar" : app
+) as ApplicationId;
 const pageTitle =
 	app === "blog"
 		? blogPost
@@ -64,18 +64,22 @@ const pageTitle =
 			: "Notes — Blog"
 		: entry?.collection === "weeknotes"
 			? `${entry.data.title} · Calendar`
-			: undefined;
+			: app === "calendar"
+				? "Calendar"
+				: undefined;
 const pageDescription =
 	app === "blog"
 		? blogPost?.data.description
 		: entry?.collection === "weeknotes"
 			? entry.data.description
-			: undefined;
+			: app === "calendar"
+				? "Weeknotes and attended events on a calendar."
+				: undefined;
 ---
 
 {
-	latestBlog ? (
-		<InstantRedirect to={`/blog/${latestBlog.id}/`} />
+	redirectTo ? (
+		<InstantRedirect to={redirectTo} />
 	) : (
 		<ComputerLayout appId={layoutAppId} title={pageTitle} description={pageDescription}>
 			{app === "settings" ? (
@@ -93,7 +97,7 @@ const pageDescription =
 				<NotesShell activeTab="blog" activeHref={blogPost ? `/blog/${blogPost.id}/` : undefined}>
 					{blogPost && <NotesPost entry={blogPost} />}
 				</NotesShell>
-			) : app === "weeknotes" ? (
+			) : app === "calendar" ? (
 				entry && entry.collection === "weeknotes" ? (
 					<WeeknotePost entry={entry}>{Content && <Content />}</WeeknotePost>
 				) : (

@@ -14,7 +14,9 @@ const path =
 		? "/"
 		: Astro.url.pathname === "/credits/"
 			? "/colophon/"
-			: Astro.url.pathname;
+			: Astro.url.pathname === "/weeknotes/"
+				? "/calendar/"
+				: Astro.url.pathname;
 function selection(target: ReaderInterface | "automatic") {
 	const url = new URL(
 		path,

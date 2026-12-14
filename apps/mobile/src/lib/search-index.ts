@@ -8,7 +8,7 @@ export async function getSearchIndex() {
 			app: app.id,
 			title: app.title,
 			description: app.description,
-			url: `/${app.id}/`,
+			url: app.path,
 			date: new Date(0),
 		})),
 		...c.blog.map(({ id, data }) => ({
@@ -19,7 +19,7 @@ export async function getSearchIndex() {
 			date: data.date,
 		})),
 		...c.weeknotes.map(({ id, data }) => ({
-			app: "weeknotes",
+			app: "calendar",
 			title: data.title,
 			description: data.description,
 			url: `/weeknotes/${id}/`,

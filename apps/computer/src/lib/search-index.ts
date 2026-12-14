@@ -33,9 +33,9 @@ export async function getSearchIndex(): Promise<SearchEntry[]> {
 			description: data.description,
 		})),
 		...weeknotes.map(({ id, data }) => ({
-			app: "weeknotes" as const,
+			app: "calendar" as const,
 			title: data.title,
-			url: `https://abhi.now/weeknotes/${id}/`,
+			url: `/weeknotes/${id}/`,
 			date: data.publishedDate ?? data.toDate,
 			description: data.description,
 		})),

@@ -14,9 +14,9 @@ export const applications = [
 		topLink: true,
 	},
 	{
-		id: "weeknotes",
+		id: "calendar",
 		description: "Weeknotes and attended events on a calendar.",
-		path: "/weeknotes/",
+		path: "/calendar/",
 		title: "Calendar",
 		topLink: true,
 		url: "https://abhi.now/weeknotes",

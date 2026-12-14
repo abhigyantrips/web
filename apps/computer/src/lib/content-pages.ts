@@ -10,14 +10,14 @@ export async function getContentPages() {
 		getCollection("projects"),
 	]);
 	return [
-		...["blog", "weeknotes", "snippets", "projects"].map((id) => ({
+		...["blog", "calendar", "weeknotes", "snippets", "projects"].map((id) => ({
 			path: `/${id}`,
 			app: id,
 			entry: null,
 		})),
 		{ path: "/snippets/folders", app: "snippets", entry: null },
 		...posts.map((entry) => ({ path: `/blog/${entry.id}`, app: "blog", entry })),
-		...notes.map((entry) => ({ path: `/weeknotes/${entry.id}`, app: "weeknotes", entry })),
+		...notes.map((entry) => ({ path: `/weeknotes/${entry.id}`, app: "calendar", entry })),
 		...projects.map((entry) => ({ path: `/projects/${entry.id}`, app: "projects", entry })),
 		...folders.map((entry) => ({
 			path: `/snippets/${entry.data.permalink}`,

@@ -24,7 +24,7 @@ export async function getInterfacePaths() {
 		"/notes/",
 		"/tinkering/",
 		"/blog/",
-		"/weeknotes/",
+		"/calendar/",
 		"/projects/",
 		"/snippets/",
 		"/snippets/folders/",
