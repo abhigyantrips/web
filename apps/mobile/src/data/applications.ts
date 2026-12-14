@@ -13,10 +13,10 @@ export const applications = [
 		pinned: "left",
 	},
 	{
-		id: "weeknotes",
+		id: "calendar",
 		title: "Calendar",
 		description: "Weeknotes and attended events on a calendar.",
-		path: "/weeknotes/",
+		path: "/calendar/",
 		pinned: "right",
 		url: "https://abhi.now/weeknotes",
 	},

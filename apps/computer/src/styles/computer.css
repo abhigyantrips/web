@@ -46,6 +46,7 @@ html[data-theme="dark"] .computer {
 .computer [data-app-accent="blog"] {
 	--app-accent: #c2412d;
 }
+.computer [data-app-accent="calendar"],
 .computer [data-app-accent="weeknotes"] {
 	--app-accent: #b45309;
 }
@@ -76,6 +77,7 @@ html[data-theme="dark"] .computer [data-app-accent="tinkering"] {
 html[data-theme="dark"] .computer [data-app-accent="blog"] {
 	--app-accent: #fb6f54;
 }
+html[data-theme="dark"] .computer [data-app-accent="calendar"],
 html[data-theme="dark"] .computer [data-app-accent="weeknotes"] {
 	--app-accent: #fabd2f;
 }

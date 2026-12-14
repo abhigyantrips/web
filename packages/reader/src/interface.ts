@@ -38,7 +38,14 @@ export function interfaceDestination(
 		choice === "computer" || choice === "mobile" ? choice : wide ? "computer" : "mobile";
 	if (target === config.current) return null;
 	const path = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
-	const mapped = path === "/desktop/" ? "/" : path === "/credits/" ? "/colophon/" : path;
+	const mapped =
+		path === "/desktop/"
+			? "/"
+			: path === "/credits/"
+				? "/colophon/"
+				: path === "/weeknotes/"
+					? "/calendar/"
+					: path;
 	if (!config.paths.includes(mapped)) return null;
 	const destination = new URL(mapped, origins[target]);
 	destination.search = url.search;

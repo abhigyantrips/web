@@ -41,6 +41,7 @@ html[data-theme="dark"] .mobile {
 .mobile [data-app-accent="blog"] {
 	--app-accent: #c2412d;
 }
+.mobile [data-app-accent="calendar"],
 .mobile [data-app-accent="weeknotes"] {
 	--app-accent: #b45309;
 }
@@ -68,6 +69,7 @@ html[data-theme="dark"] .mobile [data-app-accent="tinkering"] {
 html[data-theme="dark"] .mobile [data-app-accent="blog"] {
 	--app-accent: #fb6f54;
 }
+html[data-theme="dark"] .mobile [data-app-accent="calendar"],
 html[data-theme="dark"] .mobile [data-app-accent="weeknotes"] {
 	--app-accent: #fabd2f;
 }

@@ -12,7 +12,7 @@ const config: InterfaceConfig = {
 	current: "computer",
 	enabled: true,
 	origins: INTERFACE_ORIGINS,
-	paths: ["/", "/blog/deep/", "/settings/", "/colophon/"],
+	paths: ["/", "/blog/deep/", "/calendar/", "/settings/", "/colophon/"],
 };
 test("complementary viewport choices preserve deep links, query and fragments", () => {
 	assert.equal(INTERFACE_MIN_WIDTH, 768);
@@ -96,6 +96,10 @@ test("interface-only paths have explicit mappings", () => {
 	assert.equal(
 		interfaceDestination(config, "https://abhi.computer/credits/", false),
 		"https://abhi.mobile/colophon/"
+	);
+	assert.equal(
+		interfaceDestination(config, "https://abhi.computer/weeknotes/#month=2026-09", false),
+		"https://abhi.mobile/calendar/#month=2026-09"
 	);
 });
 

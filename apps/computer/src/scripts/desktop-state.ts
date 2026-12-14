@@ -25,7 +25,9 @@ export function belongsToApp(href: unknown, id: ApplicationId): href is string {
 		const roots =
 			id === "notes"
 				? [root, "/blog/", "/tinkering/", "/things/", "/links/", "/tech/", "/fields/"]
-				: [root];
+				: id === "calendar"
+					? [root, "/weeknotes/"]
+					: [root];
 		return (
 			url.origin === "https://abhi.computer" && roots.some((path) => url.pathname.startsWith(path))
 		);
