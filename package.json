@@ -25,7 +25,6 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "typescript": "^5.9.3",
-    "@emnapi/runtime": "1.11.3"
+    "typescript": "^5.9.3"
   }
 }
