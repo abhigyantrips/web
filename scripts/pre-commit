@@ -1,25 +1,121 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Check if exiftool is installed
-if ! command -v exiftool &> /dev/null; then
-  echo "Error: exiftool is not installed.  Please install it." >&2
-  exit 1
-fi
+# Ensure Homebrew binaries are reachable in minimal GUI git environments
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
-while read -r file; do
-  case "$file" in
+stamp_publish_date() {
+  local file="$1"
+  local field="$2"
+
+  if ! git diff --quiet -- "$file"; then
+    echo "Skipping publish timestamp for $file (has unstaged working-tree changes)." >&2
+    return 0
+  fi
+
+  if ! command -v node &> /dev/null; then
+    echo "Error: node is required to stamp publish dates in $file." >&2
+    return 1
+  fi
+
+  local newly_published="1"
+  if git cat-file -e "HEAD:$file" 2>/dev/null; then
+    if git show "HEAD:$file" | node -e '
+      const fs = require("node:fs");
+      const raw = fs.readFileSync(0, "utf8");
+      const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+      process.exit(fm && /^\s*published\s*:\s*false\s*(?:#.*)?$/m.test(fm[1]) ? 0 : 1);
+    '; then
+      newly_published="1"
+    else
+      newly_published="0"
+    fi
+  fi
+
+  local stamped
+  stamped="$(node - "$file" "$field" "$newly_published" <<'NODE'
+const fs = require("node:fs");
+
+const [file, field, newlyPublishedFlag] = process.argv.slice(2);
+const newlyPublished = newlyPublishedFlag === "1";
+
+const raw = fs.readFileSync(file, "utf8");
+const fmMatch = raw.match(/^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/);
+if (!fmMatch) process.exit(0);
+
+const [, open, body, close] = fmMatch;
+const eol = open.includes("\r\n") ? "\r\n" : "\n";
+
+// Never stamp unpublished entries
+if (/^\s*published\s*:\s*false\s*(?:#.*)?$/m.test(body)) {
+  process.exit(0);
+}
+
+const now = new Date();
+const pad = (n) => String(n).padStart(2, "0");
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const offsetMinutes = -now.getTimezoneOffset();
+const sign = offsetMinutes >= 0 ? "+" : "-";
+const absOffset = Math.abs(offsetMinutes);
+const tz = `${sign}${pad(Math.floor(absOffset / 60))}:${pad(absOffset % 60)}`;
+const timestamp = `${today}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}${tz}`;
+
+const fieldRe = new RegExp(`^(${field}\\s*:\\s*)([^\\r\\n]*)$`, "m");
+const fieldMatch = body.match(fieldRe);
+
+let updatedBody = null;
+if (fieldMatch) {
+  const value = fieldMatch[2].trim();
+  const bareTodayRe = new RegExp(`^(['"]?)${today}\\1$`);
+  if (bareTodayRe.test(value) || (value === "" && newlyPublished)) {
+    updatedBody = body.replace(fieldRe, `${field}: ${timestamp}`);
+  }
+} else if (newlyPublished) {
+  updatedBody = body.length > 0 ? `${body}${eol}${field}: ${timestamp}` : `${field}: ${timestamp}`;
+}
+
+if (updatedBody === null || updatedBody === body) {
+  process.exit(0);
+}
+
+const updated = open + updatedBody + close + raw.slice(fmMatch[0].length);
+fs.writeFileSync(file, updated, "utf8");
+process.stdout.write(timestamp);
+NODE
+)"
+
+  if [ -n "$stamped" ]; then
+    echo "Stamped $field ($stamped) in: $file" >&2
+    git add -- "$file"
+  fi
+}
+
+while IFS= read -r -d '' file; do
+  [ -f "$file" ] || continue
+
+  lower="$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')"
+  case "$lower" in
     *.jpg|*.jpeg|*.png|*.gif|*.tiff|*.bmp)
-      echo "Removing EXIF data from: $file" >&2
-      exiftool -all= --icc_profile:all -tagsFromFile @ -orientation -overwrite_original "$file"
-      if [ $? -ne 0 ]; then
-        echo "Error: exiftool failed to process $file" >&2
+      if ! command -v exiftool &> /dev/null; then
+        echo "Error: exiftool is not installed. Please install it (e.g. brew install exiftool)." >&2
         exit 1
       fi
-      git add "$file"
-      ;;
-    *)
+      echo "Removing EXIF data from: $file" >&2
+      exiftool -all= --icc_profile:all -tagsFromFile @ -orientation -overwrite_original "$file"
+      git add -- "$file"
       ;;
   esac
-done < <(git diff --cached --name-only --diff-filter=ACMR)
 
-exit -0
+  case "$file" in
+    content/blog/drafts/*)
+      ;;
+    content/blog/*.md|content/blog/*.mdx)
+      stamp_publish_date "$file" "date"
+      ;;
+    content/weeknotes/*.md|content/weeknotes/*.mdx)
+      stamp_publish_date "$file" "publishedDate"
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+exit 0

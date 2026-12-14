@@ -182,11 +182,12 @@ Prettier and cannot load the existing import-organizer plugin; consolidating doe
 not require changing formatting behavior. See [Oxfmt language support](https://oxc.rs/docs/guide/usage/formatter/language-support)
 and [plugin limitations](https://oxc.rs/docs/guide/usage/formatter/unsupported-features).
 
-The existing image hook continues to run from `.hooks/pre-commit` in this checkout.
-Its portable source is now `scripts/pre-commit`. On a fresh checkout install it
+The pre-commit hook runs from `.hooks/pre-commit` in this checkout.
+Its portable source is `scripts/pre-commit`. On a fresh checkout install it
 with `mkdir -p .hooks && cp scripts/pre-commit .hooks/pre-commit && chmod +x .hooks/pre-commit`
-and `git config core.hooksPath .hooks`. It preserves ICC profiles and orientation
-while removing other EXIF data before staging images.
+and `git config core.hooksPath .hooks`. It strips EXIF metadata (preserving ICC profiles and
+orientation) from staged images and stamps local ISO-8601 publish timestamps (`date` on blog
+posts, `publishedDate` on weeknotes) when committing newly published entries or bare today dates.
 
 ### Mobile deployment
 
