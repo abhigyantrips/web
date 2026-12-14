@@ -1,11 +1,29 @@
 ---
+import Container from "@/components/container.astro";
 import ComputerLayout from "@/layouts/computer-layout.astro";
 import Whoami from "../../../../content/whoami/index.mdx";
 import "@/styles/prose.css";
 ---
 
-<ComputerLayout appId="whoami" title="About Me"
-	><article class="now-content prose-content mx-auto max-w-3xl p-4 sm:p-6 md:p-8">
-		<h1>About Me</h1><Whoami />
-	</article></ComputerLayout
->
+<ComputerLayout appId="whoami" title="About Me">
+	<div class="whoami-page now-content p-4 sm:p-6 md:p-8">
+		<Container size="md">
+			<article class="prose-content">
+				<h1>About Me</h1>
+				<Whoami />
+			</article>
+		</Container>
+	</div>
+</ComputerLayout>
+
+<style>
+	.whoami-page :global(.facets-polaroids) {
+		width: min(calc(100cqi - 1.5rem), 23rem);
+	}
+
+	@media (min-width: 768px) {
+		.whoami-page :global(.facets-polaroids) {
+			width: min(calc(100cqi - 3rem), 61rem);
+		}
+	}
+</style>

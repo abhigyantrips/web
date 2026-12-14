@@ -1,6 +1,9 @@
 import { applications } from "@/data/applications";
 import { normalizeSearch, searchEntries, type SearchEntry } from "@abhi/reader/search";
-import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+import type {
+	TransitionBeforePreparationEvent,
+	TransitionBeforeSwapEvent,
+} from "astro:transitions/client";
 
 const themeKey = "abhi-mobile-theme";
 const analyticsKey = "annu.disabled";
@@ -348,8 +351,26 @@ function bindShellOnce() {
 		}
 	});
 
-	document.addEventListener("astro:before-preparation", () => {
+	document.addEventListener("astro:before-preparation", (event) => {
 		if (launcherOpen) void setLauncher(false, true);
+		const preparation = event as TransitionBeforePreparationEvent;
+		const load = preparation.loader;
+		preparation.loader = async () => {
+			await load();
+			const redirectTarget =
+				preparation.newDocument
+					?.querySelector<HTMLMetaElement>('meta[name="abhi-redirect"]')
+					?.getAttribute("content") ?? null;
+			if (redirectTarget) {
+				const redirected = new URL(redirectTarget, preparation.to.origin);
+				if (redirected.origin === preparation.to.origin) {
+					redirected.search = preparation.to.search;
+					redirected.hash = preparation.to.hash;
+					preparation.to = redirected;
+					await load();
+				}
+			}
+		};
 	});
 
 	window.addEventListener(preferencesChangedEvent, syncControls);

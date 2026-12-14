@@ -35,6 +35,7 @@ const links = contentLinks({
 		if (scope === "projects")
 			return pathname === "/projects" || /^\/projects\/[^/]+\/[^/]+$/.test(pathname);
 		if (scope === "snippets") return /^\/snippets(?:\/[^/]+)?$/.test(pathname);
+		if (scope === "whoami") return /^\/whoami(?:\/[^/]+)?$/.test(pathname);
 		return false;
 	},
 });

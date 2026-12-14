@@ -42,13 +42,6 @@
 	}
 }
 
-/* Match now's base reading size rather than inheriting the desktop's 15px. */
-.now-reading {
-	font-size: 1rem;
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-}
-
 /* These code treatments are part of now's global stylesheet. */
 .now-content .prose code::before,
 .now-content .prose code::after {
@@ -77,17 +70,36 @@ html[data-theme="dark"] .astro-code span {
 		margin: 1.5cm;
 	}
 
-	body:has(.now-reading) {
+	body:has(.h-entry) {
 		background: var(--color-bg);
 	}
 
-	body:has(.now-reading)
-		:is(.taskbar, .window-header, .browser-bar, #launcher, #control-panel, #app-tooltip) {
+	body:has(.h-entry)
+		:is(
+			.taskbar,
+			.window-header,
+			.browser-bar,
+			.notes-tabs-sticky,
+			.notes-sidebar,
+			.weeknote-back-sticky,
+			.facet-back-sticky,
+			#launcher,
+			#control-panel,
+			#app-tooltip
+		) {
 		display: none !important;
 	}
 
-	body:has(.now-reading)
-		:is(.desktop-shell, .workspace, .application-window, [data-application-content]) {
+	body:has(.h-entry)
+		:is(
+			.desktop-shell,
+			.workspace,
+			.application-window,
+			[data-application-content],
+			.notes-shell,
+			.notes-split,
+			.notes-reader
+		) {
 		position: static;
 		display: block;
 		height: auto;
@@ -95,30 +107,30 @@ html[data-theme="dark"] .astro-code span {
 		box-shadow: none;
 	}
 
-	.now-reading .h-entry {
+	.h-entry {
 		padding-top: 0 !important;
 	}
 
-	.now-reading .h-entry,
-	.now-reading .h-entry *:not(figure, ul, ol, li, blockquote, blockquote *) {
+	.h-entry,
+	.h-entry *:not(figure, ul, ol, li, blockquote, blockquote *) {
 		max-width: 100% !important;
 		padding-inline: 0 !important;
 	}
 
-	.now-reading blockquote {
+	.h-entry blockquote {
 		border-left-color: #3c3836 !important;
 	}
 
-	.now-reading :is(figure, img) {
+	.h-entry :is(figure, img) {
 		break-inside: avoid;
 	}
 
-	.now-reading figure {
+	.h-entry figure {
 		max-width: 60% !important;
 		margin-inline: auto;
 	}
 
-	.now-reading figure img {
+	.h-entry figure img {
 		max-width: 100% !important;
 	}
 }

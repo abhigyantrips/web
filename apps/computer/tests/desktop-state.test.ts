@@ -17,22 +17,22 @@ test("switching and minimizing preserve location, scroll and filters; close rese
 	const desktop = createDesktopState(saved);
 	desktop.visit("notes", "/blog/an-article/");
 	desktop.remember("notes", "/blog/an-article/", 630, []);
-	desktop.visit("weeknotes", "/weeknotes/#month=2026-09");
-	desktop.remember("weeknotes", "/weeknotes/#month=2026-09", 120, [true, false]);
-	desktop.minimize("weeknotes");
+	desktop.visit("calendar", "/calendar/#month=2026-09");
+	desktop.remember("calendar", "/calendar/#month=2026-09", 120, [true, false]);
+	desktop.minimize("calendar");
 	assert.equal(desktop.state.activeApp, null);
-	assert.equal(desktop.state.sessions.weeknotes?.status, "minimized");
+	assert.equal(desktop.state.sessions.calendar?.status, "minimized");
 	const restored = createDesktopState(saved);
 	assert.equal(restored.state.sessions.notes?.href, "/blog/an-article/");
 	assert.equal(restored.state.sessions.notes?.scrollByHref["/blog/an-article/"], 630);
-	assert.deepEqual(restored.state.sessions.weeknotes?.checksByHref["/weeknotes/#month=2026-09"], [
+	assert.deepEqual(restored.state.sessions.calendar?.checksByHref["/calendar/#month=2026-09"], [
 		true,
 		false,
 	]);
-	restored.visit("weeknotes", restored.state.sessions.weeknotes!.href);
-	assert.equal(restored.state.sessions.weeknotes?.status, "open");
-	restored.close("weeknotes");
-	assert.equal(createDesktopState(saved).state.sessions.weeknotes, undefined);
+	restored.visit("calendar", restored.state.sessions.calendar!.href);
+	assert.equal(restored.state.sessions.calendar?.status, "open");
+	restored.close("calendar");
+	assert.equal(createDesktopState(saved).state.sessions.calendar, undefined);
 });
 
 test("unavailable storage and corrupt data do not prevent opening apps", () => {
@@ -55,6 +55,7 @@ test("stored locations cannot redirect outside an app, and invalid offsets are d
 		"//evil.test/notes/",
 		"/notes/../../settings/",
 		"/notes/../settings/",
+		"/calendar/",
 		"/weeknotes/",
 		"/notes\\..\\settings/",
 	])
@@ -89,4 +90,29 @@ test("notes sessions include blog, tinkering, article, and taxonomy routes", () 
 	const desktop = createDesktopState();
 	desktop.visit("notes", "/tinkering/a-post/");
 	assert.equal(desktop.state.sessions.notes?.href, "/tinkering/a-post/");
+});
+
+test("calendar sessions include calendar and weeknote routes", () => {
+	for (const href of [
+		"/calendar/",
+		"/calendar/#month=2026-09",
+		"/weeknotes/",
+		"/weeknotes/2026/44/",
+	]) {
+		assert.equal(belongsToApp(href, "calendar"), true, href);
+	}
+	assert.equal(belongsToApp("/notes/", "calendar"), false);
+	const desktop = createDesktopState();
+	desktop.visit("calendar", "/weeknotes/2026/44/");
+	assert.equal(desktop.state.sessions.calendar?.href, "/weeknotes/2026/44/");
+});
+
+test("whoami sessions include about me and facet routes", () => {
+	for (const href of ["/whoami/", "/whoami/a-software-developer/", "/whoami/an-army-brat/"]) {
+		assert.equal(belongsToApp(href, "whoami"), true, href);
+	}
+	assert.equal(belongsToApp("/notes/", "whoami"), false);
+	const desktop = createDesktopState();
+	desktop.visit("whoami", "/whoami/a-software-developer/");
+	assert.equal(desktop.state.sessions.whoami?.href, "/whoami/a-software-developer/");
 });
