@@ -45,6 +45,11 @@ html {
 	color: var(--color-text);
 }
 
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
 a {
 	@apply underline underline-offset-3 hover:bg-black hover:text-white hover:no-underline;
 }

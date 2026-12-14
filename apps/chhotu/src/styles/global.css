@@ -16,6 +16,8 @@ html {
 	background: var(--color-bg);
 }
 body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 	color: var(--color-text);
 }
 button,

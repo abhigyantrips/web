@@ -10,6 +10,12 @@ const facets = (await getCollection("facets")).sort(
 const rotations = ["-5.5deg", "3.25deg", "-2.75deg", "5deg", "-4deg", "2.5deg"];
 const xOffsets = ["-0.6rem", "0.15rem", "0.25rem", "0.55rem", "-0.2rem", "0.35rem"];
 const yOffsets = ["0.75rem", "-0.35rem", "1rem", "-0.1rem", "0.2rem", "0.65rem"];
+const getFacetHref = (id: string) => {
+	const host = Astro.site?.hostname;
+	if (host === "abhi.computer") return `/whoami/${id}/`;
+	if (!host || host === "abhi.now" || host === "localhost") return `/whoami/${id}`;
+	return `https://abhi.now/whoami/${id}`;
+};
 ---
 
 {
@@ -25,11 +31,7 @@ const yOffsets = ["0.75rem", "-0.35rem", "1rem", "-0.1rem", "0.2rem", "0.65rem"]
 				].join("; ");
 
 				return (
-					<a
-						class="facet-polaroid group"
-						href={`https://abhi.now/whoami/${facet.id}`}
-						style={style}
-					>
+					<a class="facet-polaroid group" href={getFacetHref(facet.id)} style={style}>
 						<span class="facet-sheet">
 							<span class="facet-frame">
 								<span class="facet-image not-prose">

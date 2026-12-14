@@ -47,6 +47,11 @@ html {
 	scroll-padding-block: 4rem;
 }
 
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
 a {
 	color: inherit;
 	text-decoration: underline;
