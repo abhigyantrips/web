@@ -18,7 +18,7 @@ links:
 
 ## About
 
-It's a browser extension that closes tabs. That's it dude.
+It's a browser extension that closes tabs. That's it.
 
 ## The Story
 

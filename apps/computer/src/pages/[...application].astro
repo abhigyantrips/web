@@ -10,6 +10,7 @@ import ComputerIcon from "@/components/computer-icon.astro";
 import InstantRedirect from "@/components/instant-redirect.astro";
 import NotesPost from "@/components/notes-post.astro";
 import NotesShell from "@/components/notes-shell.astro";
+import ProjectsStore from "@/components/projects-store.astro";
 import Snippets from "@/components/snippets.astro";
 import WeeknoteCalendar from "@/components/weeknote-calendar.astro";
 import WeeknotePost from "@/components/weeknote-post.astro";
@@ -44,9 +45,13 @@ entries.sort(
 				: a.data.startDate.getTime())
 );
 const Content =
-	entry && entry.collection !== "snippetCollections" && entry.collection !== "blog"
+	entry &&
+	entry.collection !== "snippetCollections" &&
+	entry.collection !== "blog" &&
+	entry.collection !== "projects"
 		? (await render(entry)).Content
 		: null;
+const projectEntry = entry?.collection === "projects" ? entry : undefined;
 const blogPost = entry?.collection === "blog" ? entry : null;
 const latestBlog = app === "blog" && !entry ? await getLatestBlogEntry() : null;
 const redirectTo = latestBlog
@@ -66,7 +71,11 @@ const pageTitle =
 			? `${entry.data.title} · Calendar`
 			: app === "calendar"
 				? "Calendar"
-				: undefined;
+				: app === "projects"
+					? projectEntry
+						? `${projectEntry.data.title} · Projects`
+						: "Projects"
+					: undefined;
 const pageDescription =
 	app === "blog"
 		? blogPost?.data.description
@@ -74,7 +83,10 @@ const pageDescription =
 			? entry.data.description
 			: app === "calendar"
 				? "Weeknotes and attended events on a calendar."
-				: undefined;
+				: app === "projects"
+					? (projectEntry?.data.description ??
+						"Things I’m building and experiments I’m working on.")
+					: undefined;
 ---
 
 {
@@ -106,6 +118,8 @@ const pageDescription =
 						events={await getCollection("events")}
 					/>
 				)
+			) : app === "projects" ? (
+				<ProjectsStore entry={projectEntry} />
 			) : (
 				<>
 					{app !== "snippets" && (

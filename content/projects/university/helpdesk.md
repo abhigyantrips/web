@@ -5,6 +5,7 @@ startDate: 2024-10-01
 endDate: 2025-02-01
 iconUrl: /icons/ok.svg
 iconSize: 7
+accent: "#d8242f"
 place: university
 tags:
   - projects/full-stack

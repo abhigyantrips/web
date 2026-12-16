@@ -5,6 +5,7 @@ startDate: 2024-09-01
 endDate: 2025-03-01
 iconUrl: /icons/file-list.svg
 iconSize: 6
+accent: "#e36312"
 place: university
 tags:
   - projects/full-stack
