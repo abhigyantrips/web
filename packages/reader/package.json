@@ -9,6 +9,7 @@
     "./search": "./src/search.ts",
     "./search-index": "./src/search-index.ts",
     "./calendar": "./src/calendar.ts",
+    "./projects": "./src/projects.ts",
     "./plugins/*": "./src/plugins/*.ts",
     "./routes": "./src/routes.ts",
     "./interface": "./src/interface.ts",

@@ -1,0 +1,56 @@
+---
+import { resolveProjectIcon, type ProjectIconName } from "@abhi/reader/projects";
+import ChartPieDuotone from "phosphor-astro/ChartPieDuotone.astro";
+import CheckCircleDuotone from "phosphor-astro/CheckCircleDuotone.astro";
+import DeviceMobileDuotone from "phosphor-astro/DeviceMobileDuotone.astro";
+import FileTextDuotone from "phosphor-astro/FileTextDuotone.astro";
+import GlobeDuotone from "phosphor-astro/GlobeDuotone.astro";
+import HeartDuotone from "phosphor-astro/HeartDuotone.astro";
+import InstagramLogoDuotone from "phosphor-astro/InstagramLogoDuotone.astro";
+import ListChecksDuotone from "phosphor-astro/ListChecksDuotone.astro";
+import PaintBucketDuotone from "phosphor-astro/PaintBucketDuotone.astro";
+import PizzaDuotone from "phosphor-astro/PizzaDuotone.astro";
+import QrCodeDuotone from "phosphor-astro/QrCodeDuotone.astro";
+import RocketLaunchDuotone from "phosphor-astro/RocketLaunchDuotone.astro";
+import ShieldCheckDuotone from "phosphor-astro/ShieldCheckDuotone.astro";
+import SmileyWinkDuotone from "phosphor-astro/SmileyWinkDuotone.astro";
+import XSquareDuotone from "phosphor-astro/XSquareDuotone.astro";
+
+const iconMap = {
+	pizza: PizzaDuotone,
+	heart: HeartDuotone,
+	cross: XSquareDuotone,
+	smiley: SmileyWinkDuotone,
+	instagram: InstagramLogoDuotone,
+	"file-list": FileTextDuotone,
+	globe: GlobeDuotone,
+	ok: CheckCircleDuotone,
+	phone: DeviceMobileDuotone,
+	list: ListChecksDuotone,
+	pie: ChartPieDuotone,
+	qr: QrCodeDuotone,
+	shield: ShieldCheckDuotone,
+	"paint-bucket": PaintBucketDuotone,
+	default: RocketLaunchDuotone,
+} as const satisfies Record<ProjectIconName, unknown>;
+
+interface Props {
+	iconUrl?: string;
+	accent?: string;
+	size?: "md" | "lg";
+	class?: string;
+}
+
+const { iconUrl, accent, size = "md", class: className } = Astro.props;
+const iconKey = resolveProjectIcon(iconUrl);
+const Icon = iconMap[iconKey];
+---
+
+<span
+	class:list={["m-project-icon", `m-project-icon-${size}`, className]}
+	style={accent ? `--project-accent: ${accent};` : undefined}
+	data-project-icon={iconKey}
+	aria-hidden="true"
+>
+	<Icon class="m-project-icon-glyph" width="24" height="24" focusable="false" />
+</span>

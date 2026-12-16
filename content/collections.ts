@@ -153,8 +153,12 @@ const projects = defineCollection({
 			description: z.string().default(""),
 			startDate: z.coerce.date(),
 			endDate: z.coerce.date(),
-			iconUrl: z.string(),
+			iconUrl: z.string().optional(),
 			iconSize: z.number().optional().default(10),
+			accent: z
+				.string()
+				.regex(/^#[0-9a-fA-F]{6}$/)
+				.optional(),
 			place: z.enum([
 				"personal",
 				"university",
