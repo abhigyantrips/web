@@ -170,7 +170,7 @@ I would describe May as a "boppy" month.
 
 A lot more movement and doing of things. It was the summer vibe. I have a whole playlist of this vibe, called "lemme romanticize the hustle rq." that got a lot of plays this month.
 
-There's a lot of other music that I recommend other people listen though, like these.
+There's a lot of other music that I recommend other people listen to though, like these.
 
 <figure>
 	<iframe src="https://open.spotify.com/embed/track/0PXX5s9SXJWYWaYTg29oZc" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -224,7 +224,7 @@ Okay, maybe a lot of it. But there was also a banger late-night auto/cab song.
 
 ### July
 
-This month had lesser songs I listened to, but the ones I did were on repeat. And for good reason.
+This month had fewer songs I listened to, but the ones I did were on repeat. And for good reason.
 
 <figure>
 	<iframe src="https://open.spotify.com/embed/track/0gLoWihxnBSRyKL7J6J29i" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -240,7 +240,7 @@ And I was -- [thanks to the Cockroaches](/blog/a-prayer-for-the-cockroaches/) --
 
 ### August
 
-My Algorithm this month was primary engulfed by [Steve Lacy](https://en.wikipedia.org/wiki/Steve_Lacy), thanks to this one song that got stuck in my head (and everyone else's) from [Spider-Man: Brand New Day](https://www.imdb.com/title/tt22084616).
+My Algorithm this month was primarily engulfed by [Steve Lacy](https://en.wikipedia.org/wiki/Steve_Lacy), thanks to this one song that got stuck in my head (and everyone else's) from [Spider-Man: Brand New Day](https://www.imdb.com/title/tt22084616).
 
 <figure>
 	<iframe src="https://open.spotify.com/embed/track/22NHkFYbgxB2Zirj29Gbp8" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -254,7 +254,7 @@ For weeks people were just creating end credits of their cities, with this one s
 	<figcaption>Listen on <a href="https://www.youtube.com/watch?v=0_Tc1s4qvFw" target="_blank" rel="noopener noreferrer">YouTube</a> or <a href="https://song.link/s/4DSs6BTniyWaToaLZMWNku" target="_blank" rel="noopener noreferrer">song.link</a>.</figcaption>
 </figure>
 
-Right after this, is when I feel my music taste pivoted. I discovered [Oasis](https://en.wikipedia.org/wiki/Oasis_(band)) and [Guns N' Roses](https://en.wikipedia.org/wiki/Guns_N'_Roses) in the same breath, and spent the rest of my month listening to them on repeat. The sound just _fit_ with how I viewed the world at the time.
+Right after this is when I feel my music taste pivoted. I discovered [Oasis](https://en.wikipedia.org/wiki/Oasis_(band)) and [Guns N' Roses](https://en.wikipedia.org/wiki/Guns_N'_Roses) in the same breath, and spent the rest of my month listening to them on repeat. The sound just _fit_ with how I viewed the world at the time.
 
 <figure>
 	<iframe src="https://open.spotify.com/embed/track/0UvCh63URrLFcPkKt99hHd" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -364,7 +364,7 @@ I discovered [the synthesizing monk](https://www.youtube.com/watch?v=ULbuiQGeIAU
 
 At some point after one of the [IndieWebClub](https://blr.indiewebclub.org/) Meetups, [Aeish](https://aeish-world.neocities.org/) mentioned someone named [CZARFACE](https://en.wikipedia.org/wiki/Czarface) collaborating with [Tom Hardy](https://en.wikipedia.org/wiki/Tom_Hardy) (under his rap alias Frankie Pulitzer).
 
-I was just going to check them out casually after the meetup, but I've now listened to CZARFACE more than I could've ever imagined. Even more after I learned that was _another_ album in a collaboration with [MF Doom](https://en.wikipedia.org/wiki/MF_Doom). And now Mad Technology is a staple when I walk to the office in the morning. What a legend of a rapper.
+I was just going to check them out casually after the meetup, but I've now listened to CZARFACE more than I could've ever imagined. Even more after I learned that there was _another_ album in a collaboration with [MF Doom](https://en.wikipedia.org/wiki/MF_Doom). And now "Mad Technology" is a staple when I walk to the office in the morning. What a legend of a rapper.
 
 <figure>
 	<iframe src="https://open.spotify.com/embed/track/339057R1JWrRLqSu90jD31" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -386,4 +386,4 @@ Aaand that's everything. My music taste this year changed consistently, and I lo
 
 > This post was written as a part of [IndieWebClub Meetup #40](https://blr.indiewebclub.org), where the prompt I chose was, "Look back over the past year and pick a song for each month."
 
-**P.S.:** I just want to tell you that my Listening Age on my Spotify Wrapped this year, was **67**. I just feel like I should put it down somewhere. As someone who's kept the brainrot of six-seven alive in my friend groups, this feels like a lifetime achievement.
+**P.S.:** I just want to tell you that my Listening Age on my Spotify Wrapped this year was **67**. I just feel like I should put it down somewhere. As someone who's kept the brainrot of six-seven alive in my friend groups, this feels like a lifetime achievement.
