@@ -40,11 +40,11 @@ export const MAIN_ROUTES: Route[] = [
 		DESCRIPTION: "things i have built and that people found cool.",
 	},
 	{
-		NAME: "opinions",
-		PATH: "/opinions",
-		ICON: "/icons/message.svg",
+		NAME: "media",
+		PATH: "/media",
+		ICON: "/icons/headphone.svg",
 		COLOR: { LIGHT: "#B84848", DARK: "#FF6B6B" },
-		DESCRIPTION: "everything that you can start discussions/arguments with me on.",
+		DESCRIPTION: "games, anime, movies, shows, and books i've been consuming lately.",
 	},
 	{
 		NAME: "people",
@@ -73,11 +73,11 @@ export const MAIN_ROUTES: Route[] = [
 export const ROUTES: Route[] = [
 	...MAIN_ROUTES,
 	{
-		NAME: "anti-vision",
-		PATH: "/anti-vision",
-		ICON: "/icons/hide.svg",
-		COLOR: { LIGHT: "#3C3836", DARK: "#EBDBB2" },
-		DESCRIPTION: "my vision? pfft, that's too broad. i gotta start with what i *don't* want.",
+		NAME: "ai",
+		PATH: "/ai",
+		ICON: "/icons/bot.svg",
+		COLOR: { LIGHT: "#B84848", DARK: "#FF6B6B" },
+		DESCRIPTION: "how i use (or don't use) ai and llm-based tools in my day-to-day life.",
 	},
 	{
 		NAME: "before",

@@ -18,7 +18,8 @@
     "test": "pnpm --filter @abhi/reader test && pnpm --filter abhi-computer test",
     "dev:mobile": "pnpm --filter abhi-mobile dev --port 4324",
     "build:mobile": "pnpm --filter abhi-mobile build",
-    "check:mobile": "pnpm --filter abhi-mobile check"
+    "check:mobile": "pnpm --filter abhi-mobile check",
+    "sync:media": "node scripts/sync-scrobbl.mjs"
   },
   "devDependencies": {
     "prettier": "^3.8.1",

@@ -1,0 +1,388 @@
+---
+import PageLayout from "@now/layouts/page-layout.astro";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+
+type MediaKind = "game" | "anime" | "movie" | "tv" | "book";
+
+type MediaItemEntry = {
+	id: string;
+	kind: MediaKind;
+	title: string;
+	subtitle?: string;
+	year?: number;
+	url?: string;
+	poster?: ImageMetadata;
+	lastLoggedAt: number;
+	lastLoggedDate: string;
+	latestBadge: string;
+	totals: {
+		logCount: number;
+		totalMinutes: number;
+		totalEpisodes: number;
+		totalPages: number;
+	};
+	rating?: number;
+	note?: string;
+};
+
+type MediaSnapshot = {
+	syncedAt: Date;
+	timezone: string;
+	summary30d: {
+		game: { totalMinutes: number; sessions: number };
+		anime: { episodes: number; logCount: number };
+		movie: { count: number; totalMinutes: number };
+		tv: { episodes: number; logCount: number };
+		book: { pagesRead: number; logCount: number };
+	};
+	sections: Record<MediaKind, MediaItemEntry[]>;
+};
+
+type BlurbPart = string | { bold: string };
+
+const entry = await getEntry("media", "snapshot");
+
+if (!entry) {
+	throw new Error("Missing content/media/snapshot.json; run `pnpm sync:media` first.");
+}
+
+const { syncedAt, timezone, summary30d, sections } = entry.data as MediaSnapshot;
+
+const SECTION_HEADINGS: Record<MediaKind, string> = {
+	game: "games i've played recently.",
+	anime: "animes i've binged recently.",
+	movie: "movies i've watched recently.",
+	tv: "shows i've perused recently.",
+	book: "books i've read recently.",
+};
+
+const SECTION_ORDER: MediaKind[] = ["game", "anime", "movie", "tv", "book"];
+const MIN_GRID_CELLS = 4;
+
+function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
+	return `${n} ${n === 1 ? singular : pluralWord}`;
+}
+
+function formatDuration(minutes: number): string {
+	const hours = Math.floor(minutes / 60);
+	const mins = minutes % 60;
+	if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
+	if (hours > 0) return `${hours}h`;
+	return `${mins}m`;
+}
+
+function formatHumanDuration(minutes: number): string {
+	const hours = Math.floor(minutes / 60);
+	const mins = minutes % 60;
+	if (hours > 0 && mins > 0) return `${plural(hours, "hour")} and ${plural(mins, "minute")}`;
+	if (hours > 0) return plural(hours, "hour");
+	return plural(mins, "minute");
+}
+
+function ordinal(day: number): string {
+	const mod100 = day % 100;
+	if (mod100 >= 11 && mod100 <= 13) return `${day}th`;
+	switch (day % 10) {
+		case 1:
+			return `${day}st`;
+		case 2:
+			return `${day}nd`;
+		case 3:
+			return `${day}rd`;
+		default:
+			return `${day}th`;
+	}
+}
+
+function formatSyncedDate(date: Date): string {
+	const parts = new Intl.DateTimeFormat("en-IN", {
+		timeZone: timezone,
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	}).formatToParts(date);
+	const day = Number(parts.find((p) => p.type === "day")?.value ?? 1);
+	const month = parts.find((p) => p.type === "month")?.value ?? "";
+	const year = parts.find((p) => p.type === "year")?.value ?? "";
+	return `${ordinal(day)} ${month}, ${year}`;
+}
+
+function formatRating(rating: number): string {
+	return Number.isInteger(rating) ? `${rating}/10` : `${rating.toFixed(1)}/10`;
+}
+
+function getSourceLabel(url: string): string | null {
+	try {
+		const host = new URL(url).hostname.replace(/^www\./, "");
+		if (host.includes("steampowered.com")) return "Steam";
+		if (host.includes("igdb.com")) return "IGDB";
+		if (host.includes("anilist.co")) return "AniList";
+		if (host.includes("themoviedb.org")) return "TMDB";
+		if (host.includes("openlibrary.org")) return "Open Library";
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+function getItemSummary(item: MediaItemEntry): string {
+	switch (item.kind) {
+		case "game": {
+			const parts: string[] = [];
+			if (item.totals.totalMinutes > 0) parts.push(formatDuration(item.totals.totalMinutes));
+			if (item.totals.logCount > 1) parts.push(`${item.totals.logCount} sessions`);
+			return parts.join(" · ") || item.latestBadge;
+		}
+		case "anime":
+		case "tv": {
+			if (item.totals.logCount > 1 && item.totals.totalEpisodes > 0) {
+				return `${item.latestBadge} · ${item.totals.totalEpisodes} eps`;
+			}
+			return item.latestBadge;
+		}
+		case "book": {
+			if (item.totals.logCount > 1 && item.totals.totalPages > 0) {
+				return `${item.latestBadge} · ${item.totals.totalPages}p total`;
+			}
+			return item.latestBadge;
+		}
+		case "movie":
+			return item.latestBadge;
+	}
+}
+
+function getMonthlyBlurb(kind: MediaKind): BlurbPart[] | null {
+	switch (kind) {
+		case "game": {
+			const { sessions, totalMinutes } = summary30d.game;
+			if (sessions <= 0) return null;
+			return totalMinutes > 0
+				? [
+						"In the last month, I've played ",
+						{ bold: plural(sessions, "session") },
+						" over a duration of ",
+						{ bold: formatHumanDuration(totalMinutes) },
+						". ",
+						"I usually play with friends in my Discord server.",
+					]
+				: ["In the last month, I've played ", { bold: plural(sessions, "session") }, "."];
+		}
+		case "anime": {
+			const { episodes, logCount } = summary30d.anime;
+			if (logCount <= 0) return null;
+			return logCount > 1
+				? [
+						"In the last month, I've watched ",
+						{ bold: plural(episodes, "episode") },
+						" across ",
+						{ bold: plural(logCount, "session") },
+						" of anime.",
+					]
+				: ["In the last month, I've watched ", { bold: plural(episodes, "episode") }, " of anime."];
+		}
+		case "movie": {
+			const { count, totalMinutes } = summary30d.movie;
+			if (count <= 0) return null;
+			return totalMinutes > 0
+				? [
+						"In the last month, I've watched ",
+						{ bold: plural(count, "movie") },
+						" over a duration of ",
+						{ bold: formatHumanDuration(totalMinutes) },
+						".",
+					]
+				: ["In the last month, I've watched ", { bold: plural(count, "movie") }, "."];
+		}
+		case "tv": {
+			const { episodes, logCount } = summary30d.tv;
+			if (logCount <= 0) return null;
+			return logCount > 1
+				? [
+						"In the last month, I've watched ",
+						{ bold: plural(episodes, "episode") },
+						" across ",
+						{ bold: plural(logCount, "session") },
+						".",
+					]
+				: ["In the last month, I've watched ", { bold: plural(episodes, "episode") }, "."];
+		}
+		case "book": {
+			const { pagesRead, logCount } = summary30d.book;
+			if (logCount <= 0) return null;
+			if (pagesRead > 0) {
+				return logCount > 1
+					? [
+							"In the last month, I've read ",
+							{ bold: plural(pagesRead, "page") },
+							" across ",
+							{ bold: plural(logCount, "session") },
+							".",
+						]
+					: ["In the last month, I've read ", { bold: plural(pagesRead, "page") }, "."];
+			}
+			return [
+				"In the last month, I've logged ",
+				{ bold: plural(logCount, "reading session") },
+				".",
+			];
+		}
+	}
+}
+
+const visibleSections = SECTION_ORDER.map((kind) => ({
+	kind,
+	heading: SECTION_HEADINGS[kind],
+	blurb: getMonthlyBlurb(kind),
+	items: sections[kind],
+	emptySlots: Math.max(0, MIN_GRID_CELLS - sections[kind].length),
+})).filter((section) => section.items.length > 0);
+---
+
+<PageLayout route="/media">
+	<article class="prose-content">
+		<span>
+			<strong>Last Synced:</strong>{" "}
+			<time datetime={syncedAt.toISOString()}>{formatSyncedDate(syncedAt)}</time>, as tracked on{
+				" "
+			}
+			<a
+				href="https://github.com/abhigyantrips/scrobbl"
+				target="_blank"
+				rel="noopener noreferrer"
+				>Scrobbl</a
+			>.
+		</span>
+
+		{
+			visibleSections.length > 0 ? (
+				visibleSections.map((section) => (
+					<>
+						<h3>{section.heading}</h3>
+						{section.blurb && (
+							<p>
+								{section.blurb.map((part) =>
+									typeof part === "string" ? part : <strong>{part.bold}</strong>
+								)}
+							</p>
+						)}
+						<div class="not-prose grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-4">
+							{section.items.map((item) => {
+								const sourceLabel = item.url ? getSourceLabel(item.url) : null;
+								const linkLabel = sourceLabel
+									? `View ${item.title} on ${sourceLabel}`
+									: `View ${item.title}`;
+
+								return (
+									<article class="group relative flex flex-col overflow-hidden rounded-2xl bg-(--color-text)/10 ring-2 ring-transparent transition-[background-color,box-shadow] duration-150 hover:bg-(--color-text) hover:ring-(--color-text) has-[a:focus-visible]:bg-(--color-text) has-[a:focus-visible]:ring-(--color-text)">
+										{item.url && (
+											<a
+												href={item.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												aria-label={linkLabel}
+												title={linkLabel}
+												class="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-none"
+											/>
+										)}
+										<div class="relative aspect-2/3 w-full overflow-hidden rounded-b-xl bg-(--color-bg)">
+											{item.poster ? (
+												<Image
+													src={item.poster}
+													alt={item.title}
+													widths={[240, 400]}
+													sizes="(min-width: 640px) 11rem, calc(50vw - 2rem)"
+													class="h-full w-full object-cover"
+													loading="lazy"
+												/>
+											) : (
+												<div class="flex h-full w-full items-center justify-center p-3 text-center">
+													<div class="flex h-full w-full items-center justify-center rounded-xl border border-dashed border-(--color-text)/25 p-2.5">
+														<span class="line-clamp-4 text-sm font-semibold text-(--color-text)/70">
+															{item.title}
+														</span>
+													</div>
+												</div>
+											)}
+											{item.rating != null && (
+												<span class="absolute top-2 left-2 rounded-full bg-(--color-bg)/90 px-2 py-0.5 text-xs font-semibold text-(--color-text) backdrop-blur-xs">
+													★ {formatRating(item.rating)}
+												</span>
+											)}
+											{item.url && (
+												<span
+													aria-hidden="true"
+													class="pointer-events-none absolute top-1 right-1 flex size-7 items-center justify-center rounded-md rounded-tr-xl bg-(--color-text) text-(--color-bg) opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100"
+												>
+													<span
+														class="arrow-ne-icon size-4"
+														style="--icon-url: url(/icons/link.svg);"
+													/>
+												</span>
+											)}
+										</div>
+
+										<div class="flex flex-1 flex-col gap-1 p-2.5 transition-colors duration-150 group-hover:text-(--color-bg) group-has-[a:focus-visible]:text-(--color-bg)">
+											<h4 class="line-clamp-2 text-sm leading-snug font-semibold text-(--color-text) transition-colors duration-150 group-hover:text-(--color-bg) group-has-[a:focus-visible]:text-(--color-bg)">
+												{item.title}
+												{item.year != null && (
+													<span class="ml-1 text-xs font-normal text-(--color-text-muted) transition-colors duration-150 group-hover:text-(--color-bg)/75 group-has-[a:focus-visible]:text-(--color-bg)/75">
+														({item.year})
+													</span>
+												)}
+											</h4>
+
+											<p class="text-xs text-(--color-text-muted) transition-colors duration-150 group-hover:text-(--color-bg)/80 group-has-[a:focus-visible]:text-(--color-bg)/80">
+												{getItemSummary(item)}
+											</p>
+
+											{item.note && (
+												<p class="mt-1 line-clamp-3 border-t border-(--color-text)/10 pt-1.5 text-xs text-(--color-text-muted) italic transition-colors duration-150 group-hover:border-(--color-bg)/20 group-hover:text-(--color-bg)/80 group-has-[a:focus-visible]:border-(--color-bg)/20 group-has-[a:focus-visible]:text-(--color-bg)/80">
+													“{item.note}”
+												</p>
+											)}
+										</div>
+									</article>
+								);
+							})}
+							{Array.from({ length: section.emptySlots }).map(() => (
+								<div
+									aria-hidden="true"
+									class="relative overflow-hidden rounded-2xl text-(--color-text)/20"
+								>
+									<svg
+										class="pointer-events-none absolute inset-0 size-full"
+										fill="none"
+										xmlns="http://www.w3.org/2000/svg"
+									>
+										<rect
+											width="100%"
+											height="100%"
+											rx="16"
+											ry="16"
+											stroke="currentColor"
+											stroke-width="3"
+											stroke-dasharray="12 8"
+										/>
+									</svg>
+								</div>
+							))}
+						</div>
+					</>
+				))
+			) : (
+				<p class="text-(--color-text-muted) italic">nothing logged yet. check back soon!</p>
+			)
+		}
+	</article>
+</PageLayout>
+
+<style>
+	.arrow-ne-icon {
+		display: inline-block;
+		background-color: currentColor;
+		-webkit-mask: var(--icon-url) no-repeat center / contain;
+		mask: var(--icon-url) no-repeat center / contain;
+	}
+</style>

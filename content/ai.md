@@ -1,7 +1,7 @@
 ---
 title: AI
 description: How I use (or don't use) AI and LLM-based tools in my day-to-day life.
-iconUrl: /icons/bot.svg
+lastUpdated: 2026-03-31
 ---
 
 <div class="max-w-3/4 mt-6 mx-auto text-(--color-text-muted)">

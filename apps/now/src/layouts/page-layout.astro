@@ -57,7 +57,7 @@ const hasActions = Astro.slots.has("actions");
 						{
 							isMainRoute && !icon ? (
 								<div
-									class="route-icon-display mb-2 size-14 -rotate-12 md:mb-0 md:size-16"
+									class="route-icon-display mb-2 size-14 shrink-0 -rotate-12 md:mb-0 md:size-16"
 									style={`-webkit-mask: url(${pageIcon}) no-repeat center; mask: url(${pageIcon}) no-repeat center; -webkit-mask-size: contain; mask-size: contain;`}
 									role="img"
 									aria-label={pageTitle}
@@ -66,7 +66,11 @@ const hasActions = Astro.slots.has("actions");
 								/>
 							) : (
 								<div
-									class="route-icon-display mb-2 size-14 -rotate-12 md:mb-0 md:size-16"
+									class:list={[
+										"route-icon-display mb-2 h-14 shrink-0 -rotate-12 md:mb-0 md:h-16",
+										// Wider box for `/ai`'s wide bot.svg (164x125) so its height matches other icons.
+										currentRoute.PATH === "/ai" ? "w-18 md:w-21" : "w-14 md:w-16",
+									]}
 									style={`-webkit-mask: url(${pageIcon}) no-repeat center; mask: url(${pageIcon}) no-repeat center; -webkit-mask-size: contain; mask-size: contain;`}
 									role="img"
 									aria-label={pageTitle}

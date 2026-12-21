@@ -1,3 +1,24 @@
 ---
-return Astro.rewrite("/on/ai");
+import { Content, frontmatter } from "@content/ai.md";
+import PageLayout from "@now/layouts/page-layout.astro";
+
+const lastUpdated = frontmatter.lastUpdated ? new Date(frontmatter.lastUpdated) : null;
 ---
+
+<PageLayout route="/ai">
+	<article class="prose-content">
+		{
+			lastUpdated && (
+				<span>
+					<strong>Last Updated:</strong>{" "}
+					{lastUpdated.toLocaleString("en-IN", {
+						year: "numeric",
+						month: "long",
+						day: "numeric",
+					})}
+				</span>
+			)
+		}
+		<Content />
+	</article>
+</PageLayout>

@@ -1,7 +1,7 @@
 import { glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection, reference } from "astro:content";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { globWithParser } from "./loaders";
@@ -81,47 +81,80 @@ const facets = defineCollection({
 		}),
 });
 
-const opinions = defineCollection({
-	loader: globWithParser({
-		base: "../../content/opinions",
-		pattern: "**/*.md",
-		parser: async (entry) => {
-			const {
-				id,
-				data,
-				filePath,
-			}: { id: string; data: { title?: string; lastUpdated?: string | Date }; filePath?: string } =
-				entry;
+const mediaKindSchema = z.enum(["game", "anime", "movie", "tv", "book"]);
 
-			// Add 'On' to title
-			data.title = `On ${data.title ?? id}`;
+function mediaLoader(): Loader {
+	const loader = glob({
+		base: "../../content/media",
+		pattern: "snapshot.json",
+	});
+	const originalLoad = loader.load;
+	loader.load = async (context) => {
+		// Always reparse the single snapshot so schema additions (like new fields)
+		// are never stripped by a stale glob cache entry.
+		context.store.clear();
+		await originalLoad(context);
+	};
+	return loader;
+}
 
-			if (filePath) {
-				const stats = await stat(filePath);
-				data.lastUpdated = stats.mtime;
-			} else {
-				// If the id is an epoch timestamp, convert it to a Date
-				const epochMatch = id.match(/^(\d{10})$/);
-				if (epochMatch) {
-					const epoch = parseInt(epochMatch[1], 10);
-					// Convert to local timezone string
-					data.lastUpdated = new Date(epoch * 1000).toLocaleString();
-				} else {
-					// fallback: try ISO date or default
-					data.lastUpdated = id.match(/(\d{4}-\d{2}-\d{2})/)?.[0] ?? new Date().toString();
-				}
-			}
+const media = defineCollection({
+	loader: mediaLoader(),
+	schema: ({ image }) => {
+		const mediaEntrySchema = z.object({
+			id: z.string(),
+			kind: mediaKindSchema,
+			title: z.string(),
+			subtitle: z.string().optional(),
+			year: z.number().optional(),
+			url: z.string().url().optional(),
+			poster: image().optional(),
+			lastLoggedAt: z.number(),
+			lastLoggedDate: z.string(),
+			latestBadge: z.string(),
+			totals: z.object({
+				logCount: z.number(),
+				totalMinutes: z.number(),
+				totalEpisodes: z.number(),
+				totalPages: z.number(),
+			}),
+			rating: z.number().optional(),
+			note: z.string().optional(),
+		});
 
-			return entry;
-		},
-	}),
-	schema: z.object({
-		title: z.string(),
-		description: z.string().default(""),
-		lastUpdated: z.coerce.date(),
-		iconUrl: z.string(),
-		iconSize: z.number().optional().default(14),
-	}),
+		return z.object({
+			syncedAt: z.coerce.date(),
+			timezone: z.string().default("Asia/Kolkata"),
+			summary30d: z.object({
+				game: z.object({ totalMinutes: z.number(), sessions: z.number() }),
+				anime: z.object({ episodes: z.number(), logCount: z.number() }),
+				movie: z.object({ count: z.number(), totalMinutes: z.number() }),
+				tv: z.object({ episodes: z.number(), logCount: z.number() }),
+				book: z.object({ pagesRead: z.number(), logCount: z.number() }),
+			}),
+			sections: z.object({
+				game: z.array(mediaEntrySchema),
+				anime: z.array(mediaEntrySchema),
+				movie: z.array(mediaEntrySchema),
+				tv: z.array(mediaEntrySchema),
+				book: z.array(mediaEntrySchema),
+			}),
+			recentLogs: z.array(
+				z.object({
+					id: z.string(),
+					itemId: z.string(),
+					kind: mediaKindSchema,
+					title: z.string(),
+					year: z.number().optional(),
+					loggedAt: z.number(),
+					loggedDate: z.string(),
+					badge: z.string(),
+					rating: z.number().optional(),
+					note: z.string().optional(),
+				})
+			),
+		});
+	},
 });
 
 const people = defineCollection({
@@ -385,7 +418,7 @@ export const collections = {
 	before,
 	blog,
 	facets,
-	opinions,
+	media,
 	people,
 	projects,
 	snippetCollections,
