@@ -127,9 +127,17 @@ const media = defineCollection({
 			timezone: z.string().default("Asia/Kolkata"),
 			summary30d: z.object({
 				game: z.object({ totalMinutes: z.number(), sessions: z.number() }),
-				anime: z.object({ episodes: z.number(), logCount: z.number() }),
+				anime: z.object({
+					episodes: z.number(),
+					logCount: z.number(),
+					totalMinutes: z.number().default(0),
+				}),
 				movie: z.object({ count: z.number(), totalMinutes: z.number() }),
-				tv: z.object({ episodes: z.number(), logCount: z.number() }),
+				tv: z.object({
+					episodes: z.number(),
+					logCount: z.number(),
+					totalMinutes: z.number().default(0),
+				}),
 				book: z.object({ pagesRead: z.number(), logCount: z.number() }),
 			}),
 			sections: z.object({

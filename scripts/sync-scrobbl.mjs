@@ -507,6 +507,7 @@ async function main() {
 			anime: {
 				episodes: kpis.anime?.episodes ?? 0,
 				logCount: kpis.anime?.logCount ?? 0,
+				totalMinutes: kpis.anime?.totalMinutes ?? 0,
 			},
 			movie: {
 				count: kpis.movies?.count ?? 0,
@@ -515,6 +516,7 @@ async function main() {
 			tv: {
 				episodes: kpis.tv?.episodes ?? 0,
 				logCount: kpis.tv?.logCount ?? 0,
+				totalMinutes: kpis.tv?.totalMinutes ?? 0,
 			},
 			book: {
 				pagesRead: kpis.books?.pagesRead ?? 0,

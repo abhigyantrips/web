@@ -1,14 +1,15 @@
 {
-	"syncedAt": "2026-12-21T09:04:06.816Z",
+	"syncedAt": "2026-12-21T14:00:02.671Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
-			"totalMinutes": 603,
-			"sessions": 5
+			"totalMinutes": 663,
+			"sessions": 7
 		},
 		"anime": {
 			"episodes": 4,
-			"logCount": 1
+			"logCount": 1,
+			"totalMinutes": 96
 		},
 		"movie": {
 			"count": 0,
@@ -16,7 +17,8 @@
 		},
 		"tv": {
 			"episodes": 0,
-			"logCount": 0
+			"logCount": 0,
+			"totalMinutes": 0
 		},
 		"book": {
 			"pagesRead": 0,
@@ -26,17 +28,19 @@
 	"sections": {
 		"game": [
 			{
-				"id": "d26f0e9e-da94-49d9-9f4f-5c211e3c5482",
+				"id": "79738304-6c83-4663-8e9f-725f406ff8d9",
 				"kind": "game",
-				"title": "R.E.P.O.",
-				"url": "https://store.steampowered.com/app/3241660",
-				"poster": "./posters/d26f0e9e-da94-49d9-9f4f-5c211e3c5482.jpg",
-				"lastLoggedAt": 1797783365110,
-				"lastLoggedDate": "2026-12-20",
-				"latestBadge": "2h 8m",
+				"title": "Metalstorm",
+				"subtitle": "Android, PC (Microsoft Windows), iOS",
+				"year": 2024,
+				"url": "https://www.igdb.com/games/metalstorm--1",
+				"poster": "./posters/79738304-6c83-4663-8e9f-725f406ff8d9.jpg",
+				"lastLoggedAt": 1797834600000,
+				"lastLoggedDate": "2026-12-21",
+				"latestBadge": "20m",
 				"totals": {
-					"logCount": 2,
-					"totalMinutes": 203,
+					"logCount": 1,
+					"totalMinutes": 20,
 					"totalEpisodes": 0,
 					"totalPages": 0
 				}
@@ -49,12 +53,28 @@
 				"year": 2016,
 				"url": "https://www.igdb.com/games/minecraft--1",
 				"poster": "./posters/7ce71765-1053-4b7c-a386-cb6cddc094e2.jpg",
-				"lastLoggedAt": 1797748200000,
+				"lastLoggedAt": 1797834600000,
+				"lastLoggedDate": "2026-12-21",
+				"latestBadge": "40m",
+				"totals": {
+					"logCount": 3,
+					"totalMinutes": 400,
+					"totalEpisodes": 0,
+					"totalPages": 0
+				}
+			},
+			{
+				"id": "d26f0e9e-da94-49d9-9f4f-5c211e3c5482",
+				"kind": "game",
+				"title": "R.E.P.O.",
+				"url": "https://store.steampowered.com/app/3241660",
+				"poster": "./posters/d26f0e9e-da94-49d9-9f4f-5c211e3c5482.jpg",
+				"lastLoggedAt": 1797783365110,
 				"lastLoggedDate": "2026-12-20",
-				"latestBadge": "4h",
+				"latestBadge": "2h 8m",
 				"totals": {
 					"logCount": 2,
-					"totalMinutes": 360,
+					"totalMinutes": 203,
 					"totalEpisodes": 0,
 					"totalPages": 0
 				}
@@ -90,7 +110,7 @@
 				"latestBadge": "Ep 1016–1019",
 				"totals": {
 					"logCount": 1,
-					"totalMinutes": 0,
+					"totalMinutes": 96,
 					"totalEpisodes": 4,
 					"totalPages": 0
 				}
@@ -101,6 +121,26 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "60bdfa12-34f3-4f0d-bf15-430dc4daa1f9",
+			"itemId": "79738304-6c83-4663-8e9f-725f406ff8d9",
+			"kind": "game",
+			"title": "Metalstorm",
+			"year": 2024,
+			"loggedAt": 1797834600000,
+			"loggedDate": "2026-12-21",
+			"badge": "20m"
+		},
+		{
+			"id": "07d95e17-7288-4d86-8a2d-371c719df007",
+			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
+			"kind": "game",
+			"title": "Minecraft",
+			"year": 2016,
+			"loggedAt": 1797834600000,
+			"loggedDate": "2026-12-21",
+			"badge": "40m"
+		},
 		{
 			"id": "22a95087-d0f9-486b-a0d8-632968115579",
 			"itemId": "d26f0e9e-da94-49d9-9f4f-5c211e3c5482",

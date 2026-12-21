@@ -32,9 +32,9 @@ type MediaSnapshot = {
 	timezone: string;
 	summary30d: {
 		game: { totalMinutes: number; sessions: number };
-		anime: { episodes: number; logCount: number };
+		anime: { episodes: number; logCount: number; totalMinutes: number };
 		movie: { count: number; totalMinutes: number };
-		tv: { episodes: number; logCount: number };
+		tv: { episodes: number; logCount: number; totalMinutes: number };
 		book: { pagesRead: number; logCount: number };
 	};
 	sections: Record<MediaKind, MediaItemEntry[]>;
@@ -137,10 +137,13 @@ function getItemSummary(item: MediaItemEntry): string {
 		}
 		case "anime":
 		case "tv": {
-			if (item.totals.logCount > 1 && item.totals.totalEpisodes > 0) {
-				return `${item.latestBadge} · ${item.totals.totalEpisodes} eps`;
+			const parts: string[] = [item.latestBadge];
+			if (item.totals.totalMinutes > 0) {
+				parts.push(formatDuration(item.totals.totalMinutes));
+			} else if (item.totals.logCount > 1 && item.totals.totalEpisodes > 0) {
+				parts.push(`${item.totals.totalEpisodes} eps`);
 			}
-			return item.latestBadge;
+			return parts.join(" · ");
 		}
 		case "book": {
 			if (item.totals.logCount > 1 && item.totals.totalPages > 0) {
@@ -170,8 +173,17 @@ function getMonthlyBlurb(kind: MediaKind): BlurbPart[] | null {
 				: ["In the last month, I've played ", { bold: plural(sessions, "session") }, "."];
 		}
 		case "anime": {
-			const { episodes, logCount } = summary30d.anime;
+			const { episodes, logCount, totalMinutes } = summary30d.anime;
 			if (logCount <= 0) return null;
+			if (totalMinutes > 0) {
+				return [
+					"In the last month, I've watched ",
+					{ bold: plural(episodes, "episode") },
+					" of anime over a duration of ",
+					{ bold: formatHumanDuration(totalMinutes) },
+					".",
+				];
+			}
 			return logCount > 1
 				? [
 						"In the last month, I've watched ",
@@ -196,8 +208,17 @@ function getMonthlyBlurb(kind: MediaKind): BlurbPart[] | null {
 				: ["In the last month, I've watched ", { bold: plural(count, "movie") }, "."];
 		}
 		case "tv": {
-			const { episodes, logCount } = summary30d.tv;
+			const { episodes, logCount, totalMinutes } = summary30d.tv;
 			if (logCount <= 0) return null;
+			if (totalMinutes > 0) {
+				return [
+					"In the last month, I've watched ",
+					{ bold: plural(episodes, "episode") },
+					" over a duration of ",
+					{ bold: formatHumanDuration(totalMinutes) },
+					".",
+				];
+			}
 			return logCount > 1
 				? [
 						"In the last month, I've watched ",
@@ -247,10 +268,7 @@ const visibleSections = SECTION_ORDER.map((kind) => ({
 			<time datetime={syncedAt.toISOString()}>{formatSyncedDate(syncedAt)}</time>, as tracked on{
 				" "
 			}
-			<a
-				href="https://github.com/abhigyantrips/scrobbl"
-				target="_blank"
-				rel="noopener noreferrer"
+			<a href="https://github.com/abhigyantrips/scrobbl" target="_blank" rel="noopener noreferrer"
 				>Scrobbl</a
 			>.
 		</span>
@@ -346,10 +364,15 @@ const visibleSections = SECTION_ORDER.map((kind) => ({
 									</article>
 								);
 							})}
-							{Array.from({ length: section.emptySlots }).map(() => (
+							{Array.from({ length: section.emptySlots }).map((_, slotIndex) => (
 								<div
 									aria-hidden="true"
-									class="relative overflow-hidden rounded-2xl text-(--color-text)/20"
+									class:list={[
+										"relative overflow-hidden rounded-2xl text-(--color-text)/20",
+										section.items.length <= 2 &&
+											section.items.length + slotIndex >= 2 &&
+											"hidden sm:block",
+									]}
 								>
 									<svg
 										class="pointer-events-none absolute inset-0 size-full"
