@@ -1,5 +1,5 @@
 {
-	"syncedAt": "2026-12-22T02:43:46.488Z",
+	"syncedAt": "2026-12-22T02:59:48.894Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
@@ -35,6 +35,7 @@
 				"year": 2024,
 				"url": "https://www.igdb.com/games/metalstorm--1",
 				"poster": "./posters/79738304-6c83-4663-8e9f-725f406ff8d9.jpg",
+				"posterSource": "https://consume.abhi.now/api/v1/posters/ec0af412-7d5b-46e4-bf7b-dd8e16c9bc0e.jpg",
 				"lastLoggedAt": 1797834600000,
 				"lastLoggedDate": "2026-12-21",
 				"latestBadge": "20m",
@@ -53,6 +54,7 @@
 				"year": 2016,
 				"url": "https://www.igdb.com/games/minecraft--1",
 				"poster": "./posters/7ce71765-1053-4b7c-a386-cb6cddc094e2.jpg",
+				"posterSource": "https://consume.abhi.now/api/v1/posters/1b805e26-f2ac-4a86-b67a-bd9cabb4310d.jpg",
 				"lastLoggedAt": 1797834600000,
 				"lastLoggedDate": "2026-12-21",
 				"latestBadge": "40m",
@@ -69,6 +71,7 @@
 				"title": "R.E.P.O.",
 				"url": "https://store.steampowered.com/app/3241660",
 				"poster": "./posters/d26f0e9e-da94-49d9-9f4f-5c211e3c5482.jpg",
+				"posterSource": "https://consume.abhi.now/api/v1/posters/663ba085-c3d3-488d-afd8-7978808752e4.jpg",
 				"lastLoggedAt": 1797783365110,
 				"lastLoggedDate": "2026-12-20",
 				"latestBadge": "2h 8m",
@@ -85,6 +88,7 @@
 				"title": "Golf With Your Friends",
 				"url": "https://store.steampowered.com/app/431240",
 				"poster": "./posters/aa875a80-345d-481d-8180-cb10bf8071d6.jpg",
+				"posterSource": "https://cdn.cloudflare.steamstatic.com/steam/apps/431240/library_600x900_2x.jpg",
 				"lastLoggedAt": 1797705877063,
 				"lastLoggedDate": "2026-12-20",
 				"latestBadge": "40m",
@@ -105,6 +109,7 @@
 				"year": 1999,
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
+				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
 				"lastLoggedAt": 1797834600000,
 				"lastLoggedDate": "2026-12-21",
 				"latestBadge": "Ep 1020",

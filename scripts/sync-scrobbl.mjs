@@ -19,6 +19,8 @@ const MEDIA_DIR = resolve("content/media");
 const POSTERS_DIR = join(MEDIA_DIR, "posters");
 const SNAPSHOT_PATH = join(MEDIA_DIR, "snapshot.json");
 const DRY_RUN = process.argv.includes("--dry-run") || process.env.DRY_RUN === "true";
+const REFRESH_POSTERS =
+	process.argv.includes("--refresh-posters") || process.env.REFRESH_POSTERS === "true";
 
 async function loadDotEnv(filePath) {
 	let raw;
@@ -172,13 +174,13 @@ async function listExistingPosters() {
 	}
 }
 
-async function syncPoster(item, baseUrl, token, existingFiles) {
+async function syncPoster(item, baseUrl, token, existingFiles, previousSource) {
 	const prefix = `${safeFileId(item.id)}.`;
 	const existingMatch = existingFiles.find((name) => name.startsWith(prefix)) ?? null;
 
 	const rawUrl = item.posterUrl || item.localPoster;
 	if (!rawUrl) {
-		return { relativePath: undefined, filename: null, changed: false };
+		return { relativePath: undefined, filename: null, source: undefined, changed: false };
 	}
 
 	let resolvedUrl;
@@ -186,8 +188,26 @@ async function syncPoster(item, baseUrl, token, existingFiles) {
 		resolvedUrl = new URL(rawUrl, `${baseUrl}/`).toString();
 	} catch {
 		return existingMatch
-			? { relativePath: `./posters/${existingMatch}`, filename: existingMatch, changed: false }
-			: { relativePath: undefined, filename: null, changed: false };
+			? {
+					relativePath: `./posters/${existingMatch}`,
+					filename: existingMatch,
+					source: previousSource,
+					changed: false,
+				}
+			: { relativePath: undefined, filename: null, source: undefined, changed: false };
+	}
+
+	// Keep the existing local copy untouched unless the upstream poster URL changed
+	// (or --refresh-posters is passed). This avoids overwriting files whose bytes
+	// differ only because of local EXIF stripping or CDN re-encoding, preserving
+	// Cloudflare image transformation caches.
+	if (!REFRESH_POSTERS && existingMatch && (!previousSource || previousSource === resolvedUrl)) {
+		return {
+			relativePath: `./posters/${existingMatch}`,
+			filename: existingMatch,
+			source: resolvedUrl,
+			changed: false,
+		};
 	}
 
 	const headers = { Accept: "image/*" };
@@ -238,6 +258,7 @@ async function syncPoster(item, baseUrl, token, existingFiles) {
 		return {
 			relativePath: `./posters/${filename}`,
 			filename,
+			source: resolvedUrl,
 			changed,
 		};
 	} catch (error) {
@@ -248,10 +269,11 @@ async function syncPoster(item, baseUrl, token, existingFiles) {
 			return {
 				relativePath: `./posters/${existingMatch}`,
 				filename: existingMatch,
+				source: previousSource,
 				changed: false,
 			};
 		}
-		return { relativePath: undefined, filename: null, changed: false };
+		return { relativePath: undefined, filename: null, source: undefined, changed: false };
 	}
 }
 
@@ -397,13 +419,27 @@ async function main() {
 		if (detailsList[i]) detailById.set(item.id, detailsList[i]);
 	});
 
+	const previousSnapshot = await readExistingSnapshot();
+	const previousPosterSourceById = new Map();
+	if (previousSnapshot?.sections) {
+		for (const entries of Object.values(previousSnapshot.sections)) {
+			if (!Array.isArray(entries)) continue;
+			for (const entry of entries) {
+				if (entry?.id && typeof entry.posterSource === "string") {
+					previousPosterSourceById.set(entry.id, entry.posterSource);
+				}
+			}
+		}
+	}
+
 	// Sync posters locally into content/media/posters/.
 	const existingPosters = await listExistingPosters();
 	const posterResults = await mapWithConcurrency(selectedItems, 5, (item) =>
-		syncPoster(item, baseUrl, token, existingPosters)
+		syncPoster(item, baseUrl, token, existingPosters, previousPosterSourceById.get(item.id))
 	);
 
 	const posterPathById = new Map();
+	const posterSourceById = new Map();
 	const keptPosterFiles = new Set();
 	let postersChanged = false;
 
@@ -411,6 +447,9 @@ async function main() {
 		const result = posterResults[i];
 		if (result.relativePath) {
 			posterPathById.set(item.id, result.relativePath);
+		}
+		if (result.source) {
+			posterSourceById.set(item.id, result.source);
 		}
 		if (result.filename) {
 			keptPosterFiles.add(result.filename);
@@ -453,6 +492,7 @@ async function main() {
 				...(item.year != null ? { year: item.year } : {}),
 				...(url ? { url } : {}),
 				...(posterPathById.has(item.id) ? { poster: posterPathById.get(item.id) } : {}),
+				...(posterSourceById.has(item.id) ? { posterSource: posterSourceById.get(item.id) } : {}),
 				lastLoggedAt: latestLog.loggedAt,
 				lastLoggedDate: latestLog.loggedDate,
 				latestBadge: formatLogBadge({ ...latestLog, kind: item.kind }),
@@ -527,7 +567,6 @@ async function main() {
 		recentLogs,
 	};
 
-	const previousSnapshot = await readExistingSnapshot();
 	const payloadChanged = stablePayload(previousSnapshot) !== stablePayload(nextSnapshot);
 
 	if (!payloadChanged && !postersChanged) {

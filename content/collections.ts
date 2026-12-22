@@ -109,6 +109,7 @@ const media = defineCollection({
 			year: z.number().optional(),
 			url: z.string().url().optional(),
 			poster: image().optional(),
+			posterSource: z.string().optional(),
 			lastLoggedAt: z.number(),
 			lastLoggedDate: z.string(),
 			latestBadge: z.string(),
