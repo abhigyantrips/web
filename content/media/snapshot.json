@@ -1,5 +1,5 @@
 {
-	"syncedAt": "2026-12-21T14:00:02.671Z",
+	"syncedAt": "2026-12-22T02:43:46.488Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
@@ -7,9 +7,9 @@
 			"sessions": 7
 		},
 		"anime": {
-			"episodes": 4,
-			"logCount": 1,
-			"totalMinutes": 96
+			"episodes": 5,
+			"logCount": 2,
+			"totalMinutes": 120
 		},
 		"movie": {
 			"count": 0,
@@ -105,13 +105,13 @@
 				"year": 1999,
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
-				"lastLoggedAt": 1797661800000,
-				"lastLoggedDate": "2026-12-19",
-				"latestBadge": "Ep 1016–1019",
+				"lastLoggedAt": 1797834600000,
+				"lastLoggedDate": "2026-12-21",
+				"latestBadge": "Ep 1020",
 				"totals": {
-					"logCount": 1,
-					"totalMinutes": 96,
-					"totalEpisodes": 4,
+					"logCount": 2,
+					"totalMinutes": 120,
+					"totalEpisodes": 5,
 					"totalPages": 0
 				}
 			}
@@ -140,6 +140,16 @@
 			"loggedAt": 1797834600000,
 			"loggedDate": "2026-12-21",
 			"badge": "40m"
+		},
+		{
+			"id": "2f0ceb97-ad50-4474-ba23-c5e897f974ad",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1797834600000,
+			"loggedDate": "2026-12-21",
+			"badge": "Ep 1020"
 		},
 		{
 			"id": "22a95087-d0f9-486b-a0d8-632968115579",
