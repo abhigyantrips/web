@@ -1,5 +1,5 @@
 {
-	"syncedAt": "2026-12-23T00:39:32.707Z",
+	"syncedAt": "2026-12-24T00:39:37.439Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
@@ -7,9 +7,9 @@
 			"sessions": 8
 		},
 		"anime": {
-			"episodes": 7,
-			"logCount": 4,
-			"totalMinutes": 168
+			"episodes": 12,
+			"logCount": 8,
+			"totalMinutes": 288
 		},
 		"movie": {
 			"count": 0,
@@ -110,13 +110,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798007400000,
-				"lastLoggedDate": "2026-12-23",
-				"latestBadge": "Ep 1022",
+				"lastLoggedAt": 1798093800000,
+				"lastLoggedDate": "2026-12-24",
+				"latestBadge": "Ep 1027",
 				"totals": {
-					"logCount": 4,
-					"totalMinutes": 168,
-					"totalEpisodes": 7,
+					"logCount": 8,
+					"totalMinutes": 288,
+					"totalEpisodes": 12,
 					"totalPages": 0
 				}
 			}
@@ -126,6 +126,46 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "8bef1688-e358-4aa6-806e-4642f4b3dcd0",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798093800000,
+			"loggedDate": "2026-12-24",
+			"badge": "Ep 1027"
+		},
+		{
+			"id": "250a0c87-ec68-4376-976c-6cd34e55ec11",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798007400000,
+			"loggedDate": "2026-12-23",
+			"badge": "Ep 1026"
+		},
+		{
+			"id": "0681d50c-17e7-4eae-a9e1-4f275e7ead4e",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798007400000,
+			"loggedDate": "2026-12-23",
+			"badge": "Ep 1025"
+		},
+		{
+			"id": "b5261d2e-7545-4803-be9d-284aa1b48742",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798007400000,
+			"loggedDate": "2026-12-23",
+			"badge": "Ep 1023–1024"
+		},
 		{
 			"id": "8a5c23f0-9bfe-43ef-b921-09e7a79914fe",
 			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
