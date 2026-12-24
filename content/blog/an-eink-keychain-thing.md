@@ -44,8 +44,12 @@ The seller has a proprietary app they linked me to for the NFC flashing, but the
 - Device Serial Number & Identity
 - ...and a list of other things.
 
-Every permission had a justification, but not something I was comfortable with. So I just reverse-engineered the protocols used and vibed my own version of it, currently called Pinku (Paint + Ink + U? I'm creative that way.)
+Every permission had a justification, but not something I was comfortable with. So I just reverse-engineered the protocols used and vibed[^1] my own version of it, currently called Pinku (Paint + Ink + U? I'm creative that way.)
 
 ![A screenshot of the application. I had a little fun with this package called 'flutter95'.](./images/an-eink-keychain-thing-04.jpg)
 
 My keychain is now very very cool, and I'm changing images from time-to-time just for fun. Not much else to say; I imported a fancy e-ink tag from abroad and built my own flashing app for it. Just know that I'll be demo-ing this to people for a while. :)
+
+#### Footnotes
+
+[^1]: I use LLM's for generating code, but basically nothing else. To learn more, you can read [my AI policy](/ai).
