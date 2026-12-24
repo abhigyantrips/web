@@ -34,6 +34,8 @@ It is, quite honestly, just an e-ink screen and a board encased in 3D-printed re
 
 This tiny keychain, which is about 4-5mm thick, has no battery or wireless connection at all. It doesn't connect to any networks or have GPS. Instead, it uses NFC signals from your phone to flash an image on the screen really really fast and -- since it's an e-ink screen -- the image will stay there without needing a battery to retain it. Pretty cool, isn't it?
 
+![A demo from the Shellrus website of the screen flashing the image.](./images/an-eink-keychain-thing-05.webp)
+
 The seller has a proprietary app they linked me to for the NFC flashing, but the first install from the Play Store opened a Privacy Policy about consenting access to my,
 
 - Location (in the foreground)
@@ -41,8 +43,6 @@ The seller has a proprietary app they linked me to for the NFC flashing, but the
 - NFC (ofcourse)
 - Device Serial Number & Identity
 - ...and a list of other things.
-
-![A demo from the Shellrus website of the screen flashing the image.](./images/an-eink-keychain-thing-05.webp)
 
 Every permission had a justification, but not something I was comfortable with. So I just reverse-engineered the protocols used and vibed my own version of it, currently called Pinku (Paint + Ink + U? I'm creative that way.)
 
