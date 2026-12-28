@@ -20,7 +20,7 @@ I took some time away from the contemplation by seeing if there are other, cheap
 
 ![A "Retro Windows Theme" E-Ink Tag.](./images/an-eink-keychain-thing-02.jpg)
 
-It's from a website called "Shellrus", which I'm not linking to right now because it looks pretty sketchy; the only items it sells are these e-ink tags and sapphire screen protectors. But hey, it had the tag in stock, and could _apparently_ deliver it from China within 20 days.
+It's from a website called "Shellrus.Com", which I'm not linking to right now because it looks pretty sketchy; the only items it sells are these e-ink tags and sapphire screen protectors. But hey, it had the tag in stock, and could _apparently_ deliver it from China within 20 days.
 
 So I, a cybersecurity engineer by profession, gave my payment details to the site and pulled the trigger. And I, a cybersecurity engineer, am protecting you from a risk I've already taken.
 
@@ -44,11 +44,15 @@ The seller has a proprietary app they linked me to for the NFC flashing, but the
 - Device Serial Number & Identity
 - ...and a list of other things.
 
-Every permission had a justification, but not something I was comfortable with. So I just reverse-engineered the protocols used and vibed[^1] my own version of it, currently called Pinku (Paint + Ink + U? I'm creative that way.)
+Every permission had a justification, but not something I was comfortable with. So I just reverse-engineered the protocols used and vibed[^1] my own version of it, currently called [Pinku](https://github.com/abhigyantrips/Pinku) (Paint + Ink + U? I'm creative that way.)
 
 ![A screenshot of the application. I had a little fun with this package called 'flutter95'.](./images/an-eink-keychain-thing-04.jpg)
 
 My keychain is now very very cool, and I'm changing images from time-to-time just for fun. Not much else to say; I imported a fancy e-ink tag from abroad and built my own flashing app for it. Just know that I'll be demo-ing this to people for a while. :)
+
+> **UPDATE:** This post got some comments on [Lobste.rs](https://lobste.rs/s/tb7z1m/i_got_e_ink_keychain_thing) and [Hacker News](https://news.ycombinator.com/item?id=51043904).
+
+> **EDIT:** I've changed [the reference](/blog/an-eink-keychain-thing#paragraph-6) from "Shellrus" to "Shellrus.Com", since someone pointed out me not being specific enough could lead to someone masquerading under the name. I've also since linked to Pinku's GitHub repository.
 
 #### Footnotes
 
