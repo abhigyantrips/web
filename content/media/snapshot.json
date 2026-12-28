@@ -1,15 +1,15 @@
 {
-	"syncedAt": "2026-12-26T23:54:06.114Z",
+	"syncedAt": "2026-12-28T00:08:39.844Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
-			"totalMinutes": 1707,
-			"sessions": 15
+			"totalMinutes": 1897,
+			"sessions": 16
 		},
 		"anime": {
-			"episodes": 23,
-			"logCount": 14,
-			"totalMinutes": 552
+			"episodes": 26,
+			"logCount": 16,
+			"totalMinutes": 624
 		},
 		"movie": {
 			"count": 0,
@@ -36,12 +36,12 @@
 				"url": "https://www.igdb.com/games/minecraft--1",
 				"poster": "./posters/7ce71765-1053-4b7c-a386-cb6cddc094e2.jpg",
 				"posterSource": "https://consume.abhi.now/api/v1/posters/1b805e26-f2ac-4a86-b67a-bd9cabb4310d.jpg",
-				"lastLoggedAt": 1798323847895,
+				"lastLoggedAt": 1798391850992,
 				"lastLoggedDate": "2026-12-27",
-				"latestBadge": "1h 40m",
+				"latestBadge": "3h 10m",
 				"totals": {
-					"logCount": 10,
-					"totalMinutes": 1180,
+					"logCount": 11,
+					"totalMinutes": 1370,
 					"totalEpisodes": 0,
 					"totalPages": 0
 				}
@@ -110,13 +110,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798274068234,
-				"lastLoggedDate": "2026-12-26",
-				"latestBadge": "Ep 1034–1037",
+				"lastLoggedAt": 1798393586924,
+				"lastLoggedDate": "2026-12-27",
+				"latestBadge": "Ep 1040",
 				"totals": {
-					"logCount": 14,
-					"totalMinutes": 552,
-					"totalEpisodes": 23,
+					"logCount": 16,
+					"totalMinutes": 624,
+					"totalEpisodes": 26,
 					"totalPages": 0
 				}
 			}
@@ -127,6 +127,26 @@
 	},
 	"recentLogs": [
 		{
+			"id": "80b304a4-9113-4703-80be-5779f30ca045",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798393586924,
+			"loggedDate": "2026-12-27",
+			"badge": "Ep 1040"
+		},
+		{
+			"id": "36504cc9-ba8b-49fb-98b9-65607f21f7b4",
+			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
+			"kind": "game",
+			"title": "Minecraft",
+			"year": 2016,
+			"loggedAt": 1798391850992,
+			"loggedDate": "2026-12-27",
+			"badge": "3h 10m"
+		},
+		{
 			"id": "40b2afe0-33d9-45ac-a514-2610b8a43d85",
 			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
 			"kind": "game",
@@ -135,6 +155,16 @@
 			"loggedAt": 1798323847895,
 			"loggedDate": "2026-12-27",
 			"badge": "1h 40m"
+		},
+		{
+			"id": "9b271830-c208-4f9d-8a2c-85501a0b0628",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798309799999,
+			"loggedDate": "2026-12-26",
+			"badge": "Ep 1038–1039"
 		},
 		{
 			"id": "93ed3aea-966e-44bf-b687-d8576a278439",
@@ -254,36 +284,6 @@
 			"loggedAt": 1798093800000,
 			"loggedDate": "2026-12-24",
 			"badge": "Ep 1027"
-		},
-		{
-			"id": "1829c281-cd33-47f1-a24e-2b645de1a39b",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798092530764,
-			"loggedDate": "2026-12-24",
-			"badge": "Ep 1028"
-		},
-		{
-			"id": "250a0c87-ec68-4376-976c-6cd34e55ec11",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798007400000,
-			"loggedDate": "2026-12-23",
-			"badge": "Ep 1026"
-		},
-		{
-			"id": "0681d50c-17e7-4eae-a9e1-4f275e7ead4e",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798007400000,
-			"loggedDate": "2026-12-23",
-			"badge": "Ep 1025"
 		}
 	]
 }
