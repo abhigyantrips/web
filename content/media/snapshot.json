@@ -1,5 +1,5 @@
 {
-	"syncedAt": "2026-12-28T00:08:39.844Z",
+	"syncedAt": "2026-12-29T03:08:38.826Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
@@ -7,9 +7,9 @@
 			"sessions": 16
 		},
 		"anime": {
-			"episodes": 26,
-			"logCount": 16,
-			"totalMinutes": 624
+			"episodes": 28,
+			"logCount": 17,
+			"totalMinutes": 672
 		},
 		"movie": {
 			"count": 0,
@@ -110,13 +110,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798393586924,
+				"lastLoggedAt": 1798396199999,
 				"lastLoggedDate": "2026-12-27",
-				"latestBadge": "Ep 1040",
+				"latestBadge": "Ep 1041–1042",
 				"totals": {
-					"logCount": 16,
-					"totalMinutes": 624,
-					"totalEpisodes": 26,
+					"logCount": 17,
+					"totalMinutes": 672,
+					"totalEpisodes": 28,
 					"totalPages": 0
 				}
 			}
@@ -126,6 +126,16 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "cbff8b19-986b-41f0-8f3a-5b3b97bffe3d",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798396199999,
+			"loggedDate": "2026-12-27",
+			"badge": "Ep 1041–1042"
+		},
 		{
 			"id": "80b304a4-9113-4703-80be-5779f30ca045",
 			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
@@ -274,16 +284,6 @@
 			"loggedAt": 1798093800000,
 			"loggedDate": "2026-12-24",
 			"badge": "Ep 1028–1030"
-		},
-		{
-			"id": "8bef1688-e358-4aa6-806e-4642f4b3dcd0",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798093800000,
-			"loggedDate": "2026-12-24",
-			"badge": "Ep 1027"
 		}
 	]
 }
