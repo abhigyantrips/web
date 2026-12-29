@@ -1,15 +1,15 @@
 {
-	"syncedAt": "2026-12-29T03:08:38.826Z",
+	"syncedAt": "2026-12-29T22:51:54.435Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
-			"totalMinutes": 1897,
-			"sessions": 16
+			"totalMinutes": 2192,
+			"sessions": 19
 		},
 		"anime": {
-			"episodes": 28,
-			"logCount": 17,
-			"totalMinutes": 672
+			"episodes": 30,
+			"logCount": 19,
+			"totalMinutes": 720
 		},
 		"movie": {
 			"count": 0,
@@ -27,6 +27,25 @@
 	},
 	"sections": {
 		"game": [
+			{
+				"id": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
+				"kind": "game",
+				"title": "Doki Doki Literature Club!",
+				"subtitle": "Linux, Android, PC (Microsoft Windows)",
+				"year": 2017,
+				"url": "https://www.igdb.com/games/doki-doki-literature-club",
+				"poster": "./posters/6d7c26f4-e1ad-458a-a9d4-b79b94e6a283.jpg",
+				"posterSource": "https://images.igdb.com/igdb/image/upload/t_cover_big/co6p5e.jpg",
+				"lastLoggedAt": 1798576307927,
+				"lastLoggedDate": "2026-12-30",
+				"latestBadge": "2h 15m",
+				"totals": {
+					"logCount": 3,
+					"totalMinutes": 295,
+					"totalEpisodes": 0,
+					"totalPages": 0
+				}
+			},
 			{
 				"id": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
 				"kind": "game",
@@ -110,13 +129,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798396199999,
-				"lastLoggedDate": "2026-12-27",
-				"latestBadge": "Ep 1041–1042",
+				"lastLoggedAt": 1798536319753,
+				"lastLoggedDate": "2026-12-29",
+				"latestBadge": "Ep 1044",
 				"totals": {
-					"logCount": 17,
-					"totalMinutes": 672,
-					"totalEpisodes": 28,
+					"logCount": 19,
+					"totalMinutes": 720,
+					"totalEpisodes": 30,
 					"totalPages": 0
 				}
 			}
@@ -126,6 +145,56 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "44ba0005-66fe-4491-95d0-bc247436c186",
+			"itemId": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
+			"kind": "game",
+			"title": "Doki Doki Literature Club!",
+			"year": 2017,
+			"loggedAt": 1798576307927,
+			"loggedDate": "2026-12-30",
+			"badge": "2h 15m"
+		},
+		{
+			"id": "8539d1ce-6154-4172-a073-83c7bea7e34b",
+			"itemId": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
+			"kind": "game",
+			"title": "Doki Doki Literature Club!",
+			"year": 2017,
+			"loggedAt": 1798556507796,
+			"loggedDate": "2026-12-29",
+			"badge": "1h 17m"
+		},
+		{
+			"id": "3cb27af9-9522-4204-a1f6-dfb76cc80c27",
+			"itemId": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
+			"kind": "game",
+			"title": "Doki Doki Literature Club!",
+			"year": 2017,
+			"loggedAt": 1798551107760,
+			"loggedDate": "2026-12-29",
+			"badge": "1h 23m"
+		},
+		{
+			"id": "d1089682-354b-4d25-96c1-6d857ead9b53",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798536319753,
+			"loggedDate": "2026-12-29",
+			"badge": "Ep 1044"
+		},
+		{
+			"id": "072ad0c1-dc9c-479a-ad71-82533e3f0acf",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798482599999,
+			"loggedDate": "2026-12-28",
+			"badge": "Ep 1043"
+		},
 		{
 			"id": "cbff8b19-986b-41f0-8f3a-5b3b97bffe3d",
 			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
@@ -234,56 +303,6 @@
 			"loggedAt": 1798222715133,
 			"loggedDate": "2026-12-25",
 			"badge": "3h"
-		},
-		{
-			"id": "128b06d4-e108-4a7d-abfc-c841df177a33",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798209072479,
-			"loggedDate": "2026-12-25",
-			"badge": "2h"
-		},
-		{
-			"id": "6c4bb742-18ee-4c21-bfaf-0b08db52ac35",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798180200000,
-			"loggedDate": "2026-12-25",
-			"badge": "Ep 1032"
-		},
-		{
-			"id": "3a8c963f-d99d-48d6-9291-22bb1ea4630c",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798180200000,
-			"loggedDate": "2026-12-25",
-			"badge": "Ep 1031"
-		},
-		{
-			"id": "bbd3fdc7-aec5-4eb4-a3a0-4cf96633df04",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798149742539,
-			"loggedDate": "2026-12-25",
-			"badge": "1h 30m"
-		},
-		{
-			"id": "f4f7ec7e-3b75-462f-ad8f-4452f46eb1ad",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798093800000,
-			"loggedDate": "2026-12-24",
-			"badge": "Ep 1028–1030"
 		}
 	]
 }
