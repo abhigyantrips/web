@@ -59,7 +59,7 @@ const SECTION_HEADINGS: Record<MediaKind, string> = {
 };
 
 const SECTION_ORDER: MediaKind[] = ["game", "anime", "movie", "tv", "book"];
-const MIN_GRID_CELLS = 4;
+const MAX_SECTION_ITEMS = 4;
 
 function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
 	return `${n} ${n === 1 ? singular : pluralWord}`;
@@ -252,13 +252,19 @@ function getMonthlyBlurb(kind: MediaKind): BlurbPart[] | null {
 	}
 }
 
-const visibleSections = SECTION_ORDER.map((kind) => ({
-	kind,
-	heading: SECTION_HEADINGS[kind],
-	blurb: getMonthlyBlurb(kind),
-	items: sections[kind],
-	emptySlots: Math.max(0, MIN_GRID_CELLS - sections[kind].length),
-})).filter((section) => section.items.length > 0);
+const visibleSections = SECTION_ORDER.map((kind) => {
+	const items = [...sections[kind]]
+		.sort((a, b) => b.lastLoggedAt - a.lastLoggedAt)
+		.slice(0, MAX_SECTION_ITEMS);
+
+	return {
+		kind,
+		heading: SECTION_HEADINGS[kind],
+		blurb: getMonthlyBlurb(kind),
+		items,
+		emptySlots: Math.max(0, MAX_SECTION_ITEMS - items.length),
+	};
+}).filter((section) => section.items.length > 0);
 ---
 
 <PageLayout route="/media">
