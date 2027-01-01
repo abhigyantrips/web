@@ -1,5 +1,5 @@
 {
-	"syncedAt": "2026-12-29T22:51:54.435Z",
+	"syncedAt": "2027-01-01T01:30:49.044Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
@@ -7,9 +7,9 @@
 			"sessions": 19
 		},
 		"anime": {
-			"episodes": 30,
-			"logCount": 19,
-			"totalMinutes": 720
+			"episodes": 31,
+			"logCount": 20,
+			"totalMinutes": 744
 		},
 		"movie": {
 			"count": 0,
@@ -129,13 +129,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798536319753,
-				"lastLoggedDate": "2026-12-29",
-				"latestBadge": "Ep 1044",
+				"lastLoggedAt": 1798714469232,
+				"lastLoggedDate": "2026-12-31",
+				"latestBadge": "Ep 1045",
 				"totals": {
-					"logCount": 19,
-					"totalMinutes": 720,
-					"totalEpisodes": 30,
+					"logCount": 20,
+					"totalMinutes": 744,
+					"totalEpisodes": 31,
 					"totalPages": 0
 				}
 			}
@@ -145,6 +145,16 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "e2d4b6bb-023a-48db-a6b4-5ae6d016e562",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798714469232,
+			"loggedDate": "2026-12-31",
+			"badge": "Ep 1045"
+		},
 		{
 			"id": "44ba0005-66fe-4491-95d0-bc247436c186",
 			"itemId": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
@@ -293,16 +303,6 @@
 			"loggedAt": 1798235763738,
 			"loggedDate": "2026-12-26",
 			"badge": "3h 30m"
-		},
-		{
-			"id": "d22483bc-daae-4e4b-8578-fd233487a45e",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798222715133,
-			"loggedDate": "2026-12-25",
-			"badge": "3h"
 		}
 	]
 }
