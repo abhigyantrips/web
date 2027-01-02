@@ -1,15 +1,15 @@
 {
-	"syncedAt": "2027-01-01T01:30:49.044Z",
+	"syncedAt": "2027-01-02T01:27:39.403Z",
 	"timezone": "Asia/Kolkata",
 	"summary30d": {
 		"game": {
-			"totalMinutes": 2192,
-			"sessions": 19
+			"totalMinutes": 2242,
+			"sessions": 22
 		},
 		"anime": {
-			"episodes": 31,
-			"logCount": 20,
-			"totalMinutes": 744
+			"episodes": 39,
+			"logCount": 25,
+			"totalMinutes": 936
 		},
 		"movie": {
 			"count": 0,
@@ -36,12 +36,50 @@
 				"url": "https://www.igdb.com/games/doki-doki-literature-club",
 				"poster": "./posters/6d7c26f4-e1ad-458a-a9d4-b79b94e6a283.jpg",
 				"posterSource": "https://images.igdb.com/igdb/image/upload/t_cover_big/co6p5e.jpg",
-				"lastLoggedAt": 1798576307927,
-				"lastLoggedDate": "2026-12-30",
-				"latestBadge": "2h 15m",
+				"lastLoggedAt": 1798815289970,
+				"lastLoggedDate": "2027-01-01",
+				"latestBadge": "1m",
 				"totals": {
-					"logCount": 3,
-					"totalMinutes": 295,
+					"logCount": 4,
+					"totalMinutes": 296,
+					"totalEpisodes": 0,
+					"totalPages": 0
+				}
+			},
+			{
+				"id": "f054d761-f5d7-45d9-b05d-c702cc5e0c52",
+				"kind": "game",
+				"title": "Outer Wilds",
+				"subtitle": "Xbox Series X|S, PlayStation 4, PC (Microsoft Windows)",
+				"year": 2019,
+				"url": "https://www.igdb.com/games/outer-wilds",
+				"poster": "./posters/f054d761-f5d7-45d9-b05d-c702cc5e0c52.jpg",
+				"posterSource": "https://images.igdb.com/igdb/image/upload/t_cover_big/co65ac.jpg",
+				"lastLoggedAt": 1798815289970,
+				"lastLoggedDate": "2027-01-01",
+				"latestBadge": "5m",
+				"totals": {
+					"logCount": 1,
+					"totalMinutes": 5,
+					"totalEpisodes": 0,
+					"totalPages": 0
+				}
+			},
+			{
+				"id": "8e25535b-c557-4f2b-beda-8ae47ca91f52",
+				"kind": "game",
+				"title": "Sky: Children of the Light",
+				"subtitle": "PlayStation 4, Android, PC (Microsoft Windows)",
+				"year": 2019,
+				"url": "https://www.igdb.com/games/sky-children-of-the-light",
+				"poster": "./posters/8e25535b-c557-4f2b-beda-8ae47ca91f52.jpg",
+				"posterSource": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocxvo.jpg",
+				"lastLoggedAt": 1798814389964,
+				"lastLoggedDate": "2027-01-01",
+				"latestBadge": "44m",
+				"totals": {
+					"logCount": 1,
+					"totalMinutes": 44,
 					"totalEpisodes": 0,
 					"totalPages": 0
 				}
@@ -129,13 +167,13 @@
 				"url": "https://anilist.co/anime/21",
 				"poster": "./posters/0015aa46-ad46-49fb-b7b4-2461f00890a8.jpg",
 				"posterSource": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
-				"lastLoggedAt": 1798714469232,
-				"lastLoggedDate": "2026-12-31",
-				"latestBadge": "Ep 1045",
+				"lastLoggedAt": 1798828834711,
+				"lastLoggedDate": "2027-01-02",
+				"latestBadge": "Ep 1053",
 				"totals": {
-					"logCount": 20,
-					"totalMinutes": 744,
-					"totalEpisodes": 31,
+					"logCount": 25,
+					"totalMinutes": 936,
+					"totalEpisodes": 39,
 					"totalPages": 0
 				}
 			}
@@ -145,6 +183,86 @@
 		"book": []
 	},
 	"recentLogs": [
+		{
+			"id": "46772984-1b66-4fbd-ac40-d03a73463623",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798828834711,
+			"loggedDate": "2027-01-02",
+			"badge": "Ep 1053"
+		},
+		{
+			"id": "08aa855b-f978-4d4c-9ca4-4d718b95881f",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798827923744,
+			"loggedDate": "2027-01-01",
+			"badge": "Ep 1052"
+		},
+		{
+			"id": "1a28fd02-02e8-4f06-aff3-9c76dd5cd832",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798826958061,
+			"loggedDate": "2027-01-01",
+			"badge": "Ep 1051"
+		},
+		{
+			"id": "76b2d7bb-6d3a-4eb7-9f7f-b6760301ecc3",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798824082024,
+			"loggedDate": "2027-01-01",
+			"badge": "Ep 1049–1050"
+		},
+		{
+			"id": "eda14d82-dbe4-485a-950b-3a999a13605f",
+			"itemId": "6d7c26f4-e1ad-458a-a9d4-b79b94e6a283",
+			"kind": "game",
+			"title": "Doki Doki Literature Club!",
+			"year": 2017,
+			"loggedAt": 1798815289970,
+			"loggedDate": "2027-01-01",
+			"badge": "1m"
+		},
+		{
+			"id": "73c68736-5465-4984-9e61-2b63223a56a5",
+			"itemId": "f054d761-f5d7-45d9-b05d-c702cc5e0c52",
+			"kind": "game",
+			"title": "Outer Wilds",
+			"year": 2019,
+			"loggedAt": 1798815289970,
+			"loggedDate": "2027-01-01",
+			"badge": "5m"
+		},
+		{
+			"id": "baa6e3e0-5116-4161-9234-3ef9a35e7193",
+			"itemId": "8e25535b-c557-4f2b-beda-8ae47ca91f52",
+			"kind": "game",
+			"title": "Sky: Children of the Light",
+			"year": 2019,
+			"loggedAt": 1798814389964,
+			"loggedDate": "2027-01-01",
+			"badge": "44m"
+		},
+		{
+			"id": "552ced90-8eaf-4e62-8e14-bb1e1dec780d",
+			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
+			"kind": "anime",
+			"title": "ONE PIECE",
+			"year": 1999,
+			"loggedAt": 1798786716367,
+			"loggedDate": "2027-01-01",
+			"badge": "Ep 1046–1048"
+		},
 		{
 			"id": "e2d4b6bb-023a-48db-a6b4-5ae6d016e562",
 			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
@@ -224,85 +342,6 @@
 			"loggedAt": 1798393586924,
 			"loggedDate": "2026-12-27",
 			"badge": "Ep 1040"
-		},
-		{
-			"id": "36504cc9-ba8b-49fb-98b9-65607f21f7b4",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798391850992,
-			"loggedDate": "2026-12-27",
-			"badge": "3h 10m"
-		},
-		{
-			"id": "40b2afe0-33d9-45ac-a514-2610b8a43d85",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798323847895,
-			"loggedDate": "2026-12-27",
-			"badge": "1h 40m"
-		},
-		{
-			"id": "9b271830-c208-4f9d-8a2c-85501a0b0628",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798309799999,
-			"loggedDate": "2026-12-26",
-			"badge": "Ep 1038–1039"
-		},
-		{
-			"id": "93ed3aea-966e-44bf-b687-d8576a278439",
-			"itemId": "d26f0e9e-da94-49d9-9f4f-5c211e3c5482",
-			"kind": "game",
-			"title": "R.E.P.O.",
-			"loggedAt": 1798305087803,
-			"loggedDate": "2026-12-26",
-			"badge": "4h 24m"
-		},
-		{
-			"id": "46ad0c8a-7c65-454b-98ce-e15807e30166",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798274068234,
-			"loggedDate": "2026-12-26",
-			"badge": "Ep 1034–1037"
-		},
-		{
-			"id": "841900ca-4372-45cc-a886-3393d936fa5e",
-			"itemId": "0015aa46-ad46-49fb-b7b4-2461f00890a8",
-			"kind": "anime",
-			"title": "ONE PIECE",
-			"year": 1999,
-			"loggedAt": 1798240067377,
-			"loggedDate": "2026-12-26",
-			"badge": "Ep 1033"
-		},
-		{
-			"id": "c6c4449e-54fd-4dca-ac79-20c54bef4a14",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798239861943,
-			"loggedDate": "2026-12-26",
-			"badge": "1h"
-		},
-		{
-			"id": "a6906f23-3daa-40c9-9564-5ef2afb7b550",
-			"itemId": "7ce71765-1053-4b7c-a386-cb6cddc094e2",
-			"kind": "game",
-			"title": "Minecraft",
-			"year": 2016,
-			"loggedAt": 1798235763738,
-			"loggedDate": "2026-12-26",
-			"badge": "3h 30m"
 		}
 	]
 }
